@@ -220,7 +220,7 @@ Links: [AgriWebb docs](https://docs.agriwebb.com) · [AgriWebb API report card](
 
 ## Demo walkthrough
 
-`demo/index.html` is one self-contained file with the backend's output embedded. It runs offline with no server. Switch personas from the header.
+`demo/index.html` is one self-contained file with the backend's output embedded. It runs offline with no server (it uses Inter Tight and Instrument Serif from Google Fonts when online, system fonts otherwise). Switch personas from the top bar or the sidebar.
 
 **1. Grazier connects and chooses who sees what.** Simulated AgriWebb authorisation, PIC link for NLIS, then a separate, revocable consent per purpose, with a plain-language "sees / never sees" list.
 
@@ -242,7 +242,7 @@ Links: [AgriWebb docs](https://docs.agriwebb.com) · [AgriWebb API report card](
 
 ![Processor cohort](docs/images/05-processor-cohort.png)
 
-The **How it works** and **Why HerdProof** tabs cover the architecture, consent model, competitor comparison and risks.
+The **How it works** and **Why HerdProof** views (sidebar) cover the architecture, consent model, competitor comparison and risks.
 
 ## Quickstart
 
@@ -422,7 +422,7 @@ src/herdproof/
   export.py                 embeds backend output into the demo template
   web/index.html            demo template (inline CSS and JS, hand-rolled SVG, no network)
 warehouse/                  dbt project: seeds, staging, intermediate, marts, macros
-demo/index.html             built, self-contained demo (about 275 KB)
+demo/index.html             built, self-contained demo (about 330 KB)
 NOTICE                      third-party attribution (AIA, CC BY 4.0)
 ```
 
@@ -431,8 +431,6 @@ NOTICE                      third-party attribution (AIA, CC BY 4.0)
 Copyright (c) 2026 Han Li. Proprietary: you may view the code and run the demo to evaluate it; copying, redistribution and commercial use need written permission. See [`LICENSE`](LICENSE).
 
 Parts of the footprint model and emission-factor seeds are adapted from the **AIA Environmental Accounting Platform emissions-calculators** (Agricultural Innovation Australia), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); those adapted parts remain under CC BY 4.0. This is an unofficial derivative, not reviewed or validated by AIA. Changes are listed in [`NOTICE`](NOTICE).
-
-The demo page's visual style and its embedded Kevin Sans font come from [Looseleaf](https://github.com/kevintngo/looseleaf) by Kevin T. Ngo, MIT License; see [`NOTICE`](NOTICE).
 
 Farm, lender and processor names in the demo are fictional.
 
