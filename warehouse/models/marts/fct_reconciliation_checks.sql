@@ -61,7 +61,8 @@ herd_checks as (
 ),
 
 land_checks as (
-    select f.farm_id, 'stocking_vs_pasture' as check_id, f.has_satellite as assessed,
+    -- Some satellite sources (DEA) give ground cover but no biomass, so capacity cannot be assessed.
+    select f.farm_id, 'stocking_vs_pasture' as check_id, f.has_satellite and p.capacity_ae is not null as assessed,
            case when p.herd_ae / p.capacity_ae <= 1.2 then 1.0
                 else greatest(0, 1 - (p.herd_ae / p.capacity_ae - 1.2) / 0.4) end as score,
            round(p.herd_ae, 0) as observed, round(p.capacity_ae, 0) as expected,
@@ -94,6 +95,8 @@ select
          else 'fail' end as status,
     c.observed,
     c.expected,
-    case when c.assessed then c.detail else 'Source not connected' end as detail
+    case when c.assessed then c.detail
+         when c.check_id = 'stocking_vs_pasture' and c.observed is not null then 'No pasture biomass in the satellite data'
+         else 'Source not connected' end as detail
 from checks c
 join {{ ref('ref_reconciliation_checks') }} r using (check_id)

@@ -31,6 +31,17 @@ Changes made
   pasture fertiliser EF, leaching fraction, state electricity Scope 2 factors, purchased-cattle factors.
 - Not ported: savannah burning, vegetation (FullCAM) sequestration, feed purchases, dairy/sheep modules.
 
+Digital Earth Australia data (only with `herdproof pull-live --source dea`)
+-------------------------------------------------------------------------
+Real satellite figures are calculated by HerdProof from:
+
+  DEA Land Cover (Landsat) v2.0.0, Geoscience Australia, doi:10.26186/149976
+  DEA Fractional Cover Percentiles (Landsat) v4.0.0, Geoscience Australia
+  https://knowledge.dea.ga.gov.au/
+  Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Woody area, ground cover and boundary area are HerdProof's derived values, not Geoscience Australia products.
+
 Visual style and Kevin Sans font
 --------------------------------
 The demo page (src/herdproof/web/index.html and the generated demo/index.html) recreates the visual

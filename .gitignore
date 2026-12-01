@@ -21,6 +21,7 @@ warehouse/.user.yml
 # Secrets and local editor/OS files
 .env
 .env.*
+!.env.example
 .idea/
 .vscode/
 .DS_Store
