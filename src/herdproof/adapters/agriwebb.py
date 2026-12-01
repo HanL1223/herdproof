@@ -1,19 +1,28 @@
-"""AgriWebb GraphQL adapter (https://api.agriwebb.com/v2). Marketplace partners authenticate via OAuth2."""
+"""AgriWebb GraphQL adapter (https://api.agriwebb.com/v2). Marketplace partners authenticate via OAuth2.
+
+Schema per https://docs.agriwebb.com/graphql/queries/fields and /animals-with-count (checked Dec 2026).
+"""
+
+import os
+from typing import Any
 
 from herdproof.adapters.base import FarmRef, Rows, SourceAdapter, ms_to_date
+from herdproof.adapters.http import HttpClient
+
+API_URL = "https://api.agriwebb.com/v2"  # staging: https://api.staging.agriwebb.com/v2
 
 FIELDS_QUERY = """
 query Fields($farmId: String!) {
-  fields(farmId: $farmId) { id name totalArea grazableArea unit landUse }
+  fields(filter: { farmId: { _eq: $farmId } }) { id name totalArea grazableArea unit landUse }
 }"""
 
 ANIMALS_QUERY = """
 query Animals($farmId: String!, $limit: Int, $skip: Int) {
-  animals(farmId: $farmId, limit: $limit, skip: $skip) {
+  animalsWithCount(farmId: $farmId, limit: $limit, skip: $skip) {
     nonPagedCount
     animals {
       animalId
-      identity { eid vid tags { type value } }
+      identity { eid vid tags { type vid state } }
       characteristics { birthDate sex breedAssessed speciesCommonName }
       state { fate onFarm onFarmDate offFarmDate fertilityStatus }
       purchaseLocationId
@@ -83,7 +92,7 @@ class AgriWebbAdapter(SourceAdapter):
                 for f in fields["data"]["fields"]
             ],
             "agriwebb_animals": [self._animal_row(farm, a) for a in animals],
-            "agriwebb_records": [self._record_row(farm, r) for a in animals for r in a["records"]],
+            "agriwebb_records": [self._record_row(farm, a["animalId"], r) for a in animals for r in a["records"]],
         }
 
     def _animals(self, farm: FarmRef) -> list[dict]:
@@ -96,7 +105,7 @@ class AgriWebbAdapter(SourceAdapter):
                 farmId=farm.agriwebb_farm_id,
                 limit=PAGE,
                 skip=skip,
-            )["data"]["animals"]
+            )["data"]["animalsWithCount"]
             total, batch = page["nonPagedCount"], page["animals"]
             out += batch
             skip += len(batch)
@@ -107,7 +116,10 @@ class AgriWebbAdapter(SourceAdapter):
     @staticmethod
     def _animal_row(farm: FarmRef, a: dict) -> dict:
         ident, ch, st = a["identity"], a["characteristics"], a["state"]
-        nlis = next((t["value"] for t in ident.get("tags") or [] if t["type"] == "NLIS"), None)
+        nlis = next(
+            (t["vid"] for t in ident.get("tags") or [] if t["type"] == "nlis" and t.get("state") in (None, "active")),
+            None,
+        )
         return {
             "farm_id": farm.farm_id,
             "animal_id": a["animalId"],
@@ -125,16 +137,40 @@ class AgriWebbAdapter(SourceAdapter):
         }
 
     @staticmethod
-    def _record_row(farm: FarmRef, r: dict) -> dict:
+    def _record_row(farm: FarmRef, animal_id: str, r: dict) -> dict:
         weight = r.get("weight") or {}
         kg = weight.get("value") if weight.get("unit", "kg") == "kg" else None
         return {
             "farm_id": farm.farm_id,
             "record_id": r["recordId"],
-            "animal_id": r["animalId"],
+            "animal_id": animal_id,  # not on the Record interface; records are nested under their animal
             "record_type": r["recordType"],
             "observation_date": ms_to_date(r["observationDate"]),
             "weight_kg": kg,
             "weigh_event": r.get("weighEvent"),
             "new_owner": r.get("newOwnerName"),
         }
+
+
+class AgriWebbClient:
+    """Live GraphQL transport. Auth per https://docs.agriwebb.com/authentication: API key or OAuth2 bearer token."""
+
+    def __init__(self, headers: dict[str, str], url: str = API_URL, http: HttpClient | None = None):
+        self.url = url
+        self.http = http or HttpClient(headers)
+
+    @classmethod
+    def from_env(cls) -> "AgriWebbClient":
+        if key := os.getenv("AGRIWEBB_API_KEY"):
+            headers = {"x-api-key": key}
+        elif token := os.getenv("AGRIWEBB_ACCESS_TOKEN"):
+            headers = {"Authorization": f"Bearer {token}"}
+        else:
+            raise RuntimeError("Set AGRIWEBB_API_KEY or AGRIWEBB_ACCESS_TOKEN (see docs/REAL_DATA.md)")
+        return cls(headers, os.getenv("AGRIWEBB_API_URL") or API_URL)
+
+    def __call__(self, key: str, operation: str | None = None, *, query: str, **variables: Any) -> dict:
+        response = self.http.post_json(self.url, {"query": query, "variables": variables})
+        if response.get("errors"):  # an error in any field nulls the whole response
+            raise RuntimeError(f"AgriWebb {operation} query failed: {response['errors'][0].get('message')}")
+        return response

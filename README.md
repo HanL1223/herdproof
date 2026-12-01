@@ -213,7 +213,7 @@ Checked 20 Nov 2026.
 | **AgriWebb API** | Animals, weigh/birth/sale/death records, paddocks | GraphQL API and Reports API (CSV). Every credential is issued by AgriWebb staff (API key or Marketplace partner registration). The farmer enables each farm with "Allow access" | Real and documented. **Partner terms on reuse and aggregation are not public** and must be negotiated |
 | **ISC NLIS / eNVD** | Movements on and off the consenting PIC | ISC's 7-step process ([ISC API](https://www.integritysystems.com.au/about/api/)): register on the Developer Portal and ISC approves, sandbox development, access application, assessment, signed agreement, then production credentials. SOAP, REST and GraphQL per the Developer Portal | Real, gated. Movement payload is not published, so the demo models it |
 | **Cibo Labs** (satellite) | 5-day pasture biomass, ground cover, woody cover | Available inside AgriWebb with a Performance subscription plus a paid Pasture Key ([AgriWebb help](https://help.agriwebb.com/en/articles/3245061-cibolabs-integration)); Farm Reports listed at $165 each ([Cibo Labs](https://www.cibolabs.com.au/products)) | Real data, but **no public API verified** for third-party evidence packs. Needs a commercial licence |
-| **Digital Earth Australia** (fallback) | Sentinel-2 imagery to derive pasture and woody indices | Public open data (Cibo itself builds on it) | Viable fallback; HerdProof would compute its own indices |
+| **Digital Earth Australia** (fallback) | Sentinel-2 imagery to derive pasture and woody indices | Public open data (Cibo itself builds on it) | Viable fallback; the live adapter uses DEA Landsat land-cover and fractional-cover products (see docs/REAL_DATA.md) |
 | **AIA emissions-calculators** | GAF-consistent beef footprint | Open source, CC BY 4.0 (npm engine, EAP API) | Demo uses a simplified, unofficial SQL port. Production should call AIA's engine |
 
 Links: [AgriWebb docs](https://docs.agriwebb.com) · [AgriWebb API report card](https://supergood.ai/api-report-card/agriwebb) · [AgriWebb Marketplace](https://help.agriwebb.com/en/articles/6976821-agriwebb-marketplace) · [ISC API](https://www.integritysystems.com.au/about/api/) · [ISC Developer Portal](https://developer.integritysystems.com.au/get-started) · [Cibo Labs in AgriWebb](https://help.agriwebb.com/en/articles/3245061-cibolabs-integration) · [Cibo Labs products](https://www.cibolabs.com.au/products) · [DEA pasture data](https://www.ga.gov.au/scientific-topics/dea/news/data-for-pasture-productivity) · [AIA emissions-calculators](https://github.com/aginnovationaustralia/emissions-calculators)
@@ -301,6 +301,8 @@ uv run herdproof build --skip-generate                          # re-ingest and 
 
 The live API shows Ironbark's PCAF score moving 4.0 to 3.24 (3.06 once assurance-ready packs are assured; 10 of 25 borrowers sharing). The demo page shows 3.1 (2.9 once assured; 11 sharing) because it includes the hero farm's simulated sharing grant from the grazier walkthrough.
 
+**Real data.** `pull-live` swaps one demo farm's data for real API data and rebuilds. Satellite data from Digital Earth Australia works today with no key: `uv sync --extra dea`, then `uv run herdproof pull-live --source dea --farm F001 --boundary farm.geojson`. AgriWebb needs credentials from AgriWebb; NLIS and Cibo Labs need licences. Status, access steps, costs and data terms per source: [`docs/REAL_DATA.md`](docs/REAL_DATA.md).
+
 **Optional AI narratives.** `uv sync --extra ai`, then set `ANTHROPIC_API_KEY` (PowerShell: `$env:ANTHROPIC_API_KEY="..."`). `HERDPROOF_LLM_MODEL` overrides the default model. Without a key, or if a call fails, narratives come from deterministic templates.
 
 ### API
@@ -358,9 +360,9 @@ Full detail and the consent model are in [`docs/PRODUCT_BRIEF.md`](docs/PRODUCT_
 | FastAPI service and access rules | **Real**, with a **demo auth stub** |
 | LLM narratives | **Real** Anthropic client when a key is set; templates otherwise |
 | Farm, lender and processor data | **Synthetic**: seeded generator, 56 farms in QLD, NSW, VIC and NT, 41 connected, about 22k animals and 113k records, with deliberate NLIS mismatches, phantom animals, unrecorded sales, under-mapped paddocks, post-2020 clearing and cloud gaps |
-| AgriWebb payloads | **Mocked fixtures** shaped from AgriWebb's public GraphQL docs. Exact query argument signatures still need checking in the API playground |
+| AgriWebb payloads | **Mocked fixtures** shaped from AgriWebb's public GraphQL docs; a live client is built and needs AgriWebb credentials ([Real data](docs/REAL_DATA.md)) |
 | NLIS movements | **Mocked**; field names are modelled because the payload is not published |
-| Satellite data | **Mocked**, provider-agnostic |
+| Satellite data | **Mocked**, provider-agnostic; **real** Digital Earth Australia data for one farm with `pull-live --source dea` |
 | AgriWebb authorisation | **Simulated** dialog and callback endpoint |
 | Emission factors, PCAF proxies | Footprint constants from AIA; **PCAF proxies illustrative** |
 
@@ -406,11 +408,12 @@ Pilot success (one lender, 90 days):
 docs/
   PRODUCT_BRIEF.md          problem, personas, consent model, flywheel, journeys, risks, data sources
   images/                   README screenshots
+  REAL_DATA.md              pulling real data: status, access steps and terms per source
 src/herdproof/
-  cli.py                    `herdproof` entry point: build, export-demo, serve, pack, verify
+  cli.py                    `herdproof` entry point: build, pull-live, export-demo, serve, pack, verify
   config.py                 paths and settings (HERDPROOF_* environment variables)
   synth.py                  seeded synthetic farms, herds, NLIS, satellite and lenders
-  adapters/                 SourceAdapter contract plus AgriWebb, NLIS and satellite adapters
+  adapters/                 SourceAdapter contract, AgriWebb/NLIS/satellite adapters, live AgriWebb and DEA clients
   ingest.py                 consent-gated extract-load into DuckDB raw tables
   consent.py                append-only, purpose-bound consent ledger
   transform.py              runs `dbt build` in a child process
@@ -420,10 +423,10 @@ src/herdproof/
   narrative.py              LLM writer with deterministic template fallback
   api.py                    FastAPI service
   export.py                 embeds backend output into the demo template
-  web/index.html            demo template (inline CSS and JS, hand-rolled SVG, no network)
+  web/index.html            demo template (inline CSS and JS, hand-rolled SVG; only Google Fonts load from the network)
 warehouse/                  dbt project: seeds, staging, intermediate, marts, macros
 demo/index.html             built, self-contained demo (about 330 KB)
-NOTICE                      third-party attribution (AIA, CC BY 4.0)
+NOTICE                      third-party attribution (AIA and DEA, CC BY 4.0)
 ```
 
 ## License and attribution

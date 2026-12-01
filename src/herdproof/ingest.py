@@ -3,13 +3,15 @@
 import json
 import re
 from collections import defaultdict
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 
 import duckdb
 
 from herdproof import consent
-from herdproof.adapters import ADAPTERS, FarmRef, fixture_adapters
+from herdproof.adapters import ADAPTERS, FarmRef, SourceAdapter, fixture_adapters
 from herdproof.config import settings
 from herdproof.consent import LEDGER_DDL
 
@@ -76,6 +78,15 @@ CORE = {
 }
 
 
+@dataclass(frozen=True)
+class LivePull:
+    """One consented farm's source pulled from the real API instead of its fixture."""
+
+    farm_id: str
+    adapter: SourceAdapter
+    agriwebb_farm_id: str | None = None  # the real AgriWebb farm id, for the agriwebb source
+
+
 def _snake(key: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", "_", key).lower()
 
@@ -96,7 +107,7 @@ def _land(con: duckdb.DuckDBPyConnection, table: str, columns: dict[str, str], r
     return len(rows)
 
 
-def run(fixtures_dir: Path | None = None, db_path: Path | None = None) -> dict[str, int]:
+def run(fixtures_dir: Path | None = None, db_path: Path | None = None, live: Sequence[LivePull] = ()) -> dict[str, int]:
     fixtures_dir, db_path = fixtures_dir or settings.fixtures_dir, db_path or settings.db_path
     landing = settings.landing_dir
     landing.mkdir(parents=True, exist_ok=True)
@@ -113,9 +124,16 @@ def run(fixtures_dir: Path | None = None, db_path: Path | None = None) -> dict[s
 
         farms = {f["farm_id"]: FarmRef(f["farm_id"], f["pic"], f["agriwebb_farm_id"]) for f in core["hp_farms"]}
         adapters = fixture_adapters(fixtures_dir)
+        pulls = {(p.farm_id, p.adapter.source): p for p in live}
+        if missing := pulls.keys() - {(c["farm_id"], c["source"]) for c in core["hp_connections"]}:
+            raise ValueError(f"No consented connection for {sorted(missing)}")
         rows: dict[str, list[dict]] = defaultdict(list)
         for conn in core["hp_connections"]:  # only farms that connected a source are ever extracted
-            for table, batch in adapters[conn["source"]].extract(farms[conn["farm_id"]]).items():
+            farm, adapter = farms[conn["farm_id"]], adapters[conn["source"]]
+            if pull := pulls.get((conn["farm_id"], conn["source"])):
+                farm = replace(farm, agriwebb_farm_id=pull.agriwebb_farm_id or farm.agriwebb_farm_id)
+                adapter = pull.adapter
+            for table, batch in adapter.extract(farm).items():
                 rows[table] += batch
         for adapter in ADAPTERS.values():
             for table, columns in adapter.schema.items():

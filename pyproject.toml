@@ -20,6 +20,7 @@ Repository = "https://github.com/HanL1223/herdproof"
 
 [project.optional-dependencies]
 ai = ["anthropic>=0.40"]
+dea = ["rasterio>=1.4"]  # reads DEA Cloud-Optimised GeoTIFFs for `pull-live --source dea`
 
 [project.scripts]
 herdproof = "herdproof.cli:main"

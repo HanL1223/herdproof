@@ -179,7 +179,9 @@ def lender_portfolio(con: Con, lender_id: str) -> dict:
             "current_pcaf_score": weighted("current_score"),
             "assured_pcaf_score": weighted("assured_score"),
             # Reported vs estimated split of exposure, as climate disclosure guidance asks lenders to show.
-            "reported_exposure_pct": round(100 * sum(b["outstanding_aud"] for b in borrowers if b["shared"]) / total, 1),
+            "reported_exposure_pct": round(
+                100 * sum(b["outstanding_aud"] for b in borrowers if b["shared"]) / total, 1
+            ),
             "reconciled": sum(b["status"] == "reconciled" for b in borrowers),
             "farm_reported": sum(b["status"] == "farm_reported" for b in borrowers),
             "proxy": sum(b["status"] == "proxy" for b in borrowers),
