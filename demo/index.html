@@ -463,6 +463,13 @@ footer.site .btn { margin-top: 12px; }
   .levers li { flex-direction: column; gap: 6px; }
   .levers .fx { text-align: left; max-width: none; }
   .checks li { grid-template-columns: 1fr; gap: 4px; }
+  .borrowers { min-width: 0; }
+  .borrowers thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .borrowers tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .borrowers td { display: block; padding: 0 !important; border: 0; text-align: left !important; background: none !important; box-shadow: none !important; }
+  .borrowers td:first-child { grid-column: 1 / -1; }
+  .borrowers td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 3px; font-size: 11.5px; color: var(--muted); }
+  .borrowers tr.mine { padding-left: 12px; padding-right: 8px; border-radius: 10px; background: rgb(200 240 78 / .12); box-shadow: inset 3px 0 0 var(--lime); }
   .donut { flex-direction: column; align-items: stretch; }
   .donut svg { align-self: center; }
   .features { grid-template-columns: minmax(0, 1fr); }
@@ -498,7 +505,7 @@ footer.site .btn { margin-top: 12px; }
       <span class="word">herdproof</span>
       <button class="iconbtn" data-action="side" id="side-close" aria-label="Hide sidebar"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15M6 8.5h1M6 11.5h1"/></svg></button>
     </div>
-    <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="q" placeholder="Search here.." autocomplete="off" aria-label="Filter views and accounts"></label>
+    <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="q" placeholder="Search views and accounts" autocomplete="off" aria-label="Search views and accounts"></label>
     <div class="side-scroll"><nav id="nav" aria-label="Views"></nav></div>
     <div class="usercard" id="usercard"></div>
   </aside>
@@ -527,12 +534,11 @@ const DATA = {"meta":{"as_at":"2026-11-20","period":{"start":"2025-07-01","end":
 <script>
 "use strict";
 const HERO = DATA.hero, HERO_ID = DATA.meta.hero_farm_id, HERO_LENDER = DATA.meta.hero_lender_id;
-const heroConsents = new Set(HERO.farm.consents.map(c => c.purpose));
 const initialState = () => ({
-  persona: "grazier", role: "grazier", step: 1, lenderId: HERO_LENDER, processorId: "P1",
+  persona: "grazier", role: "grazier", step: 1, maxStep: 1, lenderId: HERO_LENDER, processorId: "P1",
   connected: { agriwebb: false, nlis: false },
-  consent: { lender: false, benchmark: heroConsents.has("regional_benchmark"), processor: heroConsents.has("processor_cohort") },
-  receipts: HERO.farm.consents.map(c => ({ purpose: c.purpose, at: c.granted_at })),
+  // The demo starts disconnected, so no consent is active until the grazier grants it.
+  consent: { lender: false, benchmark: false, processor: false }, receipts: [],
   invited: [], heroRevoked: false, open: new Set(), more: new Set(), q: "", side: false, collapsed: false,
 });
 let state = initialState();
@@ -756,7 +762,9 @@ const USERS = {
 const STEPS = ["Connect and consent", "Footprint", "Levers", "Lender-ready report"];
 const STEP_NAV = ["Connect and consent", "Farm footprint", "Levers", "Lender-ready report"];
 const STEP_ICON = ["plug", "leaf", "sliders", "seal"];
-const stepDone = () => [state.connected.agriwebb && state.connected.nlis, state.step > 2, state.step > 3, heroShared()];
+const stepDone = () => [state.connected.agriwebb && state.connected.nlis, state.maxStep > 2, state.maxStep > 3, heroShared() && state.maxStep >= 4];
+// Only steps seen with data connected count as visited.
+function setStep(n) { state.step = n; if (state.connected.agriwebb) state.maxStep = Math.max(state.maxStep, n); }
 const ACCT_COLOR = { L1: "#4C7BD9", L2: "#2FA36B", P1: "#D9534F", P2: "#E0913A" };
 
 function renderNav() {
@@ -899,7 +907,7 @@ function stepConnect() {
     ${card("h-connect", "1. Connect your data", "Read-only. Disconnect any time.", `<ul class="srcs">
       ${src("db", "AgriWebb", c.agriwebb ? `${fmt(recs.agriwebb)} animals, records and paddocks read via GraphQL (OAuth2)` : "Animals, weigh, birth, sale and death records, paddocks", c.agriwebb ? pill("connected") : `<button class="btn primary sm" data-action="oauth">Connect AgriWebb</button>`)}
       ${src("tagI", "ISC NLIS movements", c.nlis ? `${fmt(recs.nlis)} movements on/off PIC ${pic}` : `Livestock movements for PIC ${pic}`, c.nlis ? pill("connected") : `<button class="btn sm" data-action="nlis" ${c.agriwebb ? "" : "disabled"}>Link PIC</button>`)}
-      ${src("globe", "Satellite pasture and woody cover", `Licensed imagery, clipped to your property boundary only. ${fmt(recs.satellite)} observations.`, c.agriwebb ? pill("applied") : pill("na", "After AgriWebb"))}</ul>
+      ${src("globe", "Satellite pasture and woody cover", `Licensed imagery (or the free DEA Sentinel-2 fallback), clipped to your property boundary only. ${fmt(recs.satellite)} observations.`, c.agriwebb ? pill("applied") : pill("na", "After AgriWebb"))}</ul>
       <p class="callout">${ic("shield")}<span><b>Our promise:</b> never sold, never shared raw, never used to train models.</span></p>
       ${det("promise", "Show what lenders and buyers see", "<p>Lenders and buyers see derived evidence only, and only for the purposes you switch on.</p><p>Aligned with the Australian Farm Data Code.</p>")}`, { icon: "plug" })}
     ${card("h-consent", "2. Choose who sees what", "Each purpose is a separate consent you can revoke.", `
@@ -993,7 +1001,7 @@ function stepReport() {
     ${card("h-share", "Share with your lender", `Ironbark Rural Bank · facility ${esc(bw.facility_id)}`, shared
       ? `<p>${pill("shared")}</p><p class="mt">Ironbark now sees a reconciled, assurance-ready evidence pack instead of a sector proxy.</p>
           <p class="shift">PCAF score ${shift(score(bw.baseline_score, true), score(bw.current_score, true))}</p>
-          <p class="small muted">This uplift is what makes you eligible for sustainability-linked pricing, such as the ag emissions-reduction loan discounts some banks now offer.</p>
+          <p class="small muted">This uplift may help support sustainability-linked pricing, such as NAB's CEFC-backed 1.15% discount on agribusiness finance that reduces emissions.</p>
           <p class="mt"><button class="btn sm" data-consent="lender">Revoke sharing</button></p>`
       : `<p>Today your bank estimates your emissions from a sector average (PCAF ${bw.baseline_score}).</p><p>Sharing your reconciled pack gives them PCAF ${bw.current_score} evidence with no extra paperwork.</p>
           <p class="shift">PCAF score ${shift(score(bw.baseline_score, true), score(bw.current_score, true))}</p>`, { icon: "bank" })}</div>`,
@@ -1015,17 +1023,17 @@ function movesNote(borrowers, s) {
 }
 
 function lenderView() {
-  const p = portfolio(state.lenderId), s = p.summary, mv = movesNote(p.borrowers, s), sharing = s.reconciled + s.farm_reported;
+  const p = portfolio(state.lenderId), s = p.summary, mv = movesNote(p.borrowers, s), sharing = s.reconciled + s.farm_reported, rep = Math.round(s.reported_exposure_pct);
   const rows = [...p.borrowers].sort((a, b) => (b.farm_id === HERO_ID) - (a.farm_id === HERO_ID) || a.farm_name.localeCompare(b.farm_name));
   const row = b => `<tr class="${b.shared || b.status === "revoked" ? "click" : ""} ${b.farm_id === HERO_ID ? "mine" : ""}" ${b.shared ? `data-open="${b.farm_id}"` : b.status === "revoked" ? 'data-revoked="1"' : ""}>
     <td>${b.shared ? `<button class="rowbtn" data-open="${b.farm_id}" aria-label="Open evidence pack for ${esc(b.farm_name)}">${esc(b.farm_name)}</button>` : b.status === "revoked" ? `<button class="rowbtn" data-revoked="1">${esc(b.farm_name)}</button>` : `<span class="ttl">${esc(b.farm_name)}</span>`}${b.farm_id === HERO_ID ? '<span class="tag">Demo farm</span>' : ""}<span class="small">${esc(b.region_name)}, ${esc(b.state)}</span></td>
-    <td class="num">${aud(b.outstanding_aud)}</td>
-    <td style="white-space:nowrap">${b.shared ? shift(score(b.baseline_score), score(b.current_score)) : score(b.baseline_score)}</td>
-    <td class="num">${fmt(b.current_financed_t)}${b.shared ? `<span class="small">was ${fmt(b.baseline_financed_t)}</span>` : ""}</td>
-    <td class="num">${b.shared ? fmt(b.confidence) : "–"}</td>
-    <td>${b.shared ? (b.n_fail ? pill("fail", `Fail: ${b.n_fail}`) : b.n_warn ? pill("warn", `Warn: ${b.n_warn}`) : pill("pass")) : '<span class="muted">Not shared</span>'}</td>
-    <td>${b.shared ? pill(b.deforestation_status, STATUS[b.deforestation_status][1].split(":")[0]) : '<span class="muted">–</span>'}</td>
-    <td>${b.shared || b.status === "revoked" ? pill(b.status) : state.invited.includes(b.farm_id) ? pill("invited")
+    <td class="num" data-label="Outstanding">${aud(b.outstanding_aud)}</td>
+    <td style="white-space:nowrap" data-label="PCAF">${b.shared ? shift(score(b.baseline_score), score(b.current_score)) : score(b.baseline_score)}</td>
+    <td class="num" data-label="Financed t CO2e">${fmt(b.current_financed_t)}${b.shared ? `<span class="small">was ${fmt(b.baseline_financed_t)}</span>` : ""}</td>
+    <td class="num" data-label="Confidence">${b.shared ? fmt(b.confidence) : "–"}</td>
+    <td data-label="Reconciliation">${b.shared ? (b.n_fail ? pill("fail", `Fail: ${b.n_fail}`) : b.n_warn ? pill("warn", `Warn: ${b.n_warn}`) : pill("pass")) : '<span class="muted">Not shared</span>'}</td>
+    <td data-label="Deforestation">${b.shared ? pill(b.deforestation_status, STATUS[b.deforestation_status][1].split(":")[0]) : '<span class="muted">–</span>'}</td>
+    <td data-label="Evidence">${b.shared || b.status === "revoked" ? pill(b.status) : state.invited.includes(b.farm_id) ? pill("invited")
       : `<button class="linkbtn" data-invite="${b.farm_id}">Invite to connect</button>`}</td></tr>`;
   const legend = [["Assurance-ready", s.reconciled, "s1"], ["Farm-reported", s.farm_reported, "s2"], ["Proxy only", s.proxy, "s4"]];
   return `${hero("bank", `Ag lender · ${esc(p.lender_name)}`, "Financed emissions you can *defend*",
@@ -1034,7 +1042,7 @@ function lenderView() {
       { icon: "scale", label: "Portfolio PCAF score", value: shift(fmt(s.baseline_pcaf_score, 1), hi(fmt(s.current_pcaf_score, 1))), note: `Outstanding-weighted; lower is better. ${fmt(s.assured_pcaf_score, 1)} once assurance-ready packs are assured` },
       { icon: "flame", label: "Financed emissions", value: fmt(s.current_financed_t), unit: "t CO2e", note: `Proxy-only estimate was ${fmt(s.baseline_financed_t)} t` },
       { icon: "users", label: "Evidence coverage", value: `${sharing}`, unit: `of ${s.borrowers} borrowers`, stack: legend.map(([, n, c]) => [n, c]), note: `${s.reconciled} assurance-ready · ${s.farm_reported} farm-reported · ${s.proxy} proxy` },
-      { icon: "db", label: "Reported exposure", value: fmt(s.reported_exposure_pct, 0), unit: "% of outstanding", meter: s.reported_exposure_pct / 100, note: `${fmt(s.reported_exposure_pct, 0)}% of exposure reported, rest estimated` }])}
+      { icon: "db", label: "Reported vs estimated", value: fmt(rep), unit: "% reported", meter: s.reported_exposure_pct / 100, note: `${100 - rep}% of outstanding still estimated. Asked for in Commonwealth guidance (3 Nov 2026)` }])}
     <div class="g21">
       ${card("h-mix", "Data quality mix", `Share of ${aud(s.outstanding_aud)} outstanding by PCAF score. Farm figures appear only where the borrower consented to share with you.`,
         `${pcafMix(p.borrowers, narrow() ? 340 : 720)}
@@ -1089,12 +1097,12 @@ function processorView() {
 function howView() {
   const box = ([t, s, cls]) => `<li class="${cls || ""}"><b>${esc(t)}</b><span>${esc(s)}</span></li>`;
   const arrow = `<div class="flow-arrow" aria-hidden="true">${ic("arrow", 18)}</div>`;
-  const srcs = [["AgriWebb API", "GraphQL · OAuth2 (Marketplace): animals, records, paddocks"], ["ISC NLIS", "Licensed API · PIC authorisation: movements on/off the PIC"],
-    ["Satellite pasture", "Licensed (e.g. Cibo Labs): biomass, ground and woody cover"], ["Grazier form (not a data source)", "2-minute form: fuel, power, fertiliser", "form"]];
+  const srcs = [["AgriWebb API", "GraphQL · credentials issued by AgriWebb staff; farmer clicks Allow access per farm: animals, records, paddocks"], ["ISC NLIS", "Licensed API · PIC authorisation: movements on/off the PIC"],
+    ["Satellite pasture", "Cibo Labs (commercial licence) or free DEA Sentinel-2 fallback: biomass, ground and woody cover"], ["Grazier form (not a data source)", "2-minute form: fuel, power, fertiliser", "form"]];
   const layers = [["Consent gate", "Purpose-bound ledger: only consented data lands"], ["Source adapters → raw", "Landing NDJSON, typed raw tables, per-farm snapshot hashes"],
     ["dbt: staging → intermediate → marts", "DuckDB locally; Snowflake in production (same SQL)"], ["Footprint, reconciliation, PCAF, deforestation", "GAF footprint per kg LW; herd book vs NLIS vs pasture (confidence 0–100); PCAF 5 → 1; woody loss after 31 Dec 2020"],
     ["Evidence packs", "SHA-256 sealed, verifiable; AI narrative (Claude or template)"]];
-  const outs = [["Grazier · free", "Footprint, benchmark, levers, lender-ready report"], ["Ag lender · A$50–150/farm/yr", "Evidence packs, PCAF uplift, portfolio view"],
+  const outs = [["Grazier · free", "Footprint, benchmark, levers, lender-ready report"], ["Ag lender · first: Regional Investment Corporation", "Evidence packs, PCAF uplift, portfolio view · A$50–150/farm/yr (pricing hypothesis, to test in pilot)"],
     ["Processor · cohort licence", "De-identified supplier cohorts, deforestation evidence"], ["Auditor / assurer", "Verifies pack hashes and source snapshots"]];
   const loop = [["plug", "Graziers connect", "free footprint and report"], ["users", "Benchmarks unlock", "5 or more farms per region"], ["scale", "Lenders get evidence", "PCAF uplift per borrower"], ["bank", "Lenders reward it", "pricing, covenants"]];
   return `${hero("flow", "How it works", "One consent gate, evidence anyone can *verify*",
@@ -1106,6 +1114,7 @@ function howView() {
       ${arrow}
       ${card("h-out", "Derived evidence → buyers", "Figures, flags and hashes, never raw records", `<ul class="boxes">${outs.map(box).join("")}</ul>`, { icon: "seal" })}
     </div>
+    <p class="callout mt-l">${ic("receipt")}<span><b>Built for the new disclosure rules.</b> AASB S2025-1 lets lenders limit Scope 3 Category 15 to financed emissions, so the effort goes on loans. The Commonwealth financed-emissions guidance (3 Nov 2026) names the Regional Investment Corporation and CEFC as required reporters and asks for reported vs estimated data and coverage, which the portfolio view shows per borrower. AUASB is writing assurance guidance for financed emissions, which the hash-verifiable pack is built for.</span></p>
     <p class="row-label">${ic("loop")}Data flywheel</p>
     <ol class="features">${loop.map(([i, t, s], n) => `<li class="card feature"><span class="ti-sm" aria-hidden="true">${ic(i, 15)}</span><b>${n + 1}. ${esc(t)}</b><p>${esc(s)}</p></li>`).join("")}</ol>
     ${det("fly", "Show how the flywheel compounds", `<p>The moat is the consented connection graph and its reconciliation history, not the calculator.</p>
@@ -1141,6 +1150,14 @@ const SOURCES = [
   ["AgriWebb GAF calculator", "https://help.agriwebb.com/en/articles/11846390-greenhouse-accounting-framework"],
   ["CSIRO FarmPrint (Feb 2026)", "https://www.csiro.au/en/news/All/News/2026/February/CSIRO-unveils-new-tool-to-help-farmers-measure-environmental-footprint"],
   ["AIA emissions-calculators", "https://github.com/aginnovationaustralia/emissions-calculators"],
+  ["AASB S2025-1 (Dec 2025)", "https://standards.aasb.gov.au/sites/default/files/2025-12/AASBS2025-1_ES_12-25.pdf"],
+  ["Commonwealth financed-emissions guidance (3 Nov 2026)", "https://www.finance.gov.au/sites/default/files/2026-11/financed-emissions-guidance.pdf"],
+  ["AUASB 2026 work plan", "https://www.auasb.gov.au/media/ec5nq4l4/auasb-workplanoverview-15jun2026.pdf"],
+  ["PCAF 2026–28 standard priorities", "https://carbonaccountingfinancials.com/en/newsitem/pcaf-announces-new-standard-development-priorities"],
+  ["ASIC Scope 3 proportionality (Deloitte summary)", "https://www.deloitte.com/au/en/services/audit-assurance/analysis/clarity-corporate-reporting-august-september-2026.html"],
+  ["NAB discount accepts free-calculator baselines", "https://www.nab.com.au/news/business-banking/from-fleece-to-footprint--reducing-emissions-in-ultrafine-wool-production"],
+  ["Cibo Labs in AgriWebb", "https://help.agriwebb.com/en/articles/3245061-cibolabs-integration"],
+  ["DEA pasture data", "https://www.ga.gov.au/scientific-topics/dea/news/data-for-pasture-productivity"],
 ];
 
 function whyView() {
@@ -1160,6 +1177,12 @@ function whyView() {
     ${kpis([{ icon: "receipt", label: "ASRS Group 2", value: "1 Jul 2026", note: "Mandatory climate reporting starts." },
       { icon: "bank", label: "Westpac", value: "2% to 26%", note: "Ag share of committed exposures vs financed emissions (about 80% livestock)." },
       { icon: "tree", label: "EUDR applies", value: "30 Dec 2026", note: "Deforestation cut-off: 31 Dec 2020." }])}
+    <p class="row-label">${ic("receipt")}What changed in 2025–26</p>
+    <ol class="features">${[["receipt", "AASB S2025-1 (Dec 2025)", "Entities may limit Scope 3 Category 15 to financed emissions, so lenders' Scope 3 effort goes on loans, where beef dominates."],
+      ["bank", "Commonwealth guidance (3 Nov 2026)", "Names the Regional Investment Corporation and CEFC as required reporters, and asks for reported vs estimated data and coverage."],
+      ["shield", "AUASB assurance guidance", "Being written for financed emissions: auditors will test borrower-level evidence."],
+      ["leaf", "PCAF 2026–28 priority", "Agriculture and land use named a standard-development priority; methods for farm loans are still moving."]]
+      .map(([i, t, d]) => `<li class="card feature"><span class="ti-sm" aria-hidden="true">${ic(i, 15)}</span><b>${t}</b><p>${d}</p></li>`).join("")}</ol>
     ${det("facts", "Show 5 more facts", `<ul class="bul stack-list">
       <li>ASRS: Scope 3 is required from each entity's second reporting year. Modified liability for Scope 3 statements covers financial years starting 1 Jan 2025 to 31 Dec 2027.</li>
       <li>EUDR: Australia is rated low risk, so importers run simplified due diligence; geolocation evidence is still required.</li>
@@ -1172,15 +1195,18 @@ function whyView() {
       ${moreBtn("compare", rows.length, "capabilities")}
       ${det("assess", "Show how this was assessed", "<p>Assessment from public information as of Nov 2026 (sources below): AgriWebb has a built-in GAF report; Ruminati integrates with AgriWebb and has run pilots with CBA and Rabobank.</p><p>CSIRO FarmPrint launched in Feb 2026; AMPC found carcase proxies close to verified footprints on average (11.7 vs 11.4).</p>")}
       ${det("sell", "Show selling points by buyer", `<table><tbody>
-        <tr><td><b>Lender</b></td><td>PCAF uplift and assurance-ready (not assured) evidence per borrower, independent of farm platform. Supports sustainability-linked pricing.</td></tr>
+        <tr><td><b>Lender</b><span class="small">First target: the Regional Investment Corporation, then regional and mid-tier lenders</span></td><td>PCAF uplift and assurance-ready (not assured) evidence per borrower, independent of farm platform. Can support sustainability-linked pricing.</td></tr>
         <tr><td><b>Processor</b></td><td>Supplier-specific primary data and deforestation due-diligence evidence. Shows the spread around the average and the outlier suppliers that proxies miss.</td></tr>
-        <tr><td><b>Grazier</b></td><td>Free. Connect once, share with whoever you choose, unlock loan discounts.</td></tr></tbody></table>`)}
-      ${det("musttrue", "Show what must be true (5)", `<ol class="stack-list">
-        <li>1. AgriWebb Marketplace approval, with rights to share derived results with grazier-nominated lenders. Benchmarks need their own right.</li>
-        <li>2. An ISC NLIS API licence (a 7-step process), scoped to consenting PICs.</li>
-        <li>3. A lender LOI: one regional or mid-tier lender pays A$75 or more per farm per year for evidence and PCAF uplift.</li>
-        <li>4. Assurance providers accept multi-source reconciliation as evidence for limited assurance.</li>
-        <li>5. Carcase proxies are not accepted as score-2 evidence, which would close the gap.</li></ol>`)}
+        <tr><td><b>Grazier</b></td><td>Free. Connect once, share with whoever you choose. Reconciled evidence may help support loan discounts such as NAB's CEFC-backed emissions-reduction discount.</td></tr></tbody></table>`)}
+      ${det("musttrue", "Show what must be true (8)", `<ol class="stack-list">
+        <li>1. AgriWebb Marketplace approval, with terms that allow computing from the data and sharing derived results with a grazier-nominated lender. Benchmarks need their own right. The biggest dependency.</li>
+        <li>2. An ISC NLIS API licence through the 7-step process, scoped to consenting PICs.</li>
+        <li>3. A lender LOI: a regional or mid-tier lender, or the Regional Investment Corporation (a required reporter under the 3 Nov 2026 guidance), values reported-not-estimated coverage enough to pay per farm. A$75 per farm per year is the pilot go threshold. Fallback buyer: a Group 2 processor.</li>
+        <li>4. Assurance acceptance: auditors accept multi-source reconciliation as a basis for verification, or HerdProof partners with an assurance firm.</li>
+        <li>5. Not out-competed by "good enough": AMPC's carcase-proxy accuracy and the free calculators must still leave a gap for verification and lender workflow. If proxies become accepted at score 2, the thesis weakens.</li>
+        <li>6. Satellite licensing: Cibo Labs (commercial) must allow per-property derived outputs in packs, or the free DEA Sentinel-2 fallback must be good enough for lenders.</li>
+        <li>7. Data coverage: AgriWebb covered more than 15% of the national herd in 2022; the other 85% of graziers need another adapter or a manual path.</li>
+        <li>8. Estimates stay acceptable: ASIC's 2026 guidance stresses proportionality over precision for Scope 3, and NAB's discount program accepts free-calculator baselines. If that holds, lenders may comply without borrower-level evidence.</li></ol>`)}
       ${det("sources", `Show sources (${SOURCES.length})`, `<ul class="stack-list small">${SOURCES.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>`)}`, { icon: "scale", cls: "mt-l" })}`;
 }
 
@@ -1192,7 +1218,7 @@ function packHtml(pack) {
     <h2 id="dlg-title" tabindex="-1">${esc(pack.farm.farm_name)}</h2><p class="muted">${esc(pack.farm.region_name)}, ${esc(pack.farm.state)} · PIC ${esc(pack.farm.pic)} · issued ${esc(pack.issued_at)}</p>
     <div class="seal"><div class="grow"><p class="small muted">Pack ID</p><p class="id">${esc(pack.integrity.pack_id)}</p><p class="mono">sha256 ${esc(pack.integrity.content_hash)}</p>
         <p class="verify" id="verify-out" role="status" aria-live="polite">Not yet verified in this browser.</p></div>
-      <div class="noprint row"><button class="btn primary" data-action="verify">${ic("check", 15)}Verify</button><button class="btn" data-action="tamper" data-tip="Changes one number and re-verifies">Tamper test</button></div></div>
+      <div class="noprint row"><button class="btn primary" data-action="verify">${ic("check", 15)}Verify</button><button class="btn" data-action="tamper" id="tamper-btn">Tamper test</button></div></div>
     <section class="card"><h3>Summary</h3>${chunks(pack.narrative.text, 1)}<p class="small muted mt">Narrative: ${esc(pack.narrative.generator)}. Figures come from the structured sections below.</p></section>
     <section class="card"><h3>Footprint</h3><div class="kv">
       <div><span>Intensity</span><b>${fmt(fp.intensity_kg_per_kg_lw, 1)}</b> kg CO2e/kg LW</div><div><span>Gross</span><b>${fmt(fp.gross_t)}</b> t CO2e</div>
@@ -1215,7 +1241,7 @@ function packHtml(pack) {
 }
 
 const page = document.getElementById("page"), overlay = document.getElementById("overlay");
-let openPack = null, returnFocus = null;
+let openPack = null, tampered = null, returnFocus = null;
 function openDialog(html, narrowDlg = false) {
   closeMenu(false);
   if (overlay.hidden) returnFocus = focusKey(document.activeElement);
@@ -1225,7 +1251,7 @@ function openDialog(html, narrowDlg = false) {
 }
 function closeOverlay(focus) {
   if (overlay.hidden) return;
-  overlay.hidden = true; overlay.innerHTML = ""; page.inert = false; openPack = null;
+  overlay.hidden = true; overlay.innerHTML = ""; page.inert = false; openPack = null; tampered = null;
   const el = document.querySelector(focus || returnFocus) || document.querySelector("#view h1");
   if (el) el.focus();
 }
@@ -1235,7 +1261,9 @@ function showRevoked() {
   openDialog(`${dlgHead("")}<div class="dbody"><p>${pill("revoked")}</p><h2 id="dlg-title" class="dlg-title" tabindex="-1" style="text-align:left;margin:12px 0 10px">${esc(HERO.farm.farm_name)}: content withheld</h2>
     <p>The borrower revoked <span class="mono">lender_share:${esc(HERO_LENDER)}</span>. HerdProof now returns only this stub for pack <span class="mono">${esc(id.pack_id)}</span>.</p>
     <p>Previously issued copies stay hash-verifiable; verification also reports that consent is no longer active.</p>
-    <p class="mono mt">sha256 ${esc(id.content_hash)}</p></div>`, true);
+    <div class="seal mt"><div class="grow"><p class="small muted">Lender's stored copy</p><p class="mono">sha256 ${esc(id.content_hash)}</p>
+      <p class="verify" id="verify-out" role="status" aria-live="polite">Not yet verified in this browser.</p></div>
+      <button class="btn primary noprint" data-action="verify-stored">${ic("check", 15)}Verify stored copy</button></div></div>`, true);
 }
 function showPack(pack) {
   openPack = pack;
@@ -1245,7 +1273,7 @@ function showPack(pack) {
 function showOAuth() {
   openDialog(`<div class="dbody"><div class="oauth-h" aria-hidden="true"><span class="mark" style="width:46px;height:46px;border-radius:13px">${document.querySelector(".brand .mark").innerHTML}</span><span class="dots"></span><span class="aw">AW</span></div>
     <p class="eyebrow" style="display:table;margin:0 auto 12px">Simulated AgriWebb authorisation (demo)</p>
-    <h2 id="dlg-title" class="dlg-title" tabindex="-1">HerdProof wants read access</h2><p class="small muted dlg-sub">OAuth2 authorization-code flow via the AgriWebb Marketplace. Account: ${esc(HERO.farm.farm_name)}</p>
+    <h2 id="dlg-title" class="dlg-title" tabindex="-1">HerdProof wants read access</h2><p class="small muted dlg-sub">OAuth2 authorization-code flow via the AgriWebb Marketplace; partner credentials are issued by AgriWebb staff, and you enable each farm with "Allow access". Account: ${esc(HERO.farm.farm_name)}</p>
     <div class="seal" style="display:block"><p class="ttl">Read access to:</p><ul class="scopes">${["Animals and identities (EID, NLIS tag)", "Records: weigh, birth, purchase, sale, death", "Fields (paddocks) and areas"].map(t => `<li>${ic("check")}${t}</li>`).join("")}</ul>
       <p class="small" style="margin-top:8px"><b>Not requested:</b> no write access, no financial data.</p></div>
     <p class="small muted" style="margin-top:14px">Used only to calculate your footprint. Sharing with anyone else needs a separate consent.</p>
@@ -1284,12 +1312,13 @@ function setTheme(t) {
 function go(view, step) {
   hideToast(); state.persona = view;
   if (ROLES[view]) state.role = view;
-  if (step) state.step = +step;
+  if (step) setStep(+step);
   const drawer = drawerMQ.matches; state.side = false;
   render(drawer ? "#view h1" : undefined); window.scrollTo(0, 0);
 }
 document.addEventListener("click", async e => {
   const t = e.target.closest("button, tr[data-open], tr[data-revoked]");
+  tip.style.opacity = 0;
   if (openMenu && !e.target.closest(".dd")) closeMenu(false);
   if (e.target.id === "scrim") { toggleSide(); return; }
   if (!t) { if (e.target === overlay) closeOverlay(); return; }
@@ -1306,7 +1335,7 @@ document.addEventListener("click", async e => {
   else if (d.account) { if (d.account[0] === "L") state.lenderId = d.account; else state.processorId = d.account; go(d.account[0] === "L" ? "lender" : "processor"); }
   else if (d.packFarm) { state.side = false; syncSide(); showPack(portfolio(state.lenderId).packs[d.packFarm]); }
   else if (d.goto) { go(d.goto); }
-  else if (d.step) { hideToast(); state.step = +d.step; render("#view h1"); window.scrollTo(0, 0); }
+  else if (d.step) { hideToast(); setStep(+d.step); render("#view h1"); window.scrollTo(0, 0); }
   else if (d.action === "dismiss") hideToast();
   else if (d.action === "side") toggleSide();
   else if (d.action === "switch") { if (drawerMQ.matches && state.side) toggleSide(); toggleMenu("persona"); }
@@ -1318,7 +1347,7 @@ document.addEventListener("click", async e => {
   else if (d.invite) { const f = DATA.lenders.flatMap(l => l.borrowers).find(b => b.farm_id === d.invite); state.invited.push(d.invite); render(null); say(`Invite sent to ${f ? f.farm_name : "borrower"}.`); (document.querySelector("[data-invite]") || document.querySelector("[aria-label='Borrowers']")).focus(); }
   else if (d.revoked) showRevoked();
   else if (d.action === "oauth") showOAuth();
-  else if (d.action === "allow") { state.connected.agriwebb = true; closeOverlay("#view h1"); render('[data-action="nlis"]'); say("AgriWebb connected. Next, link your PIC."); }
+  else if (d.action === "allow") { state.connected.agriwebb = true; setStep(state.step); closeOverlay("#view h1"); render('[data-action="nlis"]'); say("AgriWebb connected. Next, link your PIC."); }
   else if (d.action === "nlis") { state.connected.nlis = true; render('[data-consent="lender"]'); say("PIC linked. NLIS movements added."); }
   else if (d.action === "close") closeOverlay();
   else if (d.action === "print" || d.action === "print-view") guarded(() => window.print());
@@ -1326,13 +1355,22 @@ document.addEventListener("click", async e => {
   else if (d.action === "download") guarded(() => download(openPack.integrity.pack_id + ".json", openPack));
   else if (d.action === "download-view") { const v = viewData(); guarded(() => download(v.name, v.obj)); }
   else if (d.action === "verify" || d.action === "tamper") {
-    const out = document.getElementById("verify-out");
-    let pack = openPack;
-    if (d.action === "tamper") { pack = structuredClone(openPack); pack.footprint.gross_t = Math.round(pack.footprint.gross_t * 0.9); }
-    const r = await verifyPack(pack);
+    // The tampered copy stays in place until Restore, so Verify keeps failing on it.
+    const out = document.getElementById("verify-out"), btn = document.getElementById("tamper-btn");
+    if (d.action === "tamper") { tampered = structuredClone(openPack); tampered.footprint.gross_t = Math.round(tampered.footprint.gross_t * 0.9); btn.textContent = "Restore original"; btn.dataset.action = "restore"; }
+    const pack = tampered || openPack, r = await verifyPack(pack);
     out.innerHTML = r.ok === null ? esc(r.msg) : r.ok
       ? `${pill("pass", "Intact")} Recomputed hash matches. The content is exactly as issued.`
       : `${pill("fail", "Tampered")} Gross emissions edited to ${fmt(pack.footprint.gross_t)} t, so the hash no longer matches: <span class="mono">${r.hex.slice(0, 16)}…</span>`;
+  }
+  else if (d.action === "restore") {
+    tampered = null; t.textContent = "Tamper test"; t.dataset.action = "tamper";
+    document.getElementById("verify-out").textContent = "Original restored. Not yet verified in this browser.";
+  }
+  else if (d.action === "verify-stored") {
+    const r = await verifyPack(HERO.on_share.pack), active = heroShared();
+    document.getElementById("verify-out").innerHTML = r.ok === null ? esc(r.msg) : `${r.ok ? pill("pass", "Hash valid") : pill("fail", "Hash mismatch")} ${active ? pill("active", "Consent active") : pill("revoked", "Consent withdrawn")}
+      <span class="mono" style="display:block;margin-top:6px">{"valid": ${r.ok}, "consent_active": ${active}}</span>`;
   }
 });
 document.addEventListener("change", e => {
