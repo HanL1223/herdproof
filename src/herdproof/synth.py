@@ -401,7 +401,7 @@ def _animal_payload(sim: FarmSim, a: Animal) -> dict:
         "identity": {
             "eid": a.eid,
             "vid": f"{a.birth.year % 100:02d}-{sim.serial % 997:03d}",
-            "tags": [{"type": "NLIS", "value": a.nlis_id}],
+            "tags": [{"type": "nlis", "vid": a.nlis_id, "state": "active"}],
         },
         "characteristics": {
             "birthDate": _ms(a.birth),
@@ -573,7 +573,7 @@ def generate(out: Path | None = None) -> Path:
             "fields": {"data": {"fields": _fields(rng, sim, area, coverage)}},
             "animals": {
                 "data": {
-                    "animals": {
+                    "animalsWithCount": {
                         "nonPagedCount": len(sim.animals),
                         "animals": [_animal_payload(sim, a) for a in sim.animals],
                     }

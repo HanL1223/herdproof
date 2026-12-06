@@ -70,7 +70,7 @@ def improvement_levers(fp: dict, area_ha: float, zone: str, top: int = 4) -> lis
             fp,
             "plantings",
             "Plant 1% of the property to shelterbelts",
-            "Shade and shelter belts on low-value country; sequestration is reported separately from gross.",
+            "Shelterbelts for shade and shelter on low-value country; sequestration is reported separately from gross.",
             "high",
             d_seq=0.01 * area_ha * SEQ_RATE[zone],
         ),

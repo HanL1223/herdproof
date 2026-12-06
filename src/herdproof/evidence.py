@@ -105,7 +105,8 @@ def _methodology() -> dict:
         "enteric": "DMI (Minson & McDonald) x 20.7 g CH4/kg DMI (Charmley et al. 2016)",
         "intensity": "(Scope 1 + Scope 2 + purchased-cattle Scope 3) / liveweight produced",
         "pcaf": "PCAF Global Standard Part A, business loans: 3b/3a sector proxies (illustrative factors), 2b production "
-        "proxy, 1b farm-reported, 1a multi-source reconciled with a clear land-use check (assurance-ready, not assured)",
+        "proxy, 1b farm-reported (multi-source reconciled with a clear land-use check is flagged assurance-ready); "
+        "1a only after independent third-party verification",
         "financed_emissions": "Attributed Scope 1 + 2 only; purchased-cattle Scope 3 is in the footprint but not attributed",
         "attribution": "Equations and constants adapted from AIA Environmental Accounting Platform emissions-calculators "
         "v3.0.2 (Agricultural Innovation Australia, CC BY 4.0); unofficial derivative, not validated by AIA. See NOTICE.",
@@ -145,7 +146,11 @@ def _facts(fp: dict, rec: dict, defo: dict, farm: dict) -> dict:
             "sources": [s for s in ("agriwebb", "nlis", "satellite") if rec[f"has_{s}"]],
             "failed_checks": [c["label"] for c in rec["checks"] if c["status"] == "fail"],
         },
-        "deforestation": {"status": defo["status"], "loss_ha": defo["post_cutoff_loss_ha"]},
+        "deforestation": {
+            "status": defo["status"],
+            "loss_ha": defo["post_cutoff_loss_ha"],
+            "threshold_ha": defo["review_threshold_ha"],
+        },
     }
 
 
@@ -190,6 +195,7 @@ def lender_pack(con: Con, lender_id: str, farm_id: str) -> dict:
         "before_financed_t": loan["baseline_financed_t"],
         "after": loan["connected_score"],
         "after_option": loan["connected_option"],
+        "assurance_ready": loan["assurance_ready"],
         "financed_t": loan["connected_financed_t"],
         "attribution_factor": loan["attribution_factor"],
         "outstanding_aud": loan["outstanding_aud"],
@@ -234,7 +240,7 @@ def grazier_report(con: Con, farm_id: str) -> dict:
         "footprint": {k: v for k, v in fp.items() if k not in ("gaf_inputs", "benchmark", "farm_id")},
         "benchmark": fp["benchmark"],
         "reconciliation": {k: rec[k] for k in ("confidence", "coverage", "n_fail", "n_warn")},
-        "deforestation": {k: defo[k] for k in ("status", "post_cutoff_loss_ha", "cutoff_date")},
+        "deforestation": {k: defo[k] for k in ("status", "post_cutoff_loss_ha", "review_threshold_ha", "cutoff_date")},
         "levers": levers,
         "methodology": _methodology(),
         "narrative": narrative.write("grazier", {**_facts(fp, rec, defo, farm), "levers": levers}),
