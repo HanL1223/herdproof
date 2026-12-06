@@ -108,7 +108,7 @@ sequenceDiagram
 
    ![Footprint, cross-checked](docs/images/walkthrough/03-cross-checked-footprint.jpg)
 
-4. **Seal and share (grazier).** Go through Levers to "Lender-ready report". Her report is sealed as HP-59FF-E44F-0861. Click **Share with Ironbark Rural Bank**. Ironbark receives its own evidence pack, HP-3F6A-72B1-BB34, and its PCAF score for this loan moves from 4 to 2.
+4. **Seal and share (grazier).** Go through Levers to "Lender-ready report". Her report is sealed as HP-73FB-D807-B54A. Click **Share with Ironbark Rural Bank**. Ironbark receives its own evidence pack, HP-02EB-C254-3BA7, and its PCAF score for this loan moves from 4 to 2.
 5. **The bank's portfolio moves (lender).** Click **Next: See the lender's view**. Now 11 of 25 borrowers share evidence. The portfolio PCAF score moves from 4.0 to 3.1 (2.9 once assurance-ready packs are independently assured). Coverage: 5 assurance-ready, 6 farm-reported, 14 proxy. Financed emissions are 5,803 t CO2e, against a proxy-only estimate of 5,730 t. "Reported vs estimated": 44% reported, 56% still estimated, the split the Commonwealth guidance asks for. Before Ellie shared, it stood at 10 of 25, 4.0 to 3.2, 38% reported.
 
    ![Lender portfolio](docs/images/walkthrough/05-lender-portfolio.jpg)

@@ -66,13 +66,13 @@ land_checks as (
            case when p.herd_ae / p.capacity_ae <= 1.2 then 1.0
                 else greatest(0, 1 - (p.herd_ae / p.capacity_ae - 1.2) / 0.4) end as score,
            round(p.herd_ae, 0) as observed, round(p.capacity_ae, 0) as expected,
-           round(p.herd_ae, 0) || ' AE recorded vs ' || round(p.capacity_ae, 0) || ' AE pasture capacity' as detail
+           round(p.herd_ae)::int || ' adult equivalents (AE) recorded vs ' || round(p.capacity_ae)::int || ' AE pasture capacity' as detail
     from farms f left join {{ ref('int_pasture_capacity') }} p using (farm_id)
     union all
     select f.farm_id, 'land_area', f.has_satellite,
            greatest(0, 1 - greatest(0, abs(1 - p.mapped_area_ha / p.boundary_area_ha) - 0.05) / 0.25),
            round(p.mapped_area_ha, 0), round(p.boundary_area_ha, 0),
-           round(100 * p.mapped_area_ha / p.boundary_area_ha, 0) || '% of satellite boundary mapped as paddocks'
+           round(100 * p.mapped_area_ha / p.boundary_area_ha)::int || '% of satellite boundary mapped as paddocks'
     from farms f left join {{ ref('int_pasture_capacity') }} p using (farm_id)
 ),
 
