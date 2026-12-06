@@ -707,11 +707,11 @@ function cohortChart(segments, width = 520) {
       ${r.p25_intensity == null ? "" : `<rect class="c-band" x="${x(r.p25_intensity)}" y="${y - 8}" width="${x(r.p75_intensity) - x(r.p25_intensity)}" height="16" rx="8"
         data-tip="${esc(r.segment)}: middle half of suppliers ${fmt(r.p25_intensity, 1)} to ${fmt(r.p75_intensity, 1)}"/>`}
       <path class="c-proxy" d="M${x(r.proxy_intensity)},${y - 9} l9,9 l-9,9 l-9,-9z" data-tip="${esc(r.segment)}: carcase / regional proxy (illustrative) ${fmt(r.proxy_intensity, 1)}"/>
-      <circle class="c-you" cx="${x(r.primary_intensity)}" cy="${y}" r="8.5" data-tip="${esc(r.segment)}: reconciled primary ${fmt(r.primary_intensity, 1)} (LW-weighted)"/>`;
+      <circle class="c-you" cx="${x(r.primary_intensity)}" cy="${y}" r="8.5" data-tip="${esc(r.segment)}: reconciled primary ${fmt(r.primary_intensity, 1)} (weighted by liveweight)"/>`;
   }).join("");
   return `<svg viewBox="0 0 ${width} ${h}" width="100%" role="img" aria-label="${esc(rows.map(r => `${r.segment}: primary ${fmt(r.primary_intensity, 1)}, proxy ${fmt(r.proxy_intensity, 1)}`).join("; "))}">
     <line class="c-axis" x1="12" x2="${width - 12}" y1="${h - 34}" y2="${h - 34}"/>${ticks.join("")}${body}</svg>
-    <ul class="legend"><li><i class="lg-you"></i>Reconciled primary data (LW-weighted)</li><li><i class="lg-proxy"></i>Carcase / regional proxy (illustrative)</li>
+    <ul class="legend"><li><i class="lg-you"></i>Reconciled primary data (weighted by liveweight)</li><li><i class="lg-proxy"></i>Carcase / regional proxy (illustrative)</li>
     <li><i class="lg-band"></i>Middle half of suppliers (P25–P75, shown from 10 farms)</li><li>kg CO2e / kg liveweight</li></ul>`;
 }
 
@@ -995,7 +995,7 @@ function stepReport() {
   return {
     title: "Share a sealed, lender-ready *report*",
     short: shared ? `Ironbark Rural Bank now sees reconciled evidence: ${hi(`PCAF ${bw.baseline_score} to ${bw.current_score}`)}.`
-      : `Your report is sealed. Share your evidence with Ironbark and ${hi(`its PCAF score for your loan moves from ${bw.baseline_score} to ${bw.current_score}`)}.`,
+      : `If you share your evidence with Ironbark, ${hi(`its PCAF score for your loan moves from ${bw.baseline_score} to ${bw.current_score}`)}.`,
     html: `<div class="g2">
     <section class="composer" aria-labelledby="h-seal"><div class="card-h"><span class="ti-sm" aria-hidden="true">${ic("seal", 15)}</span><div class="grow"><h2 id="h-seal">Your report is sealed and verifiable</h2><p class="sub">Plain-English summary with a tamper-evident ID</p></div></div>
       <div class="seal"><div class="grow"><p class="small muted">Report ID</p><p class="id">${esc(r.integrity.pack_id)}</p><p class="mono">sha256 ${esc(r.integrity.content_hash)}</p></div></div>
@@ -1016,6 +1016,8 @@ function stepReport() {
   };
 }
 
+// Why a shared pack is farm-reported rather than assurance-ready (same rule as fct_borrower_pcaf).
+const notReady = b => b.deforestation_status !== "clear" ? "Land-use check not clear" : b.confidence < 75 ? "Confidence below 75" : "Not all checks assessed";
 function movesNote(borrowers, s) {
   const moves = borrowers.filter(b => b.shared).map(b => 100 * (b.current_financed_t / b.baseline_financed_t - 1)).sort((x, y) => x - y);
   const total = 100 * (s.current_financed_t / s.baseline_financed_t - 1);
@@ -1037,7 +1039,7 @@ function lenderView() {
     <td class="num" data-label="Confidence">${b.shared ? fmt(b.confidence) : "–"}</td>
     <td data-label="Reconciliation">${b.shared ? (b.n_fail ? pill("fail", `Fail: ${b.n_fail}`) : b.n_warn ? pill("warn", `Warn: ${b.n_warn}`) : pill("pass")) : '<span class="muted">Not shared</span>'}</td>
     <td data-label="Deforestation">${b.shared ? pill(b.deforestation_status, STATUS[b.deforestation_status][1].split(":")[0]) : '<span class="muted">–</span>'}</td>
-    <td data-label="Evidence">${b.shared || b.status === "revoked" ? pill(b.status) : state.invited.includes(b.farm_id) ? pill("invited")
+    <td data-label="Evidence">${b.shared || b.status === "revoked" ? pill(b.status) + (b.status === "farm_reported" ? `<span class="small">${notReady(b)}</span>` : "") : state.invited.includes(b.farm_id) ? pill("invited")
       : `<button class="linkbtn" data-invite="${b.farm_id}">Invite to connect</button>`}</td></tr>`;
   const legend = [["Assurance-ready", s.reconciled, "s1"], ["Farm-reported", s.farm_reported, "s2"], ["Proxy only", s.proxy, "s4"]];
   return `${hero("bank", `Ag lender · ${esc(p.lender_name)}`, "Financed emissions you can *defend*",
@@ -1055,7 +1057,7 @@ function lenderView() {
         ${det("pcaf", "Show what each PCAF score means", `<table><tbody>
           <tr><td style="white-space:nowrap">${score(5)} ${score(4)}</td><td>Sector factor per A$ of assets or revenue (illustrative factors in this demo). Cannot tell one borrower from another.</td></tr>
           <tr><td>${score(3)}</td><td>Declared head count × regional factor (illustrative).</td></tr>
-          <tr><td>${score(2)}</td><td>Borrower's own herd records, GAF method. Packs reconciled with NLIS and satellite (confidence 75 or more, clear land-use check) are marked assurance-ready.</td></tr>
+          <tr><td>${score(2)}</td><td>Borrower's own herd records, GAF method. A pack is marked assurance-ready when all seven checks are assessed (AgriWebb, NLIS and satellite all connected), confidence is 75 or more and the land-use check is clear.</td></tr>
           <tr><td>${score(1)}</td><td>An assurance-ready pack after an independent assurer has verified it. HerdProof never awards this score itself.</td></tr>
           </tbody></table><p class="small muted mt">PCAF Standard, business loans.</p>`)}`, { icon: "sliders" })}
       ${card("h-attn", "Needs attention", "Borrowers to follow up", `<p class="big-n">${s.flags + s.deforestation_review}</p>
@@ -1066,7 +1068,7 @@ function lenderView() {
       `<div class="tablewrap" role="region" aria-label="Borrowers" tabindex="0"><table class="borrowers"><thead><tr><th>Borrower</th><th class="num">Outstanding</th><th>PCAF</th><th class="num">Financed t CO2e</th><th class="num">Confidence</th><th>Reconciliation</th><th>Deforestation</th><th>Evidence</th></tr></thead>
       <tbody>${top5("borrowers", rows).map(row).join("")}</tbody></table></div>
       ${moreBtn("borrowers", rows.length, "borrowers")}
-      <p class="small muted mt">"Not shared" means the borrower has not connected, or has connected but not consented to share with you. HerdProof does not say which.</p>`, { icon: "receipt", cls: "mt" })}`;
+      <p class="small muted mt">Assurance-ready needs all seven checks assessed, confidence of 75 or more and a clear land-use check. "Not shared" means the borrower has not connected, or has connected but not consented to share with you. HerdProof does not say which.</p>`, { icon: "receipt", cls: "mt" })}`;
 }
 
 function processorView() {
@@ -1081,15 +1083,15 @@ function processorView() {
     <ul class="notes"><li>${ic("shield", 14)}De-identified figures from opted-in suppliers only. No farm-level data leaves HerdProof.</li>
       <li>${ic("users", 14)}Groups smaller than ${p.k_min} farms are suppressed.</li>${heroNote ? `<li>${ic("pin", 14)}${heroNote}</li>` : ""}</ul>
     ${ok ? kpis([
-      { icon: "leaf", label: "Primary intensity", value: hi(fmt(all.primary_intensity, 1)), unit: "kg CO2e/kg LW", note: `Proxy says ${fmt(all.proxy_intensity, 1)} (${gap})` },
-      { icon: "users", label: "Opted-in suppliers", value: all.n_farms, note: `${fmt(all.head_supplied)} head · ${fmt(all.lw_supplied_t)} t LW supplied` },
-      { icon: "tree", label: "Deforestation-free LW", value: fmt(100 * all.clear_share), unit: "%", meter: all.clear_share, note: all.n_review ? `${all.n_review} supplier${all.n_review === 1 ? "" : "s"} flagged for clearing review` : "No suppliers flagged for clearing review" }])
+      { icon: "leaf", label: "Primary intensity", value: hi(fmt(all.primary_intensity, 1)), unit: "kg CO2e/kg liveweight", note: `Proxy says ${fmt(all.proxy_intensity, 1)} (${gap})` },
+      { icon: "users", label: "Opted-in suppliers", value: all.n_farms, note: `${fmt(all.head_supplied)} head · ${fmt(all.lw_supplied_t)} t liveweight supplied` },
+      { icon: "tree", label: "Deforestation-free liveweight", value: fmt(100 * all.clear_share), unit: "%", meter: all.clear_share, note: all.n_review ? `${all.n_review} supplier${all.n_review === 1 ? "" : "s"} flagged for clearing review` : "No suppliers flagged for clearing review" }])
       : `<section class="card" style="margin-bottom:12px"><p>Cohort suppressed: fewer than ${p.k_min} opted-in suppliers.</p></section>`}
     <div class="g2">
       ${card("h-coh", "Primary vs proxy, by segment", "The proxy is often close on average but misses the spread.", `${cohortChart(p.segments, narrow() ? 340 : 520)}
         ${ok ? `<p class="small mt">Supplier spread (P25–P75): ${all.p25_intensity == null ? "not shown below 10 farms" : `${fmt(all.p25_intensity, 1)} to ${fmt(all.p75_intensity, 1)}. A single proxy cannot show this`}.</p>` : ""}
         ${det("spread", "Show why the spread matters", "<p>Outlier suppliers are where abatement and land-clearing risk sit.</p>")}`, { icon: "sliders" })}
-      ${card("h-seg", "Segments", `k-anonymity: published only with ${p.k_min} or more farms`, `<div class="tablewrap"><table><thead><tr><th>Segment</th><th class="num">Farms</th><th class="num">Primary</th><th class="num">Proxy</th><th class="num">Clear LW</th></tr></thead><tbody>
+      ${card("h-seg", "Segments", `k-anonymity: published only with ${p.k_min} or more farms`, `<div class="tablewrap"><table><thead><tr><th>Segment</th><th class="num">Farms</th><th class="num">Primary</th><th class="num">Proxy</th><th class="num">Clear liveweight</th></tr></thead><tbody>
         ${p.segments.map(s => s.is_published ? `<tr><td>${esc(s.segment)}</td><td class="num">${s.n_farms}</td><td class="num">${fmt(s.primary_intensity, 1)}</td><td class="num">${fmt(s.proxy_intensity, 1)}</td><td class="num">${fmt(100 * s.clear_share)}%</td></tr>`
           : `<tr><td>${esc(s.segment)}</td><td class="num">${s.n_farms}</td><td colspan="3">${pill("na", "Suppressed")} <span class="small">${s.n_farms < p.k_min ? `Fewer than ${p.k_min} farms` : "Withheld so a smaller segment cannot be worked out"}</span></td></tr>`).join("")}</tbody></table></div>
         ${det("supp", "Show suppression rules and EUDR", `<p>Supply is matched from consenting suppliers' sale records to this processor's PIC.</p>
@@ -1104,7 +1106,7 @@ function howView() {
   const srcs = [["AgriWebb API", "GraphQL · credentials issued by AgriWebb staff; farmer clicks Allow access per farm: animals, records, paddocks"], ["ISC NLIS", "Licensed API · PIC authorisation: movements on/off the PIC"],
     ["Satellite", "Simulated in the demo. Live: Digital Earth Australia (free, Landsat) for woody and ground cover; Cibo Labs (licence) for pasture biomass"], ["Grazier form (not a data source)", "2-minute form: fuel, power, fertiliser", "form"]];
   const layers = [["Consent gate", "Purpose-bound ledger: only consented data lands"], ["Source adapters → raw", "Landing NDJSON, typed raw tables, per-farm snapshot hashes"],
-    ["dbt: staging → intermediate → marts", "DuckDB locally; Snowflake in production (same SQL)"], ["Footprint, reconciliation, PCAF, deforestation", "GAF footprint per kg LW; herd book vs NLIS vs pasture (confidence 0–100); PCAF 5 → 1; woody loss after 31 Dec 2020"],
+    ["dbt: staging → intermediate → marts", "DuckDB locally; Snowflake in production (same SQL)"], ["Footprint, reconciliation, PCAF, deforestation", "GAF footprint per kg liveweight; herd book vs NLIS vs pasture (confidence 0–100); PCAF 5 → 1; woody loss after 31 Dec 2020"],
     ["Evidence packs", "SHA-256 sealed, verifiable; summary by AI (Claude) or a fixed template"]];
   const outs = [["Grazier · free", "Footprint, benchmark, levers, lender-ready report"], ["Ag lender · pays first (target: Regional Investment Corporation)", "Evidence packs, PCAF uplift, portfolio view · A$50–150 per farm per year (hypothesis to test in a pilot)"],
     ["Processor · later, cohort licence", "De-identified supplier cohorts, deforestation evidence"], ["Auditor / assurer", "Verifies pack hashes and source snapshots"]];
@@ -1204,7 +1206,7 @@ function whyView() {
         <tr><td><b>Grazier</b></td><td>Free. Connect once, share with whoever you choose. Reconciled evidence may help support loan discounts such as NAB's CEFC-backed emissions-reduction discount.</td></tr></tbody></table>`)}
       ${det("musttrue", "Show what must be true (8)", `<ol class="stack-list">
         <li>1. AgriWebb Marketplace approval, with terms that allow computing from the data and sharing derived results with a grazier-nominated lender. Benchmarks need their own right. The biggest dependency.</li>
-        <li>2. An ISC NLIS API licence through the 7-step process, scoped to consenting PICs.</li>
+        <li>2. An ISC NLIS API licence through ISC's multi-step process, scoped to consenting PICs.</li>
         <li>3. A lender LOI: a regional or mid-tier lender, or the Regional Investment Corporation (a required reporter under the 3 Nov 2026 guidance), values reported-not-estimated coverage enough to pay per farm. A$75 per farm per year is the pilot go threshold. Fallback buyer: a Group 2 processor.</li>
         <li>4. Assurance acceptance: auditors accept multi-source reconciliation as a basis for verification, or HerdProof partners with an assurance firm.</li>
         <li>5. Not out-competed by "good enough": AMPC's carcase-proxy accuracy and the free calculators must still leave a gap for verification and lender workflow. If proxies become accepted at score 2, the thesis weakens.</li>
@@ -1234,7 +1236,7 @@ function packHtml(pack) {
     <section class="card"><h3>Reconciliation · confidence ${fmt(rec.confidence)}/100</h3>${rec.checks ? `<p class="counts">${counts.map(([k, n]) => `<span>${pill(k)} ${n} check${n === 1 ? "" : "s"}</span>`).join("")}</p>
       ${det("pk-checks", `Show all ${rec.checks.length} checks`, `<div class="tablewrap"><table><tbody>${rec.checks.map(c => `<tr><td>${pill(c.status)}</td><td>${esc(c.label)}<span class="small">${esc(c.detail)}</span></td><td class="num muted">Weight ${c.weight}</td></tr>`).join("")}</tbody></table></div>`)}`
       : `<p class="small">${rec.n_fail} failed, ${rec.n_warn} warning checks; coverage ${fmt(100 * rec.coverage)}% of check weight.</p>`}</section>
-    <section class="card"><h3>Deforestation check (cut-off 31 Dec 2020)</h3><p style="margin-bottom:10px">${pill(d.status)} ${d.status === "review" ? `${fmt(d.post_cutoff_loss_ha)} ha woody loss since the cut-off.` : d.post_cutoff_loss_ha ? `${fmt(d.post_cutoff_loss_ha)} ha below the 2020 baseline, within the review threshold.` : ""}</p>${d.series ? woodyChart(d, narrow() ? 340 : 860) : ""}</section>
+    <section class="card"><h3>Deforestation check (cut-off 31 Dec 2020)</h3><p style="margin-bottom:10px">${pill(d.status)} ${d.post_cutoff_loss_ha && d.status !== "insufficient_data" ? `${fmt(d.post_cutoff_loss_ha, 1)} ha of woody loss since the cut-off, ${d.status === "review" ? "above" : "within"} the ${fmt(d.review_threshold_ha, 1)} ha review threshold.` : ""}</p>${d.series ? woodyChart(d, narrow() ? 340 : 860) : ""}</section>
     ${levers ? `<section class="card"><h3>${lender ? "Transition levers (borrower)" : "Improvement levers"}</h3>${det("pk-levers", `Show ${levers.length} levers`, `<div class="tablewrap"><table><tbody>${levers.map(l => `<tr><td>${esc(l.title)}</td><td class="num" style="white-space:nowrap">${pct(l.intensity_change_pct, 1)} ${esc(l.metric)}</td><td class="muted">${esc(l.how)}</td></tr>`).join("")}</tbody></table></div>`)}</section>` : ""}
     <section class="card"><h3>Sources and snapshots</h3>${det("pk-src", `Show ${pack.sources.length} sources and consent`, `<div class="tablewrap"><table><thead><tr><th>Source</th><th>Access</th><th class="num">Rows</th><th>Snapshot SHA-256</th></tr></thead><tbody>
       ${pack.sources.map(s => `<tr><td>${esc(sourceName[s.source] || s.source)}</td><td class="muted">${esc(AUTH_NAME[s.auth] || s.auth)}</td><td class="num">${fmt(s.rows)}</td><td class="mono">${esc(s.snapshot_sha256)}</td></tr>`).join("")}</tbody></table></div>

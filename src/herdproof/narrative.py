@@ -86,7 +86,12 @@ def _bench_phrase(f: dict) -> str:
 def _lender(f: dict) -> str:
     r, p, d = f["reconciliation"], f["pcaf"], f["deforestation"]
     flags = f" (failed: {'; '.join(r['failed_checks'])})" if r["failed_checks"] else ""
-    loss = f" ({d['loss_ha']:.0f} ha woody loss since the cut-off)" if d["status"] == "review" else ""
+    loss = (
+        f" ({d['loss_ha']:,.1f} ha woody loss since the cut-off, {'above' if d['status'] == 'review' else 'within'} the "
+        f"{d['threshold_ha']:,.1f} ha review threshold)"
+        if d["status"] in ("review", "clear") and d["loss_ha"]
+        else ""
+    )
     verified_note = (
         (
             " The pack is multi-source reconciled and assurance-ready; it moves to PCAF 1a only after an "
@@ -117,7 +122,7 @@ def _grazier(f: dict) -> str:
     # Only claim the records line up when every check passed against both independent sources.
     checked = (
         f"Your AgriWebb records line up with NLIS movements and satellite pasture data (confidence "
-        f"{r['confidence']:.0f}/100), so a lender or buyer can rely on them without another survey."
+        f"{r['confidence']:.0f}/100), so a lender or buyer has checked evidence to start from."
         if len(others) == 2 and not r["n_fail"] and not r["n_warn"]
         else f"Your AgriWebb records were checked against {_list(others) or 'no independent source yet'} (confidence "
         f"{r['confidence']:.0f}/100, {r['n_fail']} failed and {r['n_warn']} warning checks). Review any flags before sharing."

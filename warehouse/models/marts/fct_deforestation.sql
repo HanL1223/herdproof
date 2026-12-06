@@ -31,6 +31,7 @@ select
     b.baseline_date,
     round(b.baseline_ha, 1) as baseline_woody_ha,
     round(greatest(0, b.baseline_ha - s.post_min_ha), 1) as post_cutoff_loss_ha,
+    round(greatest(10, 0.02 * b.baseline_ha), 1) as review_threshold_ha,
     round(greatest(0, s.pre_cutoff_max_ha - b.baseline_ha), 1) as pre_cutoff_loss_ha,
     s.post_obs,
     s.latest_obs_date,

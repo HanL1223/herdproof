@@ -146,7 +146,11 @@ def _facts(fp: dict, rec: dict, defo: dict, farm: dict) -> dict:
             "sources": [s for s in ("agriwebb", "nlis", "satellite") if rec[f"has_{s}"]],
             "failed_checks": [c["label"] for c in rec["checks"] if c["status"] == "fail"],
         },
-        "deforestation": {"status": defo["status"], "loss_ha": defo["post_cutoff_loss_ha"]},
+        "deforestation": {
+            "status": defo["status"],
+            "loss_ha": defo["post_cutoff_loss_ha"],
+            "threshold_ha": defo["review_threshold_ha"],
+        },
     }
 
 
@@ -236,7 +240,7 @@ def grazier_report(con: Con, farm_id: str) -> dict:
         "footprint": {k: v for k, v in fp.items() if k not in ("gaf_inputs", "benchmark", "farm_id")},
         "benchmark": fp["benchmark"],
         "reconciliation": {k: rec[k] for k in ("confidence", "coverage", "n_fail", "n_warn")},
-        "deforestation": {k: defo[k] for k in ("status", "post_cutoff_loss_ha", "cutoff_date")},
+        "deforestation": {k: defo[k] for k in ("status", "post_cutoff_loss_ha", "review_threshold_ha", "cutoff_date")},
         "levers": levers,
         "methodology": _methodology(),
         "narrative": narrative.write("grazier", {**_facts(fp, rec, defo, farm), "levers": levers}),

@@ -55,15 +55,18 @@ def _serve(args: argparse.Namespace) -> None:
 def _pack(args: argparse.Namespace) -> None:
     import duckdb
 
-    from herdproof import evidence
+    from herdproof import evidence, services
     from herdproof.config import settings
 
     with duckdb.connect(str(settings.db_path)) as con:
-        pack = (
-            evidence.lender_pack(con, args.lender, args.farm)
-            if args.lender
-            else evidence.grazier_report(con, args.farm)
-        )
+        try:
+            pack = (
+                evidence.lender_pack(con, args.lender, args.farm)
+                if args.lender
+                else evidence.grazier_report(con, args.farm)
+            )
+        except (services.ConsentRequired, services.NotFound) as e:
+            sys.exit(f"Cannot issue pack: {e}")
     text = json.dumps(pack, indent=2, ensure_ascii=False)
     if args.out:  # write UTF-8 directly; PowerShell `>` would re-encode the JSON
         Path(args.out).write_text(text, encoding="utf-8")
