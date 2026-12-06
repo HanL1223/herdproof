@@ -1,10 +1,10 @@
-# HerdProof — Product Brief (demo v0.1, 20 Nov 2026; research refreshed 25 Nov 2026)
+# HerdProof — Product Brief (demo v0.1: data as at 20 Nov 2026; research as at 25 Nov 2026)
 
 > Consented herd and land data that turns Australian cattle graziers' records into **reconciled, assurance-ready (not assured) Scope 3 evidence packs for lender review**, for ag lenders and beef buyers.
 
 ## Background: why this exists
 
-HerdProof tests a broader thesis: a **consented data-connection business**. Users connect their own accounts through official APIs, get something useful for free, and businesses pay for services built on that data. The key finding from the research is that **consent is not a licence to resell**. So HerdProof never sells farm data. It sells derived evidence: reconciled footprints, PCAF-style data-quality uplift, deforestation checks and sealed evidence packs.
+HerdProof is built on **consented data connections**: graziers connect their own accounts through official APIs and get something useful for free, and lenders pay for services built on that data. The key finding from the research is that **consent is not a licence to resell**. So HerdProof never sells farm data. It sells derived evidence: reconciled footprints, PCAF-style data-quality uplift, deforestation checks and sealed evidence packs.
 
 HerdProof is not an easy bet: the free footprint is already taken (AgriWebb's GAF report, AIA's engine, CSIRO FarmPrint, Ruminati), demand softened (the industry dropped CN30 in Jun 2025; the ACCU beef herd management method closed to new projects on 30 Sep 2025), and farm-data supply sits behind one gatekeeper (AgriWebb). The angle that survives is the **lender-side, multi-source evidence layer**, which is what this demo builds.
 
@@ -15,6 +15,7 @@ Banks must now report financed emissions, and beef is where the numbers are.
 - **The rules have arrived.** Under ASRS / AASB S2, Group 1 entities report for financial years starting 1 Jan 2025. Group 2 follows from 1 Jul 2026 and Group 3 from 1 Jul 2027 (ASIC). Scope 3, which includes financed emissions, is required from each entity's second reporting period. Modified liability covers Scope 3 statements in reports for financial years starting 1 Jan 2025 to 31 Dec 2027; after that, Scope 3 figures carry normal liability, so their evidence quality matters more.
 - **The exposure is concentrated.** Westpac reports that agriculture is ~2% of its committed exposures but ~26% of its financed emissions, ~80% of which comes from livestock. Lenders hold more than A$140B of agricultural credit (Sep 2025), and banks supply ~93% of rural finance.
 - **The data is poor.** Lenders mostly estimate borrower emissions from sector averages: emission factors per dollar lent or earned. In PCAF terms that is a data-quality score of **4–5**. A sector average cannot show that one borrower is better than another, so it cannot support pricing. NAB offers a 1.15% rate discount on agribusiness finance that reduces emissions (CEFC-backed, announced Jan 2025); pricing like that creates demand for farm-level evidence.
+- **The rules are tightening around loans.** AASB S2025-1 (Dec 2025) lets entities limit Scope 3 Category 15 to financed emissions, so lenders' effort goes on loans. Commonwealth guidance (3 Nov 2026) names the Regional Investment Corporation and CEFC as required reporters and asks for reported vs estimated data and coverage. AUASB is writing assurance guidance for financed emissions, and PCAF has named agriculture and land use a 2026–28 standard priority.
 - **The buyer side looks the same.** About 98.5% of boxed-beef emissions sit in processors' Scope 3. EUDR applies from 30 Dec 2026 with a 31 Dec 2020 cut-off. Australia is rated low risk, so EU importers run simplified due diligence (geolocation and information still required, no risk assessment). Property-level deforestation evidence is therefore buyer and lender due-diligence support, not a hard mandate.
 
 **Why a free calculator is not the business.** Graziers can already get a footprint for free. AgriWebb has a built-in GAF calculator. AIA's open-source engine is free (CC BY 4.0) and maintained until June 2028. CSIRO FarmPrint launched in Feb 2026. Ruminati is integrated with AgriWebb and running pilots with CBA and Rabobank. AMPC found that carcase-data proxies come close to verified farm footprints (11.7 vs 11.4 kg CO2e/kg). So **the footprint is a commodity. What is scarce is evidence that a lender or auditor can rely on.**
@@ -91,12 +92,13 @@ From public information, Nov 2026 (sources below).
 
 | | AgriWebb GAF report | Ruminati | CSIRO FarmPrint | Carcase-data proxy | **HerdProof** |
 |---|---|---|---|---|---|
-| Footprint | Yes | Yes | Yes | Estimated | Yes (GAF-consistent) |
+| Footprint | Yes | Yes | Yes | Partial (estimated) | Yes (GAF-consistent) |
 | Independent cross-check (NLIS, satellite) | No | Partial | No | No | **Yes, reconciled with a confidence score** |
-| PCAF score and uplift per borrower | No | Pilots | No | No | **Yes** |
-| Lender portfolio view | No | Yes (pilots) | No | No | **Yes, across farm software (multi-source)** |
-| Deforestation evidence | No | Limited | No | No | **Yes, 31 Dec 2020 cut-off check** |
+| PCAF score and uplift per borrower | No | Partial (pilots) | No | No | **Yes** |
+| Lender portfolio view | No | Partial (pilots) | No | No | **Yes, across farm software (multi-source)** |
+| Deforestation evidence | No | Partial (limited) | No | No | **Yes, 31 Dec 2020 cut-off check** |
 | Hash-verifiable evidence | No | No | No | No | **Yes** |
+| Purpose-bound consent and k-anonymous pooling | Partial (in-app) | Partial | No | n/a | **Yes** |
 
 - **For lenders:** PCAF uplift and assurance-ready (not assured) evidence for each borrower. It is not tied to one farm platform, and the multi-source reconciliation is what makes the evidence credible.
 - **For processors:** supplier-specific primary data plus deforestation due-diligence evidence, most useful for outlier suppliers where proxies fail.
@@ -104,9 +106,9 @@ From public information, Nov 2026 (sources below).
 
 ## 9. 90-day plan and pilot success metrics
 
-- **Weeks 1–4, access and demand:** open the AgriWebb partner conversation, submit ISC Developer Portal registration, interview 5 regional or mid-tier lenders and 10 ag accountants with the demo, and run the DEA woody-cover check on 3 real properties.
+- **Weeks 1–4, access and demand:** start with a call to the Regional Investment Corporation; open the AgriWebb partner conversation, submit ISC Developer Portal registration, interview 5 regional or mid-tier lenders and 10 ag accountants with the demo, and run the DEA woody-cover check on 3 real properties.
 - **Weeks 5–8, pilot design:** one lender LOI for a 30-borrower pilot; an assurance provider reviews the pack format and reconciliation thresholds; test price points of A$75, A$100 and A$150 per farm per year.
-- **Weeks 9–12, run and decide:** measure against the metrics below, then make a go or no-go call.
+- **Weeks 9–12, run and decide:** measure against the metrics below, then decide whether the idea continues or stops.
 
 Pilot success (one lender, 90 days):
 
@@ -116,12 +118,12 @@ Pilot success (one lender, 90 days):
 - An assurance provider agrees in writing that the packs are suitable evidence for limited assurance.
 - A signed LOI or paid pilot at A$75 or more per farm per year, plus a named product use such as loan pricing or the disclosure note.
 
-**Kill criteria:** no lender commits at A$75 or more per farm per year, or no credible path to AgriWebb and ISC access, within 90 days.
+**Kill criteria:** no lender commits at A$75 or more per farm per year, or no credible path to AgriWebb and ISC access, within 90 days: the idea stops.
 
 ## 10. What must be true (honest risks)
 
 1. **AgriWebb Marketplace approval**, with terms that allow a third party to compute from the data and share derived results with a grazier-nominated lender. Aggregated benchmarks need their own explicit right. *This is the biggest dependency.*
-2. **ISC NLIS API licence** granted through the 7-step process, with movement queries scoped to the consenting PIC.
+2. **ISC NLIS API licence** granted through ISC's multi-step process (see REAL_DATA.md), with movement queries scoped to the consenting PIC.
 3. **A lender LOI.** At least one regional or mid-tier lender, or the Regional Investment Corporation (named as a required financed-emissions reporter in Commonwealth guidance of 3 Nov 2026), values reported-not-estimated coverage enough to pay per farm. The fallback buyer is a Group 2 processor.
 4. **Assurance acceptance.** Auditors must accept multi-source reconciliation as a basis for verification, or HerdProof partners with an assurance firm.
 5. **Not out-competed by "good enough".** The carcase-proxy accuracy found by AMPC and the free calculators must still leave a gap for verification and lender workflow. If proxies become accepted at score 2, the thesis weakens.
@@ -129,7 +131,7 @@ Pilot success (one lender, 90 days):
 7. **Data coverage.** AgriWebb covered more than 15% of the national herd in 2022 (about 30.4M head across 53,964 cattle businesses, per MLA). The other 85% of graziers would need another farm-software adapter or a manual path.
 8. **Estimates stay acceptable.** ASIC's 2026 guidance stresses proportionality and faithful representation over precision for Scope 3, and NAB's discount program accepts baselines from free calculators. If that holds, lenders may comply without borrower-level evidence and HerdProof becomes a nice-to-have.
 
-## 11. Data sources and their validity (checked 20 Nov 2026)
+## 11. Data sources and their validity (access checked 20 Nov 2026; live-data status updated 1 Dec 2026 in REAL_DATA.md)
 
 | Source | What it gives | Access path | Status for HerdProof |
 |---|---|---|---|
@@ -165,4 +167,7 @@ Sources: [AgriWebb docs](https://docs.agriwebb.com), [AgriWebb API report card](
 - EC rates Australia low risk (May 2025): https://www.beefcentral.com/news/european-commission-declares-australia-low-risk-for-deforestation/
 - Commonwealth financed-emissions guidance (3 Nov 2026; RIC and CEFC named): https://www.finance.gov.au/sites/default/files/2026-11/financed-emissions-guidance.pdf
 - ASIC Scope 3 proportionality (Deloitte summary, Aug-Sep 2026): https://www.deloitte.com/au/en/services/audit-assurance/analysis/clarity-corporate-reporting-august-september-2026.html
+- AASB S2025-1 (Dec 2025): https://standards.aasb.gov.au/sites/default/files/2025-12/AASBS2025-1_ES_12-25.pdf
+- AUASB 2026 work plan (financed-emissions assurance guidance): https://www.auasb.gov.au/media/ec5nq4l4/auasb-workplanoverview-15jun2026.pdf
+- PCAF 2026–28 standard priorities: https://carbonaccountingfinancials.com/en/newsitem/pcaf-announces-new-standard-development-priorities
 - NAB program baselines from free calculators: https://www.nab.com.au/news/business-banking/from-fleece-to-footprint--reducing-emissions-in-ultrafine-wool-production

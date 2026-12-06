@@ -2,7 +2,7 @@
 
 The demo runs on synthetic data by default. `herdproof pull-live` swaps one demo farm's source data for real data from an official API, then re-runs dbt, so the footprint, reconciliation, deforestation check and evidence pack are built from it. Every other farm and source stays synthetic.
 
-Checked 1 Dec 2026.
+Source status checked 1 Dec 2026.
 
 | Source | Status | What you need |
 |---|---|---|

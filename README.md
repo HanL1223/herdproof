@@ -16,9 +16,9 @@
 
 ## Contents
 
+- [How HerdProof solves it](#how-herdproof-solves-it)
 - [Background: why banks now count farm emissions](#background-why-banks-now-count-farm-emissions)
 - [The problem](#the-problem)
-- [How HerdProof solves it](#how-herdproof-solves-it)
 - [See it in the demo](#see-it-in-the-demo)
 - [Where the data comes from](#where-the-data-comes-from)
 - [Where the money comes from](#where-the-money-comes-from)
@@ -31,29 +31,9 @@
 - [Licence and attribution](#licence-and-attribution)
 - [Sources](#sources)
 
-## Background: why banks now count farm emissions
-
-Australia is phasing in mandatory climate reporting. The first group of large companies reports for financial years starting 1 January 2025, the second from 1 July 2026 and the third from 1 July 2027.
-
-The rules include **Scope 3** emissions: those from a company's wider chain, outside its own operations. For a bank, the biggest Scope 3 item is the emissions of the businesses it lends to, called **financed emissions**. Scope 3 is required from each company's second reporting year.
-
-Beef matters because the numbers concentrate there. Westpac reports that agriculture is about 2% of its lending but about 26% of its financed emissions, and about 80% of that comes from livestock. Lenders hold more than A$140 billion of agricultural credit, and banks supply about 93% of rural finance.
-
-Three recent changes add pressure:
-
-- A December 2025 accounting standard (AASB S2025-1) lets companies limit this part of Scope 3 to financed emissions, so banks' effort now goes on their loans.
-- Commonwealth guidance on financed emissions (3 November 2026) names the RIC and the Clean Energy Finance Corporation (CEFC) as required reporters. It asks them to show which data is reported and which is estimated, and how much of the portfolio each covers.
-- Companies have reduced legal exposure for Scope 3 statements only for financial years starting up to 31 December 2027. After that, weak figures carry normal legal risk.
-
-## The problem
-
-- **Lenders guess.** Banks mostly estimate a farm's emissions from sector averages, such as emissions per dollar lent. An average cannot tell a good borrower from a poor one, cannot support pricing and is hard to defend to an auditor. Some banks already price emissions: NAB offers a 1.15% rate discount on agribusiness finance that cuts emissions. A discount like that needs farm-level evidence.
-- **Farmers are tired of it.** Graziers (cattle farmers) get repeated data requests from banks and meat buyers. Many distrust anything labelled "carbon" and worry their data will be resold.
-- **Meat processors have the same gap.** About 98.5% of the emissions in boxed beef sit in processors' own Scope 3. They hold thousands of supplier records but only broad carcase-based estimates, and no property-level evidence on deforestation.
-
-When someone asks "how do you know?", the honest answer today is "we don't".
-
 ## How HerdProof solves it
+
+Two terms in the diagram: **DEA** is Digital Earth Australia, Geoscience Australia's free satellite data service. **PCAF** is the global standard banks use to score the quality of their emissions data, from 1 (best, independently verified) to 5 (worst, a sector-average guess).
 
 ```mermaid
 flowchart TB
@@ -69,8 +49,8 @@ flowchart TB
 For each farm that consents, HerdProof:
 
 1. **Cross-checks** the farm's records against independent sources. Sales and purchases in AgriWebb (the farm's record-keeping software) are compared with NLIS, the national livestock ID and movement database. Herd numbers are compared with what satellite pasture data says the land can carry. Seven checks give a confidence score out of 100.
-2. **Calculates** the farm's emissions with the standard Australian beef method (GAF). The demo uses a simplified, unofficial version; a real product would call the official free engine.
-3. **Scores** the bank's data quality before and after. **PCAF** is the global standard banks use for financed emissions, and it rates data quality from 1 (best, independently verified) to 5 (worst, a sector-average guess). A connected farm scores 2. A pack that cross-checks well is marked **assurance-ready**: organised so an independent assurer (an outside professional who checks reported numbers) can sign it off. It reaches score 1 only after that sign-off. **HerdProof never awards itself score 1.**
+2. **Calculates** the farm's emissions with the standard Australian beef method, the Greenhouse Accounting Framework (GAF). The demo uses a simplified, unofficial version; a real product would call the official free engine.
+3. **Scores** the bank's data quality on the PCAF scale, before and after. A connected farm scores 2. A pack that cross-checks well is marked **assurance-ready**: organised so an independent assurer (an outside professional who checks reported numbers) can sign it off. It reaches score 1 only after that sign-off. **HerdProof never awards itself score 1.**
 4. **Checks for deforestation** against the 31 December 2020 cut-off used by the EU Deforestation Regulation (**EUDR**), using satellite tree-cover history.
 5. **Seals** the result in an evidence pack with a digital fingerprint (a SHA-256 hash). Anyone can re-check it; changing one number breaks the seal.
 6. **Shows lenders a portfolio view**, including how much of the loan book is backed by reported data rather than estimates.
@@ -95,9 +75,31 @@ sequenceDiagram
     H-->>L: Hash valid, consent withdrawn
 ```
 
+## Background: why banks now count farm emissions
+
+Australia is phasing in mandatory climate reporting. The first group of large companies reports for financial years starting 1 January 2025, the second from 1 July 2026 and the third from 1 July 2027.
+
+The rules include **Scope 3** emissions: those from a company's wider chain, outside its own operations. For a bank, the biggest Scope 3 item is the emissions of the businesses it lends to, called **financed emissions**. Scope 3 is required from each company's second reporting year.
+
+Beef matters because the numbers concentrate there. Westpac reports that agriculture is about 2% of its lending but about 26% of its financed emissions, and about 80% of that comes from livestock. Lenders hold more than A$140 billion of agricultural credit, and banks supply about 93% of rural finance.
+
+Three recent changes add pressure:
+
+- A December 2025 accounting standard (AASB S2025-1) lets companies limit this part of Scope 3 to financed emissions, so banks' effort now goes on their loans.
+- Commonwealth guidance on financed emissions (3 November 2026) names the RIC and the Clean Energy Finance Corporation (CEFC) as required reporters. It asks them to show which data is reported and which is estimated, and how much of the portfolio each covers.
+- Companies have reduced legal exposure for Scope 3 statements only for financial years starting up to 31 December 2027. After that, weak figures carry normal legal risk.
+
+## The problem
+
+- **Lenders guess.** Banks mostly estimate a farm's emissions from sector averages, such as emissions per dollar lent. An average cannot tell a good borrower from a poor one, cannot support pricing and is hard to defend to an auditor. Some banks already price emissions: NAB offers a 1.15% rate discount on agribusiness finance that cuts emissions. A discount like that needs farm-level evidence.
+- **Farmers are tired of it.** Graziers (cattle farmers) get repeated data requests from banks and meat buyers. Many distrust anything labelled "carbon" and worry their data will be resold.
+- **Meat processors have the same gap.** About 98.5% of the emissions in boxed beef sit in processors' own Scope 3. They hold thousands of supplier records but only broad carcase-based estimates, and no property-level evidence on deforestation.
+
+When someone asks "how do you know?", the honest answer today is "we don't".
+
 ## See it in the demo
 
-`demo/index.html` (synthetic data, FY2025-26, as at 20 Nov 2026). Grazier: Ellie Marsh, Kurrajong Downs (PIC QBRJ1293, Central Highlands, QLD). Lender: Ironbark Rural Bank (facility L1-864713). Every figure below is from the synthetic demo; it shows how the product works, not results from real farms.
+`demo/index.html` (synthetic data, FY2025-26, as at 20 Nov 2026). Grazier: Ellie Marsh, Kurrajong Downs (PIC QBRJ1293, Central Highlands, QLD). Lender: Ironbark Rural Bank (facility L1-864713). Every figure below is from the synthetic demo; it shows how the product works, not results from real farms. IDs shown assume the benchmark switch from step 2 is on; with it off, the report and pack leave out the benchmark and get different IDs.
 
 1. **Connect the farm records (grazier).** On "Connect and consent", click **Connect AgriWebb**. A simulated AgriWebb screen asks for read-only access to animals, records and paddocks, with no write access and no financial data. Sharing with anyone else needs a separate consent. Click **Allow read access**.
 2. **Link the PIC and opt in to benchmarks.** Click **Link PIC** (the property identification code used by NLIS). The sources now read: AgriWebb 4,051 animals, records and paddocks; NLIS 121 movements; satellite 21 observations. Switch on "Include my farm in de-identified regional benchmarks". Each consent is separate, with a plain "sees / never sees" list, and nothing is on until she turns it on.
@@ -108,7 +110,7 @@ sequenceDiagram
 
    ![Footprint, cross-checked](docs/images/walkthrough/03-cross-checked-footprint.jpg)
 
-4. **Seal and share (grazier).** Go through Levers to "Lender-ready report". Her report is sealed as HP-73FB-D807-B54A. Click **Share with Ironbark Rural Bank**. Ironbark receives its own evidence pack, HP-02EB-C254-3BA7, and its PCAF score for this loan moves from 4 to 2.
+4. **Seal and share (grazier).** Go through Levers to "Lender-ready report". Her report is sealed as HP-EA2F-5586-021C. Click **Share with Ironbark Rural Bank**. Ironbark receives its own evidence pack, HP-511B-8FB3-6576, and its PCAF score for this loan moves from 4 to 2.
 5. **The bank's portfolio moves (lender).** Click **Next: See the lender's view**. Now 11 of 25 borrowers share evidence. The portfolio PCAF score moves from 4.0 to 3.1 (2.9 once assurance-ready packs are independently assured). Coverage: 5 assurance-ready, 6 farm-reported, 14 proxy. Financed emissions are 5,803 t CO2e, against a proxy-only estimate of 5,730 t. "Reported vs estimated": 44% reported, 56% still estimated, the split the Commonwealth guidance asks for. Before Ellie shared, it stood at 10 of 25, 4.0 to 3.2, 38% reported.
 
    ![Lender portfolio](docs/images/walkthrough/05-lender-portfolio.jpg)
@@ -173,12 +175,12 @@ What must be true:
 
 ## Next step
 
-One conversation decides whether the idea continues: a call with the **Regional Investment Corporation**.
+The first conversation is with the **Regional Investment Corporation**. The rest of weeks 1–4: open the AgriWebb partner conversation and ISC registration, interview 5 regional or mid-tier lenders and 10 farm accountants with this demo, and run the DEA woody-cover check on 3 real properties.
 
-- If the RIC shows real interest: design a 90-day pilot with one lender, 30 or more borrower farms and a signed commitment at A$75 or more per farm per year. An assurance provider reviews the pack format.
-- If not: the idea is parked.
+- If a lender shows real interest: design a 90-day pilot with one lender, 30 or more borrower farms and a signed commitment at A$75 or more per farm per year. An assurance provider reviews the pack format.
+- If no lender does: the idea stops.
 
-**Kill rule:** if no lender commits at A$75 or more per farm per year, or there is no credible path to AgriWebb and NLIS access, within 90 days, the idea stops. Pilot success measures are in the [product brief](docs/PRODUCT_BRIEF.md#9-90-day-plan-and-pilot-success-metrics).
+**Kill rule:** if no lender commits at A$75 or more per farm per year, or there is no credible path to AgriWebb and NLIS access, within 90 days, the idea stops. The full plan and pilot success measures are in the [product brief](docs/PRODUCT_BRIEF.md#9-90-day-plan-and-pilot-success-metrics).
 
 ---
 
