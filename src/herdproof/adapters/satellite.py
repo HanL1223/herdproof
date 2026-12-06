@@ -1,6 +1,7 @@
 """Satellite pasture and woody-cover adapter, queried by property boundary.
 
-Production: a licensed provider (e.g. Cibo Labs, no public API verified) or Digital Earth Australia Sentinel-2 public data.
+Production: a licensed provider (e.g. Cibo Labs, no public API verified) or Digital Earth Australia's public Landsat
+products (see dea.py).
 """
 
 from herdproof.adapters.base import FarmRef, Rows, SourceAdapter
