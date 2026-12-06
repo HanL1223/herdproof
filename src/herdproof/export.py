@@ -31,7 +31,7 @@ def _hero(con: duckdb.DuckDBPyConnection) -> dict:
         "deforestation": services.deforestation(con, HERO_FARM),
         "report": evidence.grazier_report(con, HERO_FARM),
     }
-    # The scripted demo lets the grazier grant lender sharing live; precompute that state, then roll it back.
+    # The scripted demo lets the grazier change consents live; precompute those states, then roll them back.
     con.begin()
     at = datetime.combine(settings.as_at, time(9, 0), tzinfo=UTC)
     consent.grant(con, HERO_FARM, f"lender_share:{HERO_LENDER}", SHARE_SCOPES, at=at)
@@ -40,6 +40,12 @@ def _hero(con: duckdb.DuckDBPyConnection) -> dict:
         "lender_id": HERO_LENDER,
         "summary": after["summary"],
         "borrower": next(b for b in after["borrowers"] if b["farm_id"] == HERO_FARM),
+        "pack": evidence.lender_pack(con, HERO_LENDER, HERO_FARM),
+    }
+    # Packs carry the benchmark only while benchmark consent is on, so also precompute them without it.
+    consent.revoke(con, HERO_FARM, "regional_benchmark")
+    hero["no_benchmark"] = {
+        "report": evidence.grazier_report(con, HERO_FARM),
         "pack": evidence.lender_pack(con, HERO_LENDER, HERO_FARM),
     }
     con.rollback()

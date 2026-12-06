@@ -559,7 +559,9 @@ const STATUS = {
 };
 const pill = (k, text) => { const [c, t] = STATUS[k] || ["na", k]; return `<span class="pill ${c}">${esc(text ?? t)}</span>`; };
 const LEVER_SHORT = { weaning: "Weaning +5 pts", mortality: "Halve losses", fuel: "Diesel −15%", plantings: "Shelterbelts 1%", solar: "Solar pumps", nitrogen: "Nitrogen −20%" };
-const sourceName = { agriwebb: "AgriWebb", nlis: "ISC NLIS", satellite: "Satellite pasture" };
+const sourceName = { agriwebb: "AgriWebb", nlis: "ISC NLIS", satellite: "Satellite" };
+const AUTH_NAME = { oauth2_authorization_code: "Grazier authorised (AgriWebb)", isc_pic_authorisation: "PIC linked by grazier", licensed_boundary: "Property boundary" };
+const writtenBy = g => g === "template" ? "Summary written from a fixed template." : `Summary drafted by AI (${esc(g)}).`;
 const narrow = () => matchMedia("(max-width: 700px)").matches;
 const drawerMQ = matchMedia("(max-width: 960px)");
 // Split long generated text into short paragraphs.
@@ -737,13 +739,16 @@ async function verifyPack(pack) {
 
 /* ---------- derived state ---------- */
 const heroShared = () => state.consent.lender && state.connected.agriwebb && state.connected.nlis;
+// Give-to-get: the hero's report and lender pack include the benchmark only while that consent is on.
+const heroReport = () => state.consent.benchmark ? HERO.report : HERO.no_benchmark.report;
+const heroPack = () => state.consent.benchmark ? HERO.on_share.pack : HERO.no_benchmark.pack;
 function portfolio(lenderId) {
   const p = DATA.lenders.find(l => l.lender_id === lenderId);
   if (lenderId === HERO_LENDER && state.heroRevoked && !heroShared())
     return { ...p, borrowers: p.borrowers.map(b => b.farm_id === HERO_ID ? { ...b, status: "revoked" } : b) };
   if (lenderId !== HERO_LENDER || !heroShared()) return p;
   const s = HERO.on_share;
-  return { ...p, summary: s.summary, borrowers: p.borrowers.map(b => b.farm_id === HERO_ID ? s.borrower : b), packs: { ...p.packs, [HERO_ID]: s.pack } };
+  return { ...p, summary: s.summary, borrowers: p.borrowers.map(b => b.farm_id === HERO_ID ? s.borrower : b), packs: { ...p.packs, [HERO_ID]: heroPack() } };
 }
 const processor = () => DATA.processors.find(x => x.processor_id === state.processorId);
 const ROLES = {
@@ -760,7 +765,6 @@ const USERS = {
 
 /* ---------- chrome: sidebar, top bar, menus ---------- */
 const STEPS = ["Connect and consent", "Footprint", "Levers", "Lender-ready report"];
-const STEP_NAV = ["Connect and consent", "Farm footprint", "Levers", "Lender-ready report"];
 const STEP_ICON = ["plug", "leaf", "sliders", "seal"];
 const stepDone = () => [state.connected.agriwebb && state.connected.nlis, state.maxStep > 2, state.maxStep > 3, heroShared() && state.maxStep >= 4];
 // Only steps seen with data connected count as visited.
@@ -771,7 +775,7 @@ function renderNav() {
   const q = state.q.trim().toLowerCase(), hit = t => !q || t.toLowerCase().includes(q), done = stepDone();
   const item = (key, label, icon, current, badge = "") => hit(label) ? `<button class="nav-item" data-nav="${key}"${current ? ' aria-current="page"' : ""}>${ic(icon)}<span>${esc(label)}</span>${badge}</button>` : "";
   const section = (label, html) => html.trim() ? `<p class="nav-label">${label}</p>${html}` : "";
-  const steps = STEP_NAV.map((t, i) => item(`grazier:${i + 1}`, t, STEP_ICON[i], state.persona === "grazier" && state.step === i + 1,
+  const steps = STEPS.map((t, i) => item(`grazier:${i + 1}`, t, STEP_ICON[i], state.persona === "grazier" && state.step === i + 1,
     done[i] ? `<span class="badge done" aria-label="done">${ic("check", 11)}</span>` : `<span class="badge" aria-hidden="true">${i + 1}</span>`)).join("");
   const accts = [...DATA.lenders.map(l => {
     const on = state.persona === "lender" && state.lenderId === l.lender_id, shared = on ? portfolio(l.lender_id).borrowers.filter(b => b.shared) : [];
@@ -780,7 +784,7 @@ function renderNav() {
     return `<button class="nav-item acct" style="--c:${ACCT_COLOR[l.lender_id] || "var(--muted)"}" data-account="${l.lender_id}"${on ? ' aria-current="page"' : ""}>${ic("bank")}<span>${esc(l.lender_name)}</span><span class="chev">${ic(on ? "chevUp" : "chev", 14)}</span></button>
       ${on && subs.length ? `<div class="nav-sub"><p class="sublabel">Shared evidence packs</p>${subs.slice(0, 5).map(b => `<button data-pack-farm="${b.farm_id}" title="${esc(b.farm_name)}">${esc(b.farm_name)}</button>`).join("")}</div>` : ""}`;
   }), ...DATA.processors.map(p => hit(p.processor_name) ? `<button class="nav-item acct" style="--c:${ACCT_COLOR[p.processor_id] || "var(--muted)"}" data-account="${p.processor_id}"${state.persona === "processor" && state.processorId === p.processor_id ? ' aria-current="page"' : ""}>${ic("factory")}<span>${esc(p.processor_name)}</span></button>` : "")].join("");
-  const receipts = state.receipts.filter(r => hit(r.purpose)).map(r => `<li><button data-nav="grazier:1">${esc(r.purpose)} · ${esc(r.at.slice(0, 10))}</button></li>`).join("");
+  const receipts = state.receipts.filter(r => hit(r.label)).map(r => `<li><button data-nav="grazier:1" title="Granted ${esc(asAt)}">${esc(r.label)}</button></li>`).join("");
   const html = section("Grazier journey", steps)
     + section("Lender and processor", item("lender", "Lender portfolio", "bank", state.persona === "lender") + item("processor", "Supplier cohort", "users", state.persona === "processor"))
     + section("About", item("how", "How it works", "flow", state.persona === "how") + item("why", "Why HerdProof", "spark", state.persona === "why"))
@@ -820,7 +824,7 @@ function renderChrome() {
 
 function viewData() {
   if (state.persona === "grazier") return { name: `${HERO_ID}-results.json`, note: "Your footprint, levers, checks and land-use result",
-    obj: state.connected.agriwebb ? { farm: HERO.farm, footprint: HERO.footprint, levers: HERO.levers, reconciliation: HERO.reconciliation, deforestation: HERO.deforestation } : null };
+    obj: state.connected.agriwebb ? { farm: HERO.farm, footprint: { ...HERO.footprint, benchmark: state.consent.benchmark ? HERO.footprint.benchmark : null }, levers: HERO.levers, reconciliation: HERO.reconciliation, deforestation: HERO.deforestation } : null };
   if (state.persona === "lender") return { name: `${state.lenderId}-portfolio.json`, note: "Portfolio summary and consented borrower figures", obj: portfolio(state.lenderId) };
   if (state.persona === "processor") return { name: `${state.processorId}-cohort.json`, note: "De-identified cohort segments", obj: processor() };
   return null;
@@ -907,14 +911,14 @@ function stepConnect() {
     ${card("h-connect", "1. Connect your data", "Read-only. Disconnect any time.", `<ul class="srcs">
       ${src("db", "AgriWebb", c.agriwebb ? `${fmt(recs.agriwebb)} animals, records and paddocks read via GraphQL (OAuth2)` : "Animals, weigh, birth, sale and death records, paddocks", c.agriwebb ? pill("connected") : `<button class="btn primary sm" data-action="oauth">Connect AgriWebb</button>`)}
       ${src("tagI", "ISC NLIS movements", c.nlis ? `${fmt(recs.nlis)} movements on/off PIC ${pic}` : `Livestock movements for PIC ${pic}`, c.nlis ? pill("connected") : `<button class="btn sm" data-action="nlis" ${c.agriwebb ? "" : "disabled"}>Link PIC</button>`)}
-      ${src("globe", "Satellite pasture and woody cover", `Licensed imagery (or the free DEA Sentinel-2 fallback), clipped to your property boundary only. ${fmt(recs.satellite)} observations.`, c.agriwebb ? pill("applied") : pill("na", "After AgriWebb"))}</ul>
+      ${src("globe", "Satellite pasture and woody cover", `${fmt(recs.satellite)} observations inside your property boundary. Simulated here; the live version reads Digital Earth Australia data.`, c.agriwebb ? pill("applied") : pill("na", "After AgriWebb"))}</ul>
       <p class="callout">${ic("shield")}<span><b>Our promise:</b> never sold, never shared raw, never used to train models.</span></p>
       ${det("promise", "Show what lenders and buyers see", "<p>Lenders and buyers see derived evidence only, and only for the purposes you switch on.</p><p>Aligned with the Australian Farm Data Code.</p>")}`, { icon: "plug" })}
     ${card("h-consent", "2. Choose who sees what", "Each purpose is a separate consent you can revoke.", `
       ${toggle("lender", "Share my evidence pack with Ironbark Rural Bank", "footprint, intensity, reconciliation result, deforestation status, PCAF score", "animal-level records, herd class and flow detail, paddock maps, other lenders' data", !both)}
-      ${toggle("benchmark", "Include my farm in de-identified regional benchmarks", "your intensity enters a pooled median (published only with 5 or more farms)", "your name, PIC or any farm-level figure", !c.agriwebb)}
-      ${toggle("processor", "Include me in Great Dividing Meat Co.'s supplier cohort", "aggregated cohort figures (5 or more farms)", "anything that identifies your farm", !c.agriwebb)}
-      ${det("receipts", `Show consent receipts (${state.receipts.length} active)`, `<table><tbody>${state.receipts.map(r => `<tr><td class="mono">${esc(r.purpose)}</td><td>${esc(r.at.slice(0, 10))}</td><td class="num">${pill("active")}</td></tr>`).join("") || "<tr><td>No active consents</td></tr>"}</tbody></table>`)}`, { icon: "lock" })}</div>`,
+      ${toggle("benchmark", "Include my farm in de-identified regional benchmarks", "a median pooled from 5 or more farms, including yours", "your name, PIC or any farm-level figure", !c.agriwebb)}
+      ${toggle("processor", "Include me in Great Dividing Meat Co.'s supplier cohort", "cohort figures pooled from 5 or more farms", "anything that identifies your farm", !c.agriwebb)}
+      ${det("receipts", `Show consent receipts (${state.receipts.length} active)`, `<table><tbody>${state.receipts.map(r => `<tr><td>${esc(r.label)}<span class="small mono">${esc(r.purpose)}</span></td><td>${esc(asAt)}</td><td class="num">${pill("active")}</td></tr>`).join("") || "<tr><td>No active consents</td></tr>"}</tbody></table>`)}`, { icon: "lock" })}</div>`,
     hint: !c.agriwebb ? "Connect AgriWebb first." : !both ? "Link your PIC to unlock reconciled sharing." : "",
     next: c.agriwebb ? `<button class="btn primary" id="next" data-step="2">Next: See my footprint ${ic("arrow", 15)}</button>`
       : `<button class="btn primary" id="next" aria-disabled="true" aria-describedby="next-hint">Connect AgriWebb to continue</button>`,
@@ -974,7 +978,7 @@ function stepLevers() {
     short: `Biggest lever: ${esc(L[0].title.toLowerCase())} (${pct(L[0].intensity_change_pct, 1)} ${esc(L[0].metric)} intensity).`,
     html: `<div class="g2">
     ${card("h-lev", "Your biggest levers", "First-order estimates on your own numbers. Most levers also lift kilograms sold.", `<ul class="levers">${L.map((l, i) => `<li><div><p class="ttl">${esc(l.title)}</p><p class="small muted">${esc(l.how)}</p>
-        <p class="small">${pill(l.effort === "low" ? "pass" : l.effort === "medium" ? "warn" : "na", `${l.effort} effort`)} ${l.liveweight_change_kg ? `+${fmt(l.liveweight_change_kg)} kg liveweight · ` : ""}${fmt(l.emissions_change_t, 1)} t CO2e${l.metric === "net" ? " (net, reported separately)" : ""}</p></div>
+        <p class="small">${pill(l.effort === "low" ? "pass" : l.effort === "medium" ? "warn" : "na", `${l.effort[0].toUpperCase() + l.effort.slice(1)} effort`)} ${l.liveweight_change_kg ? `+${fmt(l.liveweight_change_kg)} kg liveweight · ` : ""}${fmt(l.emissions_change_t, 1)} t CO2e${l.metric === "net" ? " (net, reported separately)" : ""}</p></div>
         <p class="fx">${i === 0 ? hi(pct(l.intensity_change_pct, 1)) : pct(l.intensity_change_pct, 1)}<small>${esc(l.metric)} intensity to ${fmt(l.new_intensity, 1)}</small></p></li>`).join("")}</ul>`, { icon: "sliders" })}
     ${card("h-levc", "Intensity reduction by lever", "% change in kg CO2e per kg liveweight", `
       ${hbars(L.map(l => ({ label: (LEVER_SHORT[l.id] || l.id) + (l.metric === "net" ? " (net)" : ""), value: l.intensity_change_pct, text: pct(l.intensity_change_pct, 1), net: l.metric === "net", tip: `${l.title}: ${pct(l.intensity_change_pct, 1)} ${l.metric} intensity` })))}
@@ -987,23 +991,23 @@ function stepLevers() {
 
 function stepReport() {
   if (!state.connected.agriwebb) return needsConnect();
-  const r = HERO.report, shared = heroShared(), bw = HERO.on_share.borrower, ready = state.connected.agriwebb && state.connected.nlis;
+  const r = heroReport(), shared = heroShared(), bw = HERO.on_share.borrower, ready = state.connected.agriwebb && state.connected.nlis;
   return {
     title: "Share a sealed, lender-ready *report*",
     short: shared ? `Ironbark Rural Bank now sees reconciled evidence: ${hi(`PCAF ${bw.baseline_score} to ${bw.current_score}`)}.`
-      : `Your report is sealed. Sharing it moves Ironbark's ${hi(`PCAF score from ${bw.baseline_score} to ${bw.current_score}`)}.`,
+      : `Your report is sealed. Share your evidence with Ironbark and ${hi(`its PCAF score for your loan moves from ${bw.baseline_score} to ${bw.current_score}`)}.`,
     html: `<div class="g2">
     <section class="composer" aria-labelledby="h-seal"><div class="card-h"><span class="ti-sm" aria-hidden="true">${ic("seal", 15)}</span><div class="grow"><h2 id="h-seal">Your report is sealed and verifiable</h2><p class="sub">Plain-English summary with a tamper-evident ID</p></div></div>
-      <div class="seal"><div class="grow"><p class="small muted">Pack ID</p><p class="id">${esc(r.integrity.pack_id)}</p><p class="mono">sha256 ${esc(r.integrity.content_hash)}</p></div></div>
+      <div class="seal"><div class="grow"><p class="small muted">Report ID</p><p class="id">${esc(r.integrity.pack_id)}</p><p class="mono">sha256 ${esc(r.integrity.content_hash)}</p></div></div>
       ${det("narrative", "Show the plain-English summary", chunks(r.narrative.text, 1))}
-      <div class="chips"><span class="chip">${ic("spark", 14)}Narrative: ${esc(r.narrative.generator)}</span><span class="chip">${ic("lock", 14)}SHA-256 sealed</span><span class="chip">${ic("db", 14)}${r.sources.length} sources</span>
+      <div class="chips"><span class="chip">${ic("spark", 14)}${r.narrative.generator === "template" ? "Template summary" : "AI summary"}</span><span class="chip">${ic("lock", 14)}SHA-256 sealed</span><span class="chip">${ic("db", 14)}${r.sources.length} sources</span>
         <button class="btn primary" data-pack="grazier">Open printable report ${ic("arrowUR", 15)}</button></div></section>
     ${card("h-share", "Share with your lender", `Ironbark Rural Bank · facility ${esc(bw.facility_id)}`, shared
-      ? `<p>${pill("shared")}</p><p class="mt">Ironbark now sees a reconciled, assurance-ready evidence pack instead of a sector proxy.</p>
+      ? `<p>${pill("shared")}</p><p class="mt">Ironbark now sees a reconciled, assurance-ready evidence pack instead of a sector average. Its pack ID is <span class="mono">${esc(heroPack().integrity.pack_id)}</span>.</p>
           <p class="shift">PCAF score ${shift(score(bw.baseline_score, true), score(bw.current_score, true))}</p>
           <p class="small muted">This uplift may help support sustainability-linked pricing, such as NAB's CEFC-backed 1.15% discount on agribusiness finance that reduces emissions.</p>
           <p class="mt"><button class="btn sm" data-consent="lender">Revoke sharing</button></p>`
-      : `<p>Today your bank estimates your emissions from a sector average (PCAF ${bw.baseline_score}).</p><p>Sharing your reconciled pack gives them PCAF ${bw.current_score} evidence with no extra paperwork.</p>
+      : `<p>Today your bank estimates your emissions from a sector average (PCAF ${bw.baseline_score}).</p><p>Sharing sends Ironbark its own sealed evidence pack, built from the same checked data. That is PCAF ${bw.current_score} evidence, with no extra paperwork.</p>
           <p class="shift">PCAF score ${shift(score(bw.baseline_score, true), score(bw.current_score, true))}</p>`, { icon: "bank" })}</div>`,
     hint: !shared && !state.connected.nlis ? "Link your PIC in step 1 first: reconciliation needs NLIS." : "",
     next: shared ? `<button class="btn primary" id="next" data-goto="lender">Next: See the lender's view ${ic("arrow", 15)}</button>`
@@ -1017,9 +1021,9 @@ function movesNote(borrowers, s) {
   const total = 100 * (s.current_financed_t / s.baseline_financed_t - 1);
   if (!moves.length) return { short: "No borrowers share evidence yet.", more: "" };
   const med = [...moves].map(Math.abs).sort((x, y) => x - y)[Math.floor(moves.length / 2)];
-  return { short: `Data quality improves while the portfolio total stays similar (${pct(total, 1)}).`,
+  return { short: `Data quality improves while total financed emissions barely change (${pct(total, 1)}).`,
     more: `<p>Individual shared borrowers move between ${pct(moves[0])} and ${pct(moves[moves.length - 1])} (median ${fmt(med)}% either way), because sector proxies are roughly right on average and wrong per farm. Proxy factors here are illustrative.</p>
-      <p>Financed figures are attributed Scope 1+2; purchased-cattle Scope 3 is reported in each pack but not attributed.</p>` };
+      <p>Financed emissions count Scope 1 and 2 only. Purchased-cattle Scope 3 is in each pack but not attributed to the loan.</p>` };
 }
 
 function lenderView() {
@@ -1039,10 +1043,10 @@ function lenderView() {
   return `${hero("bank", `Ag lender · ${esc(p.lender_name)}`, "Financed emissions you can *defend*",
       `${sharing} of ${s.borrowers} borrowers share evidence, so the PCAF score moves from ${fmt(s.baseline_pcaf_score, 1)} to ${hi(fmt(s.current_pcaf_score, 1))}.`)}
     ${kpis([
-      { icon: "scale", label: "Portfolio PCAF score", value: shift(fmt(s.baseline_pcaf_score, 1), hi(fmt(s.current_pcaf_score, 1))), note: `Outstanding-weighted; lower is better. ${fmt(s.assured_pcaf_score, 1)} once assurance-ready packs are assured` },
+      { icon: "scale", label: "Portfolio PCAF score", value: shift(fmt(s.baseline_pcaf_score, 1), hi(fmt(s.current_pcaf_score, 1))), note: `Weighted by loan size; lower is better. ${fmt(s.assured_pcaf_score, 1)} once assurance-ready packs are independently assured.` },
       { icon: "flame", label: "Financed emissions", value: fmt(s.current_financed_t), unit: "t CO2e", note: `Proxy-only estimate was ${fmt(s.baseline_financed_t)} t` },
       { icon: "users", label: "Evidence coverage", value: `${sharing}`, unit: `of ${s.borrowers} borrowers`, stack: legend.map(([, n, c]) => [n, c]), note: `${s.reconciled} assurance-ready · ${s.farm_reported} farm-reported · ${s.proxy} proxy` },
-      { icon: "db", label: "Reported vs estimated", value: fmt(rep), unit: "% reported", meter: s.reported_exposure_pct / 100, note: `${100 - rep}% of outstanding still estimated. Asked for in Commonwealth guidance (3 Nov 2026)` }])}
+      { icon: "db", label: "Reported vs estimated", value: fmt(rep), unit: "% reported", meter: s.reported_exposure_pct / 100, note: `${100 - rep}% of outstanding still estimated. Commonwealth guidance (3 Nov 2026) asks for this split.` }])}
     <div class="g21">
       ${card("h-mix", "Data quality mix", `Share of ${aud(s.outstanding_aud)} outstanding by PCAF score. Farm figures appear only where the borrower consented to share with you.`,
         `${pcafMix(p.borrowers, narrow() ? 340 : 720)}
@@ -1058,11 +1062,11 @@ function lenderView() {
         <ul class="attn"><li>${ic("alert")}Reconciliation fails<b>${s.flags}</b></li><li>${ic("tree")}Clearing reviews<b>${s.deforestation_review}</b></li></ul>
         <div class="donut mt">${donut(legend.map(([, n, c]) => [n, c]))}<ul>${legend.map(([t, n, c]) => `<li><i class="${c}"></i>${t}<b>${n}</b></li>`).join("")}</ul></div>`, { icon: "alert" })}
     </div>
-    ${card("h-bor", "Borrowers", `Select a shared borrower's name to open its evidence pack. Needs attention: <b>${s.flags + s.deforestation_review}</b> (${s.flags} reconciliation fails · ${s.deforestation_review} clearing reviews).`,
+    ${card("h-bor", "Borrowers", "Select a shared borrower's name to open its evidence pack.",
       `<div class="tablewrap" role="region" aria-label="Borrowers" tabindex="0"><table class="borrowers"><thead><tr><th>Borrower</th><th class="num">Outstanding</th><th>PCAF</th><th class="num">Financed t CO2e</th><th class="num">Confidence</th><th>Reconciliation</th><th>Deforestation</th><th>Evidence</th></tr></thead>
       <tbody>${top5("borrowers", rows).map(row).join("")}</tbody></table></div>
       ${moreBtn("borrowers", rows.length, "borrowers")}
-      <p class="small muted mt">"Not shared" covers borrowers who have not connected and borrowers who connected but have not consented to share with you. HerdProof does not reveal which.</p>`, { icon: "receipt", cls: "mt" })}`;
+      <p class="small muted mt">"Not shared" means the borrower has not connected, or has connected but not consented to share with you. HerdProof does not say which.</p>`, { icon: "receipt", cls: "mt" })}`;
 }
 
 function processorView() {
@@ -1073,24 +1077,24 @@ function processorView() {
     ? `${esc(HERO.farm.farm_name)} has opted in to this cohort; it is counted from the next rebuild.`
     : `${esc(HERO.farm.farm_name)} has not opted in, so it is not in these figures.`) : "";
   return `${hero("factory", `Processor · ${esc(p.processor_name)}`, "Supplier cohort *evidence*",
-      ok ? `${all.n_farms} suppliers opted in; their reconciled intensity is ${gap} vs the carcase proxy.` : `Cohort suppressed: fewer than ${p.k_min} consenting suppliers.`)}
+      ok ? `${all.n_farms} suppliers opted in. Their reconciled intensity is ${gap} against the carcase proxy.` : `Cohort suppressed: fewer than ${p.k_min} opted-in suppliers.`)}
     <ul class="notes"><li>${ic("shield", 14)}De-identified figures from opted-in suppliers only. No farm-level data leaves HerdProof.</li>
       <li>${ic("users", 14)}Groups smaller than ${p.k_min} farms are suppressed.</li>${heroNote ? `<li>${ic("pin", 14)}${heroNote}</li>` : ""}</ul>
     ${ok ? kpis([
       { icon: "leaf", label: "Primary intensity", value: hi(fmt(all.primary_intensity, 1)), unit: "kg CO2e/kg LW", note: `Proxy says ${fmt(all.proxy_intensity, 1)} (${gap})` },
-      { icon: "users", label: "Consenting suppliers", value: all.n_farms, note: `${fmt(all.head_supplied)} head · ${fmt(all.lw_supplied_t)} t LW supplied` },
-      { icon: "tree", label: "Deforestation-free LW", value: fmt(100 * all.clear_share), unit: "%", meter: all.clear_share, note: `${all.n_review} supplier(s) flagged for clearing review` }])
-      : `<section class="card" style="margin-bottom:12px"><p>Cohort suppressed: fewer than ${p.k_min} consenting suppliers.</p></section>`}
+      { icon: "users", label: "Opted-in suppliers", value: all.n_farms, note: `${fmt(all.head_supplied)} head · ${fmt(all.lw_supplied_t)} t LW supplied` },
+      { icon: "tree", label: "Deforestation-free LW", value: fmt(100 * all.clear_share), unit: "%", meter: all.clear_share, note: all.n_review ? `${all.n_review} supplier${all.n_review === 1 ? "" : "s"} flagged for clearing review` : "No suppliers flagged for clearing review" }])
+      : `<section class="card" style="margin-bottom:12px"><p>Cohort suppressed: fewer than ${p.k_min} opted-in suppliers.</p></section>`}
     <div class="g2">
       ${card("h-coh", "Primary vs proxy, by segment", "The proxy is often close on average but misses the spread.", `${cohortChart(p.segments, narrow() ? 340 : 520)}
-        ${ok ? `<p class="small mt">Supplier spread (P25–P75): ${all.p25_intensity == null ? "published from 10 farms" : `${fmt(all.p25_intensity, 1)} to ${fmt(all.p75_intensity, 1)}, what a single proxy cannot show`}.</p>` : ""}
+        ${ok ? `<p class="small mt">Supplier spread (P25–P75): ${all.p25_intensity == null ? "not shown below 10 farms" : `${fmt(all.p25_intensity, 1)} to ${fmt(all.p75_intensity, 1)}. A single proxy cannot show this`}.</p>` : ""}
         ${det("spread", "Show why the spread matters", "<p>Outlier suppliers are where abatement and land-clearing risk sit.</p>")}`, { icon: "sliders" })}
       ${card("h-seg", "Segments", `k-anonymity: published only with ${p.k_min} or more farms`, `<div class="tablewrap"><table><thead><tr><th>Segment</th><th class="num">Farms</th><th class="num">Primary</th><th class="num">Proxy</th><th class="num">Clear LW</th></tr></thead><tbody>
         ${p.segments.map(s => s.is_published ? `<tr><td>${esc(s.segment)}</td><td class="num">${s.n_farms}</td><td class="num">${fmt(s.primary_intensity, 1)}</td><td class="num">${fmt(s.proxy_intensity, 1)}</td><td class="num">${fmt(100 * s.clear_share)}%</td></tr>`
-          : `<tr><td>${esc(s.segment)}</td><td class="num">${s.n_farms}</td><td colspan="3">${pill("na", "Suppressed")} <span class="small">${s.n_farms < p.k_min ? `Fewer than ${p.k_min} farms` : "So a smaller segment cannot be derived"}</span></td></tr>`).join("")}</tbody></table></div>
+          : `<tr><td>${esc(s.segment)}</td><td class="num">${s.n_farms}</td><td colspan="3">${pill("na", "Suppressed")} <span class="small">${s.n_farms < p.k_min ? `Fewer than ${p.k_min} farms` : "Withheld so a smaller segment cannot be worked out"}</span></td></tr>`).join("")}</tbody></table></div>
         ${det("supp", "Show suppression rules and EUDR", `<p>Supply is matched from consenting suppliers' sale records to this processor's PIC.</p>
-          <p>State segments publish only if every state has 5 or more farms; totals appear only at the all-supplier level; P25–P75 needs 10 or more farms.</p>
-          <p>EUDR applies from 30 Dec 2026; Australia is rated low risk, so EU importers run simplified due diligence (geolocation still required). Property-level evidence supports that due diligence.</p>`)}
+          <p>State segments publish only if every state has 5 or more farms. P25–P75 needs 10 or more farms.</p>
+          <p>The EU Deforestation Regulation (EUDR) applies from 30 Dec 2026. Australia is rated low risk, so EU importers run simplified due diligence, but still need geolocation. Property-level evidence supports that.</p>`)}
         ${det("licence", "Show what the processor licenses", "<p>Cohort-level primary data for its Scope 3 baseline (around 98.5% of boxed-beef emissions sit in processors' Scope 3).</p><p>Also deforestation due-diligence evidence for EU-bound supply, and a supplier engagement channel.</p><p>Graziers opt in per processor. Their own report stays free.</p>")}`, { icon: "receipt" })}</div>`;
 }
 
@@ -1098,12 +1102,12 @@ function howView() {
   const box = ([t, s, cls]) => `<li class="${cls || ""}"><b>${esc(t)}</b><span>${esc(s)}</span></li>`;
   const arrow = `<div class="flow-arrow" aria-hidden="true">${ic("arrow", 18)}</div>`;
   const srcs = [["AgriWebb API", "GraphQL · credentials issued by AgriWebb staff; farmer clicks Allow access per farm: animals, records, paddocks"], ["ISC NLIS", "Licensed API · PIC authorisation: movements on/off the PIC"],
-    ["Satellite pasture", "Cibo Labs (commercial licence) or free DEA Sentinel-2 fallback: biomass, ground and woody cover"], ["Grazier form (not a data source)", "2-minute form: fuel, power, fertiliser", "form"]];
+    ["Satellite", "Simulated in the demo. Live: Digital Earth Australia (free, Landsat) for woody and ground cover; Cibo Labs (licence) for pasture biomass"], ["Grazier form (not a data source)", "2-minute form: fuel, power, fertiliser", "form"]];
   const layers = [["Consent gate", "Purpose-bound ledger: only consented data lands"], ["Source adapters → raw", "Landing NDJSON, typed raw tables, per-farm snapshot hashes"],
     ["dbt: staging → intermediate → marts", "DuckDB locally; Snowflake in production (same SQL)"], ["Footprint, reconciliation, PCAF, deforestation", "GAF footprint per kg LW; herd book vs NLIS vs pasture (confidence 0–100); PCAF 5 → 1; woody loss after 31 Dec 2020"],
-    ["Evidence packs", "SHA-256 sealed, verifiable; AI narrative (Claude or template)"]];
-  const outs = [["Grazier · free", "Footprint, benchmark, levers, lender-ready report"], ["Ag lender · first: Regional Investment Corporation", "Evidence packs, PCAF uplift, portfolio view · A$50–150/farm/yr (pricing hypothesis, to test in pilot)"],
-    ["Processor · cohort licence", "De-identified supplier cohorts, deforestation evidence"], ["Auditor / assurer", "Verifies pack hashes and source snapshots"]];
+    ["Evidence packs", "SHA-256 sealed, verifiable; summary by AI (Claude) or a fixed template"]];
+  const outs = [["Grazier · free", "Footprint, benchmark, levers, lender-ready report"], ["Ag lender · pays first (target: Regional Investment Corporation)", "Evidence packs, PCAF uplift, portfolio view · A$50–150 per farm per year (hypothesis to test in a pilot)"],
+    ["Processor · later, cohort licence", "De-identified supplier cohorts, deforestation evidence"], ["Auditor / assurer", "Verifies pack hashes and source snapshots"]];
   const loop = [["plug", "Graziers connect", "free footprint and report"], ["users", "Benchmarks unlock", "5 or more farms per region"], ["scale", "Lenders get evidence", "PCAF uplift per borrower"], ["bank", "Lenders reward it", "pricing, covenants"]];
   return `${hero("flow", "How it works", "One consent gate, evidence anyone can *verify*",
       `Three data sources land only with consent, are cross-checked, and leave as ${hi("sealed evidence anyone can verify")}.`)}
@@ -1174,7 +1178,7 @@ function whyView() {
   return `${hero("spark", "Why HerdProof", "The footprint is a commodity. Evidence a lender can rely on is *not*.",
       `Free calculators already exist. HerdProof is the ${hi("evidence layer")} that lenders and buyers need.`)}
     <p class="row-label" style="margin-top:0">${ic("spark")}Why now</p>
-    ${kpis([{ icon: "receipt", label: "ASRS Group 2", value: "1 Jul 2026", note: "Mandatory climate reporting starts." },
+    ${kpis([{ icon: "receipt", label: "ASRS Group 2", value: "1 Jul 2026", note: "Group 2 companies start mandatory climate reporting." },
       { icon: "bank", label: "Westpac", value: "2% to 26%", note: "Ag share of committed exposures vs financed emissions (about 80% livestock)." },
       { icon: "tree", label: "EUDR applies", value: "30 Dec 2026", note: "Deforestation cut-off: 31 Dec 2020." }])}
     <p class="row-label">${ic("receipt")}What changed in 2025–26</p>
@@ -1204,7 +1208,7 @@ function whyView() {
         <li>3. A lender LOI: a regional or mid-tier lender, or the Regional Investment Corporation (a required reporter under the 3 Nov 2026 guidance), values reported-not-estimated coverage enough to pay per farm. A$75 per farm per year is the pilot go threshold. Fallback buyer: a Group 2 processor.</li>
         <li>4. Assurance acceptance: auditors accept multi-source reconciliation as a basis for verification, or HerdProof partners with an assurance firm.</li>
         <li>5. Not out-competed by "good enough": AMPC's carcase-proxy accuracy and the free calculators must still leave a gap for verification and lender workflow. If proxies become accepted at score 2, the thesis weakens.</li>
-        <li>6. Satellite licensing: Cibo Labs (commercial) must allow per-property derived outputs in packs, or the free DEA Sentinel-2 fallback must be good enough for lenders.</li>
+        <li>6. Satellite licensing: Cibo Labs (commercial) must allow per-property derived outputs in packs, or free Digital Earth Australia data must be good enough for lenders.</li>
         <li>7. Data coverage: AgriWebb covered more than 15% of the national herd in 2022; the other 85% of graziers need another adapter or a manual path.</li>
         <li>8. Estimates stay acceptable: ASIC's 2026 guidance stresses proportionality over precision for Scope 3, and NAB's discount program accepts free-calculator baselines. If that holds, lenders may comply without borrower-level evidence.</li></ol>`)}
       ${det("sources", `Show sources (${SOURCES.length})`, `<ul class="stack-list small">${SOURCES.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>`)}`, { icon: "scale", cls: "mt-l" })}`;
@@ -1216,28 +1220,28 @@ function packHtml(pack) {
   const counts = rec.checks ? ["pass", "warn", "fail", "not_assessed"].map(k => [k, rec.checks.filter(c => c.status === k).length]).filter(x => x[1]) : [];
   return `<article class="pack"><p class="eyebrow">${lender ? `Borrower evidence pack · ${esc(pack.audience.lender_name)} · facility ${esc(pack.audience.facility_id)}` : "Grazier report"} · ${esc(pack.reporting_period.label)}</p>
     <h2 id="dlg-title" tabindex="-1">${esc(pack.farm.farm_name)}</h2><p class="muted">${esc(pack.farm.region_name)}, ${esc(pack.farm.state)} · PIC ${esc(pack.farm.pic)} · issued ${esc(pack.issued_at)}</p>
-    <div class="seal"><div class="grow"><p class="small muted">Pack ID</p><p class="id">${esc(pack.integrity.pack_id)}</p><p class="mono">sha256 ${esc(pack.integrity.content_hash)}</p>
+    <div class="seal"><div class="grow"><p class="small muted">${lender ? "Pack ID" : "Report ID"}</p><p class="id">${esc(pack.integrity.pack_id)}</p><p class="mono">sha256 ${esc(pack.integrity.content_hash)}</p>
         <p class="verify" id="verify-out" role="status" aria-live="polite">Not yet verified in this browser.</p></div>
       <div class="noprint row"><button class="btn primary" data-action="verify">${ic("check", 15)}Verify</button><button class="btn" data-action="tamper" id="tamper-btn">Tamper test</button></div></div>
-    <section class="card"><h3>Summary</h3>${chunks(pack.narrative.text, 1)}<p class="small muted mt">Narrative: ${esc(pack.narrative.generator)}. Figures come from the structured sections below.</p></section>
+    <section class="card"><h3>Summary</h3>${chunks(pack.narrative.text, 1)}<p class="small muted mt">${writtenBy(pack.narrative.generator)} The figures below are the source of truth.</p></section>
     <section class="card"><h3>Footprint</h3><div class="kv">
       <div><span>Intensity</span><b>${fmt(fp.intensity_kg_per_kg_lw, 1)}</b> kg CO2e/kg LW</div><div><span>Gross</span><b>${fmt(fp.gross_t)}</b> t CO2e</div>
       <div><span>Scope 1 / 2 / 3</span><b>${fmt(fp.scope1_t)} / ${fmt(fp.scope2_t)} / ${fmt(fp.scope3_purchased_t)}</b></div><div><span>Liveweight produced</span><b>${fmt(fp.lw_produced_kg / 1000, 1)}</b> t</div></div>
-      ${pack.benchmark ? `<p class="small mt">Benchmark (${esc(pack.benchmark.benchmark_name)}, ${esc(pack.benchmark.level)}, n=${pack.benchmark.n_farms}): median ${fmt(pack.benchmark.median_intensity, 1)}, ${esc(pack.benchmark.quartile)}.</p>` : ""}</section>
+      ${pack.benchmark ? `<p class="small mt">Benchmark: ${esc(pack.benchmark.benchmark_name)} (${esc(pack.benchmark.level)} level, ${pack.benchmark.n_farms} farms), median ${fmt(pack.benchmark.median_intensity, 1)}. This farm is in the ${esc(pack.benchmark.quartile)}.</p>` : ""}</section>
     ${lender ? `<section class="card"><h3>PCAF data quality and financed emissions</h3><div class="kv">
       <div><span>Score before</span>${score(pack.pcaf.before)} option ${esc(pack.pcaf.before_option)}</div><div><span>Score now</span>${score(pack.pcaf.after)} option ${esc(pack.pcaf.after_option)}</div>
       <div><span>Attribution factor</span><b>${fmt(pack.pcaf.attribution_factor, 3)}</b></div><div><span>Financed (Scope 1+2)</span><b>${fmt(pack.pcaf.financed_t)}</b> t CO2e (was ${fmt(pack.pcaf.before_financed_t)})</div></div></section>` : ""}
     <section class="card"><h3>Reconciliation · confidence ${fmt(rec.confidence)}/100</h3>${rec.checks ? `<p class="counts">${counts.map(([k, n]) => `<span>${pill(k)} ${n} check${n === 1 ? "" : "s"}</span>`).join("")}</p>
-      ${det("pk-checks", `Show all ${rec.checks.length} checks`, `<div class="tablewrap"><table><tbody>${rec.checks.map(c => `<tr><td>${pill(c.status)}</td><td>${esc(c.label)}<span class="small">${esc(c.detail)}</span></td><td class="num muted">weight ${c.weight}</td></tr>`).join("")}</tbody></table></div>`)}`
+      ${det("pk-checks", `Show all ${rec.checks.length} checks`, `<div class="tablewrap"><table><tbody>${rec.checks.map(c => `<tr><td>${pill(c.status)}</td><td>${esc(c.label)}<span class="small">${esc(c.detail)}</span></td><td class="num muted">Weight ${c.weight}</td></tr>`).join("")}</tbody></table></div>`)}`
       : `<p class="small">${rec.n_fail} failed, ${rec.n_warn} warning checks; coverage ${fmt(100 * rec.coverage)}% of check weight.</p>`}</section>
-    <section class="card"><h3>Deforestation check (cut-off 31 Dec 2020)</h3><p style="margin-bottom:10px">${pill(d.status)} ${d.post_cutoff_loss_ha ? `${fmt(d.post_cutoff_loss_ha)} ha woody loss since cut-off.` : ""}</p>${d.series ? woodyChart(d, narrow() ? 340 : 860) : ""}</section>
+    <section class="card"><h3>Deforestation check (cut-off 31 Dec 2020)</h3><p style="margin-bottom:10px">${pill(d.status)} ${d.status === "review" ? `${fmt(d.post_cutoff_loss_ha)} ha woody loss since the cut-off.` : d.post_cutoff_loss_ha ? `${fmt(d.post_cutoff_loss_ha)} ha below the 2020 baseline, within the review threshold.` : ""}</p>${d.series ? woodyChart(d, narrow() ? 340 : 860) : ""}</section>
     ${levers ? `<section class="card"><h3>${lender ? "Transition levers (borrower)" : "Improvement levers"}</h3>${det("pk-levers", `Show ${levers.length} levers`, `<div class="tablewrap"><table><tbody>${levers.map(l => `<tr><td>${esc(l.title)}</td><td class="num" style="white-space:nowrap">${pct(l.intensity_change_pct, 1)} ${esc(l.metric)}</td><td class="muted">${esc(l.how)}</td></tr>`).join("")}</tbody></table></div>`)}</section>` : ""}
     <section class="card"><h3>Sources and snapshots</h3>${det("pk-src", `Show ${pack.sources.length} sources and consent`, `<div class="tablewrap"><table><thead><tr><th>Source</th><th>Access</th><th class="num">Rows</th><th>Snapshot SHA-256</th></tr></thead><tbody>
-      ${pack.sources.map(s => `<tr><td>${esc(sourceName[s.source] || s.source)}</td><td class="muted">${esc(s.auth)}</td><td class="num">${fmt(s.rows)}</td><td class="mono">${esc(s.snapshot_sha256)}</td></tr>`).join("")}</tbody></table></div>
-      ${pack.consent ? `<p class="small muted mt">Shared under consent <span class="mono">${esc(pack.consent.consent_id)}</span> (${esc(pack.consent.purpose)}, scopes: ${esc(pack.consent.scopes.join(", "))}), ${esc(pack.consent.basis)}.</p>` : ""}`)}</section>
+      ${pack.sources.map(s => `<tr><td>${esc(sourceName[s.source] || s.source)}</td><td class="muted">${esc(AUTH_NAME[s.auth] || s.auth)}</td><td class="num">${fmt(s.rows)}</td><td class="mono">${esc(s.snapshot_sha256)}</td></tr>`).join("")}</tbody></table></div>
+      ${pack.consent ? `<p class="small muted mt">Shared under consent ID <span class="mono">${esc(pack.consent.consent_id)}</span>. Covers: ${esc(pack.consent.scopes.join(", "))}. Basis: ${esc(pack.consent.basis)}.</p>` : ""}`)}</section>
     <section class="card"><h3>Methodology and limitations</h3>${det("pk-method", "Show methodology, limitations and attribution", `<p class="small">${esc(pack.methodology.engine)}. ${esc(pack.methodology.gwp)}. Enteric: ${esc(pack.methodology.enteric)}. Intensity: ${esc(pack.methodology.intensity)}.${lender ? " PCAF: " + esc(pack.methodology.pcaf) + "." : ""}</p>
       ${lender ? `<p class="small">${esc(pack.methodology.financed_emissions)}.</p>` : ""}
-      <p class="small muted">Limitations: ${esc(pack.methodology.limitations.join("; "))}.</p><p class="small muted">${esc(pack.methodology.attribution)}</p>`)}</section></article>`;
+      <p class="small muted">Limitations: ${esc(pack.methodology.limitations.map((x, i) => i ? x[0].toLowerCase() + x.slice(1) : x).join("; "))}.</p><p class="small muted">${esc(pack.methodology.attribution)}</p>`)}</section></article>`;
 }
 
 const page = document.getElementById("page"), overlay = document.getElementById("overlay");
@@ -1255,25 +1259,25 @@ function closeOverlay(focus) {
   const el = document.querySelector(focus || returnFocus) || document.querySelector("#view h1");
   if (el) el.focus();
 }
-const dlgHead = extra => `<div class="dhead"><span class="ti-sm" aria-hidden="true">${ic("seal", 15)}</span><b>Evidence pack</b><span class="sp"></span>${extra}<button class="btn sm noprint" data-action="close" data-autofocus>Close</button></div>`;
+const dlgHead = (extra, title = "Evidence pack") => `<div class="dhead"><span class="ti-sm" aria-hidden="true">${ic("seal", 15)}</span><b>${title}</b><span class="sp"></span>${extra}<button class="btn sm noprint" data-action="close" data-autofocus>Close</button></div>`;
 function showRevoked() {
-  const id = HERO.on_share.pack.integrity;
+  const id = heroPack().integrity;
   openDialog(`${dlgHead("")}<div class="dbody"><p>${pill("revoked")}</p><h2 id="dlg-title" class="dlg-title" tabindex="-1" style="text-align:left;margin:12px 0 10px">${esc(HERO.farm.farm_name)}: content withheld</h2>
-    <p>The borrower revoked <span class="mono">lender_share:${esc(HERO_LENDER)}</span>. HerdProof now returns only this stub for pack <span class="mono">${esc(id.pack_id)}</span>.</p>
-    <p>Previously issued copies stay hash-verifiable; verification also reports that consent is no longer active.</p>
+    <p>The borrower withdrew consent to share with ${esc(portfolio(HERO_LENDER).lender_name)}. HerdProof now returns only this stub for pack <span class="mono">${esc(id.pack_id)}</span>.</p>
+    <p>A copy you already hold can still be checked. The check also shows that consent was withdrawn.</p>
     <div class="seal mt"><div class="grow"><p class="small muted">Lender's stored copy</p><p class="mono">sha256 ${esc(id.content_hash)}</p>
       <p class="verify" id="verify-out" role="status" aria-live="polite">Not yet verified in this browser.</p></div>
       <button class="btn primary noprint" data-action="verify-stored">${ic("check", 15)}Verify stored copy</button></div></div>`, true);
 }
 function showPack(pack) {
   openPack = pack;
-  openDialog(`${dlgHead(`<button class="btn sm noprint" data-action="download" aria-label="Download JSON">${ic("download", 15)}<span class="lbl">Download JSON</span></button><button class="btn sm noprint" data-action="print" aria-label="Print">${ic("print", 15)}<span class="lbl">Print</span></button>`)}
+  openDialog(`${dlgHead(`<button class="btn sm noprint" data-action="download" aria-label="Download JSON">${ic("download", 15)}<span class="lbl">Download JSON</span></button><button class="btn sm noprint" data-action="print" aria-label="Print">${ic("print", 15)}<span class="lbl">Print</span></button>`, pack.pack_type === "lender_borrower" ? "Evidence pack" : "Grazier report")}
     <p class="small muted noprint" id="pack-note" role="status" style="padding:0 18px;margin:8px 0 0"></p><div class="dbody">${packHtml(pack)}</div>`);
 }
 function showOAuth() {
   openDialog(`<div class="dbody"><div class="oauth-h" aria-hidden="true"><span class="mark" style="width:46px;height:46px;border-radius:13px">${document.querySelector(".brand .mark").innerHTML}</span><span class="dots"></span><span class="aw">AW</span></div>
     <p class="eyebrow" style="display:table;margin:0 auto 12px">Simulated AgriWebb authorisation (demo)</p>
-    <h2 id="dlg-title" class="dlg-title" tabindex="-1">HerdProof wants read access</h2><p class="small muted dlg-sub">OAuth2 authorization-code flow via the AgriWebb Marketplace; partner credentials are issued by AgriWebb staff, and you enable each farm with "Allow access". Account: ${esc(HERO.farm.farm_name)}</p>
+    <h2 id="dlg-title" class="dlg-title" tabindex="-1">HerdProof wants read access</h2><p class="small muted dlg-sub">Farm: ${esc(HERO.farm.farm_name)}. In the live product, AgriWebb shows this screen and you approve each farm.</p>
     <div class="seal" style="display:block"><p class="ttl">Read access to:</p><ul class="scopes">${["Animals and identities (EID, NLIS tag)", "Records: weigh, birth, purchase, sale, death", "Fields (paddocks) and areas"].map(t => `<li>${ic("check")}${t}</li>`).join("")}</ul>
       <p class="small" style="margin-top:8px"><b>Not requested:</b> no write access, no financial data.</p></div>
     <p class="small muted" style="margin-top:14px">Used only to calculate your footprint. Sharing with anyone else needs a separate consent.</p>
@@ -1299,7 +1303,7 @@ function setConsent(key, on) {
   state.consent[key] = on;
   const purpose = { lender: "lender_share:" + HERO_LENDER, benchmark: "regional_benchmark", processor: "processor_cohort" }[key];
   state.receipts = state.receipts.filter(r => r.purpose !== purpose);
-  if (on) state.receipts.push({ purpose, at: DATA.meta.as_at });
+  if (on) state.receipts.push({ purpose, label: CONSENT_NAME[key], at: DATA.meta.as_at });
   if (key === "lender") state.heroRevoked = !on && state.connected.nlis;
 }
 const CONSENT_NAME = { lender: "Sharing with Ironbark Rural Bank", benchmark: "Regional benchmarks", processor: "Processor cohort" };
@@ -1343,7 +1347,7 @@ document.addEventListener("click", async e => {
   else if (d.consent) { setConsent(d.consent, !state.consent[d.consent]); render(); say(`${CONSENT_NAME[d.consent]}: ${state.consent[d.consent] ? "on" : "off"}.`); }
   else if (d.more) { state.more.has(d.more) ? state.more.delete(d.more) : state.more.add(d.more); render(); }
   else if (d.open) { showPack(portfolio(state.lenderId).packs[d.open]); }
-  else if (d.pack === "grazier") { showPack(HERO.report); }
+  else if (d.pack === "grazier") { showPack(heroReport()); }
   else if (d.invite) { const f = DATA.lenders.flatMap(l => l.borrowers).find(b => b.farm_id === d.invite); state.invited.push(d.invite); render(null); say(`Invite sent to ${f ? f.farm_name : "borrower"}.`); (document.querySelector("[data-invite]") || document.querySelector("[aria-label='Borrowers']")).focus(); }
   else if (d.revoked) showRevoked();
   else if (d.action === "oauth") showOAuth();
@@ -1368,7 +1372,7 @@ document.addEventListener("click", async e => {
     document.getElementById("verify-out").textContent = "Original restored. Not yet verified in this browser.";
   }
   else if (d.action === "verify-stored") {
-    const r = await verifyPack(HERO.on_share.pack), active = heroShared();
+    const r = await verifyPack(heroPack()), active = heroShared();
     document.getElementById("verify-out").innerHTML = r.ok === null ? esc(r.msg) : `${r.ok ? pill("pass", "Hash valid") : pill("fail", "Hash mismatch")} ${active ? pill("active", "Consent active") : pill("revoked", "Consent withdrawn")}
       <span class="mono" style="display:block;margin-top:6px">{"valid": ${r.ok}, "consent_active": ${active}}</span>`;
   }
