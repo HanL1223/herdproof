@@ -913,7 +913,7 @@ function stepConnect() {
       ${src("tagI", "ISC NLIS movements", c.nlis ? `${fmt(recs.nlis)} movements on/off PIC ${pic}` : `Livestock movements for PIC ${pic}`, c.nlis ? pill("connected") : `<button class="btn sm" data-action="nlis" ${c.agriwebb ? "" : "disabled"}>Link PIC</button>`)}
       ${src("globe", "Satellite pasture and woody cover", `${fmt(recs.satellite)} observations inside your property boundary. Simulated here; the live version reads Digital Earth Australia data.`, c.agriwebb ? pill("applied") : pill("na", "After AgriWebb"))}</ul>
       <p class="callout">${ic("shield")}<span><b>Our promise:</b> never sold, never shared raw, never used to train models.</span></p>
-      ${det("promise", "Show what lenders and buyers see", "<p>Lenders and buyers see derived evidence only, and only for the purposes you switch on.</p><p>Aligned with the Australian Farm Data Code.</p>")}`, { icon: "plug" })}
+      ${det("promise", "Show what lenders and buyers see", "<p>Lenders and buyers see derived evidence only, and only for the purposes you switch on.</p><p>Designed to follow the Australian Farm Data Code (not yet certified).</p>")}`, { icon: "plug" })}
     ${card("h-consent", "2. Choose who sees what", "Each purpose is a separate consent you can revoke.", `
       ${toggle("lender", "Share my evidence pack with Ironbark Rural Bank", "footprint, intensity, reconciliation result, deforestation status, PCAF score", "animal-level records, herd class and flow detail, paddock maps, other lenders' data", !both)}
       ${toggle("benchmark", "Include my farm in de-identified regional benchmarks", "a median pooled from 5 or more farms, including yours", "your name, PIC or any farm-level figure", !c.agriwebb)}
@@ -1057,7 +1057,7 @@ function lenderView() {
         ${det("pcaf", "Show what each PCAF score means", `<table><tbody>
           <tr><td style="white-space:nowrap">${score(5)} ${score(4)}</td><td>Sector factor per A$ of assets or revenue (illustrative factors in this demo). Cannot tell one borrower from another.</td></tr>
           <tr><td>${score(3)}</td><td>Declared head count × regional factor (illustrative).</td></tr>
-          <tr><td>${score(2)}</td><td>Borrower's own herd records, GAF method. A pack is marked assurance-ready when all seven checks are assessed (AgriWebb, NLIS and satellite all connected), confidence is 75 or more and the land-use check is clear.</td></tr>
+          <tr><td>${score(2)}</td><td>Borrower's own herd records, GAF method. A pack is marked assurance-ready when all seven checks are assessed (AgriWebb, NLIS and satellite all connected), confidence is 75 or more and the land-use check is clear. Score 2 assumes the lender treats the pack as the borrower's own reported emissions; an assurer may score it 3.</td></tr>
           <tr><td>${score(1)}</td><td>An assurance-ready pack after an independent assurer has verified it. HerdProof never awards this score itself.</td></tr>
           </tbody></table><p class="small muted mt">PCAF Standard, business loans.</p>`)}`, { icon: "sliders" })}
       ${card("h-attn", "Needs attention", "Borrowers to follow up", `<p class="big-n">${s.flags + s.deforestation_review}</p>
@@ -1134,7 +1134,7 @@ function howView() {
       <tr><td><b>Derived only</b></td><td>Lenders get figures, flags and hashes, never animal-level records. Raw data is never sold.</td></tr>
       <tr><td><b>k-anonymity</b></td><td>Benchmarks and cohorts are published only with 5 or more consenting farms.</td></tr>
       <tr><td><b>Verifiable</b></td><td>Packs carry a content hash plus a snapshot hash per source, so an assurer can re-check them.</td></tr>
-      <tr><td><b>Frameworks</b></td><td>Australian Farm Data Code, Privacy Act APPs, AgriWebb Marketplace terms, ISC NLIS licence.</td></tr>
+      <tr><td><b>Frameworks</b></td><td>Designed to follow the Australian Farm Data Code and Privacy Act APPs. AgriWebb partner terms and the ISC NLIS licence are not yet agreed.</td></tr>
     </tbody></table>`, { icon: "lock", cls: "mt-l" })}`;
 }
 
@@ -1205,13 +1205,13 @@ function whyView() {
         <tr><td><b>Processor</b></td><td>Supplier-specific primary data and deforestation due-diligence evidence. Shows the spread around the average and the outlier suppliers that proxies miss.</td></tr>
         <tr><td><b>Grazier</b></td><td>Free. Connect once, share with whoever you choose. Reconciled evidence may help support loan discounts such as NAB's CEFC-backed emissions-reduction discount.</td></tr></tbody></table>`)}
       ${det("musttrue", "Show what must be true (8)", `<ol class="stack-list">
-        <li>1. AgriWebb Marketplace approval, with terms that allow computing from the data and sharing derived results with a grazier-nominated lender. Benchmarks need their own right. The biggest dependency.</li>
-        <li>2. An ISC NLIS API licence through ISC's multi-step process, scoped to consenting PICs.</li>
+        <li>1. Herd records for most of a lender's borrowers, by any route: AgriWebb (with terms that allow sharing derived results with a grazier-nominated lender; benchmarks need their own right), a file export, a spreadsheet or the accountant's year-end figures. The biggest dependency.</li>
+        <li>2. Movement evidence: the grazier's own NLIS report, or an ISC licence scoped to consenting PICs with ISC's written consent to share derived results with lenders. The new NLIS is due late 2027.</li>
         <li>3. A lender LOI: a regional or mid-tier lender, or the Regional Investment Corporation (a required reporter under the 3 Nov 2026 guidance), values reported-not-estimated coverage enough to pay per farm. A$75 per farm per year is the pilot go threshold. Fallback buyer: a Group 2 processor.</li>
         <li>4. Assurance acceptance: auditors accept multi-source reconciliation as a basis for verification, or HerdProof partners with an assurance firm.</li>
         <li>5. Not out-competed by "good enough": AMPC's carcase-proxy accuracy and the free calculators must still leave a gap for verification and lender workflow. If proxies become accepted at score 2, the thesis weakens.</li>
         <li>6. Satellite licensing: Cibo Labs (commercial) must allow per-property derived outputs in packs, or free Digital Earth Australia data must be good enough for lenders.</li>
-        <li>7. Data coverage: AgriWebb covered more than 15% of the national herd in 2022; the other 85% of graziers need another adapter or a manual path.</li>
+        <li>7. Lender-led onboarding works: the lender shares its borrower list and invites borrowers, and the borrowing entity consents. AgriWebb covered more than 15% of the national herd in 2022, so most borrowers will come through other routes.</li>
         <li>8. Estimates stay acceptable: ASIC's 2026 guidance stresses proportionality over precision for Scope 3, and NAB's discount program accepts free-calculator baselines. If that holds, lenders may comply without borrower-level evidence.</li></ol>`)}
       ${det("sources", `Show sources (${SOURCES.length})`, `<ul class="stack-list small">${SOURCES.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>`)}`, { icon: "scale", cls: "mt-l" })}`;
 }

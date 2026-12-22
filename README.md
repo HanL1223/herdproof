@@ -4,7 +4,7 @@
 
 > **Status: working demo, not a product.** All farm data is synthetic and every name is fictional. The emissions engine is a simplified, unofficial version of the standard Australian beef method, and the bank scoring factors are illustrative. No bank has agreed to pay for it yet.
 
-[Interactive demo](demo/index.html) (one offline HTML file: GitHub shows its source, so download it and open it in a browser) · [Product brief](docs/PRODUCT_BRIEF.md) · [Real data guide](docs/REAL_DATA.md) · [Quickstart](#quickstart)
+[Interactive demo](demo/index.html) (one offline HTML file: GitHub shows its source, so download it and open it in a browser) · [Product brief](docs/PRODUCT_BRIEF.md) · [Data access review](docs/DATA_ACCESS_REVIEW.md) · [Real data guide](docs/REAL_DATA.md) · [Quickstart](#quickstart)
 
 ## HerdProof in 60 seconds
 
@@ -37,7 +37,7 @@ Two terms in the diagram: **DEA** is Digital Earth Australia, Geoscience Austral
 
 ```mermaid
 flowchart TB
-    G(["Grazier: free, consents"]) --> AW["AgriWebb<br/>herd records"] & NL["NLIS<br/>cattle movements"] & SAT["Satellite (DEA)<br/>land and tree cover"]
+    G(["Grazier: free, consents"]) --> AW["Herd records<br/>AgriWebb or upload"] & NL["NLIS<br/>cattle movements"] & SAT["Satellite (DEA)<br/>land and tree cover"]
     AW & NL & SAT --> HP["HerdProof<br/>cross-checks + emissions engine"]
     HP --> PK["Sealed evidence pack"]
     PK -- grazier shares --> L["Lender portfolio<br/>PCAF score, reported vs estimated"]
@@ -48,7 +48,7 @@ flowchart TB
 
 For each farm that consents, HerdProof:
 
-1. **Cross-checks** the farm's records against independent sources. Sales and purchases in AgriWebb (the farm's record-keeping software) are compared with NLIS, the national livestock ID and movement database. Herd numbers are compared with what satellite pasture data says the land can carry. Seven checks give a confidence score out of 100.
+1. **Cross-checks** the farm's records against independent sources. Sales and purchases in the farm's herd records (from AgriWebb, the farm record-keeping software the demo uses, or an upload) are compared with NLIS, the national livestock ID and movement database. Herd numbers are compared with what satellite pasture data says the land can carry. Seven checks give a confidence score out of 100.
 2. **Calculates** the farm's emissions with the standard Australian beef method, the Greenhouse Accounting Framework (GAF). The demo uses a simplified, unofficial version; a real product would call the official free engine.
 3. **Scores** the bank's data quality on the PCAF scale, before and after. A connected farm scores 2. A pack that cross-checks well is marked **assurance-ready**: organised so an independent assurer (an outside professional who checks reported numbers) can sign it off. It reaches score 1 only after that sign-off. **HerdProof never awards itself score 1.**
 4. **Checks for deforestation** against the 31 December 2020 cut-off used by the EU Deforestation Regulation (**EUDR**), using satellite tree-cover history.
@@ -128,14 +128,18 @@ The live API (without the demo's simulated share) shows Ironbark at 4.0 to 3.24 
 
 ## Where the data comes from
 
+**Short answer: the data that matters most is held by a few parties, and none offers an open API for this use.** The [data access review](docs/DATA_ACCESS_REVIEW.md) (Dec 2026) covers every holder, the access routes, edge cases and open questions. Its verdict: the plan is feasible only if HerdProof accepts herd records from any source and onboards farms through the lender, rather than depending on two gated APIs.
+
 | Source | What it is | Access | What it can and cannot prove |
 |---|---|---|---|
-| **AgriWebb** | Farm record-keeping software with herd records | GraphQL API. Credentials are issued by AgriWebb staff, and the farmer approves each farm. AgriWebb's terms on reuse and aggregation are not public. | Shows what the farmer recorded. Cannot prove the records are complete or true. |
-| **NLIS** (run by Integrity Systems Company, ISC) | The national livestock ID and movement database | Licensed access through ISC's multi-step application, assessment and signed agreement | Animals moving on and off the property: an independent check on AgriWebb's sales and purchases. The movement format is not published, so the demo models it. |
+| **Herd records: AgriWebb** | Farm record-keeping software; more than 15% of the national herd in 2022 | GraphQL API. Credentials are issued by AgriWebb staff, and the farmer approves each farm. Partner terms, including whether results may go to a lender, are not public. | Shows what the farmer recorded. Cannot prove the records are complete or true. |
+| **Herd records: upload** (planned) | An export from any farm app, a spreadsheet, or the accountant's year-end livestock figures | The grazier or their accountant uploads it with the grazier's consent | Same as above. The only route that reaches farms on paper or other software. |
+| **NLIS** (run by Integrity Systems Company, ISC) | The national livestock ID and movement database | A licence after ISC's multi-step application, or the grazier's own NLIS report. The licence bars passing data to others without ISC's consent, so sending results to a lender must be agreed in writing. A new NLIS is due late 2027. | Animals moving on and off the property: an independent check on recorded sales and purchases. The movement format is not published, so the demo models it. |
 | **Satellite: Digital Earth Australia (DEA)** | Free public satellite products from Geoscience Australia | Open data, no key. The live adapter reads DEA's Landsat land cover and fractional (ground) cover products. | Tree cover over time for the deforestation check, ground cover and boundary area. No pasture biomass, so the stocking-rate check shows "not assessed". |
-| **Satellite: Cibo Labs** | Commercial pasture biomass and cover | Available inside AgriWebb with paid add-ons; no public API verified, so a commercial licence is needed | Pasture biomass, which makes the stocking-rate check possible |
+| **Clearing maps and boundaries** (planned) | Queensland and NSW SLATS clearing maps; state property boundaries | Open data (Queensland: CC BY 4.0) | Official mapped clearing, a second source for the deforestation check; parcel boundaries |
+| **Satellite: Cibo Labs** | Commercial pasture biomass and cover | Available inside AgriWebb with paid add-ons; no public API spec found, so a commercial licence is needed | Pasture biomass, which makes the stocking-rate check possible. Optional. |
 
-In the demo, all three sources are synthetic fixtures shaped like the real APIs; the satellite fixture includes biomass, as a Cibo Labs feed would. No single source proves the number: the value is in the cross-check. AgriWebb is the main gatekeeper. Status, access steps, costs and data terms per source are in [`docs/REAL_DATA.md`](docs/REAL_DATA.md).
+In the demo, the three connected sources are synthetic fixtures shaped like the real APIs; the satellite fixture includes biomass, as a Cibo Labs feed would. The demo shows the AgriWebb route because it is quickest to show; it is one route, not the only one. No single source proves the number: the value is in the cross-check. Status, access steps, costs and data terms per source are in [`docs/REAL_DATA.md`](docs/REAL_DATA.md).
 
 ## Where the money comes from
 
@@ -154,33 +158,35 @@ For scale: 1,000 connected farms at A$100 each is A$100,000 a year. Per-farm pri
 
 ## Risks
 
-- **One gatekeeper.** AgriWebb controls the farm data and is building similar features itself. It covered more than 15% of the national herd in 2022, so most graziers would need another path anyway.
-- **The free part is already free.** AgriWebb, an open-source engine (maintained to June 2028) and CSIRO's FarmPrint all offer footprint calculators. Ruminati is already inside AgriWebb, with pilots at CBA and Rabobank. Carcase-based estimates come close to verified footprints on average (11.7 vs 11.4 kg CO2e/kg).
+- **Gated data.** The farm's herd records are spread across AgriWebb (more than 15% of the herd in 2022), other apps, spreadsheets and paper. AgriWebb's partner terms are not public, and it markets its own records to banks and processors. NLIS is run by one body, ISC, whose licence does not allow passing data on without its consent, and its new database is now due late 2027. See the [data access review](docs/DATA_ACCESS_REVIEW.md).
+- **The first buyer is small and can use estimates.** The RIC has settled 3,397 loans since 2018, 99% to small-to-medium family farms, the farms least likely to use software. Even 1,000 beef borrowers at A$75 would be A$75,000 a year: a reference customer, not a revenue base.
+- **The free part is already free, and the channels are taken.** AgriWebb, an open-source engine (maintained to June 2028) and CSIRO's FarmPrint all offer footprint calculators. Ruminati is certified under the Australian Farm Data Code, sits inside AgriWebb, is offered by CommBank to agribusiness customers and lets accountants work on client farms. Carcase-based estimates come close to verified footprints on average (11.7 vs 11.4 kg CO2e/kg).
+- **PCAF score 2 is not certain.** A pack is a calculation from herd data. A lender may treat it as the borrower's own reported emissions (score 2), but an assurer could score it 3.
 - **Demand has softened.** The red meat industry dropped its 2030 carbon-neutral target in June 2025, and the carbon-credit method for beef herds closed to new projects on 30 September 2025.
 - **Estimates may stay acceptable.** ASIC stresses proportionality over precision for Scope 3, and NAB's program accepts baselines from free calculators. Banks may comply without borrower-level evidence.
 - **EUDR is support, not a mandate.** The EU rule applies from 30 December 2026, but Australia is rated low risk, so importers run simplified due diligence.
 
 What must be true:
 
-1. AgriWebb approval, with terms that allow computing from the data and sharing derived results with a lender the grazier chooses. Benchmarks need their own right. This is the largest dependency.
-2. An NLIS licence from ISC, scoped to the consenting property.
+1. Herd records for most of a lender's borrowers, by any route: AgriWebb (with terms that allow sharing derived results with a lender the grazier chooses; benchmarks need their own right), a file export, a spreadsheet or the accountant's year-end figures. This is the largest dependency.
+2. Movement evidence: the grazier's own NLIS report, or an ISC licence scoped to the consenting property with ISC's written consent to share derived results with lenders. The new NLIS is due late 2027.
 3. A lender pays: a regional or mid-tier lender, or the RIC, values reported-not-estimated coverage enough to pay per farm. Fallback buyer: a processor in the second reporting group.
 4. Assurers accept multi-source cross-checks as evidence for limited assurance, or HerdProof partners with one.
 5. Proxies stay "not good enough" for borrower-level pricing. If they are accepted at PCAF 2, the case weakens.
 6. Satellite rights: Cibo Labs (or similar) allows derived figures in packs, or free DEA data is good enough for lenders.
-7. Coverage beyond AgriWebb, through another farm-software adapter or a manual path.
+7. Lender-led onboarding works: the lender shares its borrower list and invites borrowers, and the borrowing entity consents. AgriWebb covered more than 15% of the national herd in 2022, so most borrowers will come through other routes.
 8. Lenders want more than estimates (see above).
 
 **What the demo does not prove.** All data is synthetic. The emissions engine is unofficial. The scoring factors are illustrative. Only DEA satellite data has been pulled for real (see [Real data](docs/REAL_DATA.md)).
 
 ## Next step
 
-The first conversation is with the **Regional Investment Corporation**. The rest of weeks 1–4: open the AgriWebb partner conversation and ISC registration, interview 5 regional or mid-tier lenders and 10 farm accountants with this demo, and run the DEA woody-cover check on 3 real properties.
+The first conversation is with the **Regional Investment Corporation**. The rest of weeks 1–4: open the AgriWebb partner conversation and ISC registration, and ask ISC in writing whether derived NLIS results may go to a lender; interview 5 regional or mid-tier lenders and 10 farm accountants with this demo, and ask the accountants whether they keep head counts by class; ask an assurer how it would score a pack; and run the DEA woody-cover check on 3 real properties. The questions for each call are in the [data access review](docs/DATA_ACCESS_REVIEW.md#8-open-questions-for-calls).
 
 - If a lender shows real interest: design a 90-day pilot with one lender, 30 or more borrower farms and a signed commitment at A$75 or more per farm per year. An assurance provider reviews the pack format.
 - If no lender does: the idea stops.
 
-**Kill rule:** if no lender commits at A$75 or more per farm per year, or there is no credible path to AgriWebb and NLIS access, within 90 days, the idea stops. The full plan and pilot success measures are in the [product brief](docs/PRODUCT_BRIEF.md#9-90-day-plan-and-pilot-success-metrics).
+**Kill rule:** if no lender commits at A$75 or more per farm per year, or HerdProof cannot get herd numbers and movement evidence for at least 30 of the pilot lender's borrowers by any route, within 90 days, the idea stops. The full plan and pilot success measures are in the [product brief](docs/PRODUCT_BRIEF.md#9-90-day-plan-and-pilot-success-metrics).
 
 ---
 
