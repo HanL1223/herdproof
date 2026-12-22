@@ -11,7 +11,7 @@ Source status checked 1 Dec 2026. Access terms, other holders and edge cases wer
 | ISC NLIS | **Not built: needs an NLIS licence and the API spec** | Developer Portal registration and ISC approval |
 | Cibo Labs | **Not built: needs a commercial licence** | A data agreement with Cibo Labs |
 | Herd records upload (export, spreadsheet or accountant's figures) | **Not built: planned** | A file from the grazier or their accountant |
-| QLD and NSW SLATS, state cadastre | **Not built: planned** | Nothing: open data |
+| QLD and NSW SLATS, state cadastre | **Not built: planned** | Nothing: open data (confirm the SLATS file licence) |
 
 ## How it works
 
@@ -106,7 +106,7 @@ uv run --env-file .env herdproof pull-live --source agriwebb dea --farm F001 --a
 
 Read the [NLIS API Standard](https://www.integritysystems.com.au/globalassets/isc/pdf-listing-block/nlis-api-standard.pdf) before applying. ISC is moving to a new NLIS database ("NLIS 2.0"); its go-live moved to late 2027 ([Beef Central, 29 Oct 2026](https://www.beefcentral.com/?p=251499)), and ISC says there is no sunset date yet for the current APIs. Build the client against the new API once it is stable.
 
-**Until then.** The grazier can run their own NLIS report of cattle moved onto and off their PIC and upload it, or authorise a registered third party on ISC's [NLIS third-party authorisation form](https://integritysystems.com.au/about/news--events/news/2023/enabling-third-party-access-to-your-integrity-systems). The report's export format, and whether HerdProof qualifies as a third party, are still to confirm with ISC. Developer support: developersupport@integritysystems.com.au.
+**Until then.** The grazier can run their own NLIS report of cattle moved onto and off their PIC and upload it, or authorise a registered third party on ISC's [NLIS third-party authorisation form](https://integritysystems.com.au/about/news--events/news/2023/enabling-third-party-access-to-your-integrity-systems). The movement report exports to Excel ([ISC how-to](https://integritysystems.com.au/globalassets/isc/pdf-files/nlis-documents/how-tos-pdfs/view-livestock-transferred-onto-or-off-your-pic---device-report)). Whether HerdProof qualifies as a third party is still to confirm with ISC. Developer support: developersupport@integritysystems.com.au.
 
 **Cost.** The [NLIS System Access Agreement](https://integritysystems.com.au/globalassets/isc/pdf-listing-block/nlis-api-system-access-agreement-11.02.2025.pdf) (v1.0, Jan 2025) sets no fees for the first 12 months; later fees are set in the agreement. It runs for 12 months and renews each year.
 

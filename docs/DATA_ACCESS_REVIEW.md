@@ -21,11 +21,21 @@
 **The short answer.**
 
 - **Yes, the data that matters most is held by a few parties, and none of them offers an open API for this use.** The farm's herd book sits in many places: AgriWebb (more than 15% of the national herd in 2022, the latest public figure), a handful of smaller apps, spreadsheets and paper. Cattle movements sit with one body, Integrity Systems Company (ISC), under a licence that does not let a provider pass data on to others without ISC's consent. Carcase feedback sits in MLA's Livestock Data Link, which has no third-party route.
-- **The open data is real and covers every farm.** Satellite land cover (Digital Earth Australia), state clearing maps (Queensland and NSW SLATS) and Queensland property boundaries are free for commercial use with credit. These are enough for the land and deforestation checks.
-- **The current API list supports the demo, not a product.** Of the four sources the demo uses, only Digital Earth Australia works today. AgriWebb and NLIS both need agreements whose terms we have not seen, and the exact right we need (sending checked, derived results to a lender) is not covered by any public document. Cibo Labs needs a commercial licence.
+- **The open data is real and covers every farm.** Satellite land cover (Digital Earth Australia), state clearing maps (Queensland and NSW SLATS) and Queensland property boundaries are free to download. DEA and the Queensland boundaries are licensed for commercial use with credit (CC BY 4.0); the clearing maps' file licence still needs confirming. Together they are enough for the land and deforestation checks.
+- **The current API list supports the demo, not a product.** Of the four sources on the list (AgriWebb, NLIS, DEA, Cibo Labs), only Digital Earth Australia works today. AgriWebb and NLIS both need agreements whose terms we have not seen, and the exact right we need (sending checked, derived results to a lender) is not covered by any public document. Cibo Labs needs a commercial licence.
 - **The plan as drawn reaches too few farms.** "Connect AgriWebb, link NLIS" fits at most the AgriWebb share of the herd, and only once two agreements are signed. The Regional Investment Corporation's borrowers are 99% small-to-medium family farms, the group least likely to use farm software.
 
-**Verdict: feasible only with a changed plan.** The current plan, built on two gated APIs, is not feasible to pilot in 2027. A narrower version is: start from the lender's borrower list, take herd numbers from any source (software export, spreadsheet or the farm accountant's year-end figures), use the grazier's own NLIS movement report until an ISC agreement allows more, and run the land checks on open data. It is slower to onboard and less automated, but it works for every borrower and does not depend on any one company saying yes.
+**What share can be reached, and how.**
+
+| Evidence | Reachable share | How |
+|---|---|---|
+| Land: tree cover, clearing, boundaries | Every farm | Open data, no permission needed |
+| Herd records through an API | At most the AgriWebb share (more than 15% of the herd in 2022), and only after a partner deal and the farmer's consent | AgriWebb API |
+| Herd records through upload | In principle every farm, since every business that files tax carries year-end livestock values; quality and effort vary | Export, spreadsheet or the accountant's figures |
+| Cattle movements | Every farm (recording is mandatory) | The grazier's own NLIS report now; an ISC licence later, if ISC agrees to sharing derived results |
+| Carcase feedback | Only cattle sold to participating processors | The grazier downloads and uploads |
+
+**Verdict: feasible only with a changed plan.** The current plan, built on two gated APIs with unknown terms and timing, is not a sound basis for a 2027 pilot. A narrower version is: start from the lender's borrower list, take herd numbers from any source (software export, spreadsheet or the farm accountant's year-end figures), use the grazier's own NLIS movement report until an ISC agreement allows more, and run the land checks on open data. It is slower to onboard and less automated, but it works for every borrower and does not depend on any one company saying yes.
 
 **Decisions this implies:**
 
@@ -94,13 +104,13 @@ flowchart LR
 | **Other herd apps** (Mobble, MaiaGrazing, Black Box Co, HerdFlow and others) | Small and fragmented. HerdFlow's consultant clients manage about 1.43M head, about 6% of the herd (MLA, Jan 2026). | No public third-party APIs found **(unverified per vendor)** | Unknown | What the farmer recorded | Use their exports through the upload path |
 | **Spreadsheets and paper** | Unknown, likely large among small family farms. The latest ABARES survey (2016–17 data) found beef and sheep farms had the smallest technology investment of any farm type. | Upload template | None | What the farmer recorded | **Needs a manual path.** No API will ever reach these farms. |
 | **Farm accountant** | Every business that files tax must carry opening and closing livestock values (ATO). | The grazier forwards the year-end livestock schedule, or the accountant uploads it | If pulling ledgers from Xero: tiered API pricing since 2 Mar 2026 (A$0 to A$1,445 a month) | Sales, purchases and closing values; head counts by class if kept **(unverified)** | **Best universal fallback.** Test with 10 accountants. |
-| **ISC NLIS** | All cattle movements between properties (tagging and recording are mandatory) | (a) API licence for a "Systems Provider" after a multi-step application and assessment; (b) the PIC owner's third-party authorisation form; (c) the grazier's own NLIS reports | No fees for the first 12 months, later fees per the agreement. The licence bars letting third parties access NLIS (cl. 7.2(f)) and disclosing personal information to other entities (cl. 9.1(c)(iii)) without ISC's consent. Derived data is not addressed. | Cattle moved on and off: an independent check on sales and purchases | **Reachable, but sending results to a lender needs ISC's written consent.** The NLIS database is being rebuilt; go-live moved to late 2027. |
+| **ISC NLIS** | All cattle movements between properties (tagging and recording are mandatory) | (a) API licence for a "Systems Provider" after a multi-step application and assessment; (b) the PIC owner's third-party authorisation form; (c) the grazier's own NLIS report of cattle moved on and off the PIC, which exports to Excel | No fees for the first 12 months, later fees per the agreement. The licence bars letting third parties access NLIS (cl. 7.2(f)) and disclosing personal information to other entities (cl. 9.1(c)(iii)) without ISC's consent. Derived data is not addressed. | Cattle moved on and off: an independent check on sales and purchases | **Reachable, but sending results to a lender needs ISC's written consent.** The NLIS database is being rebuilt; go-live moved to late 2027. |
 | **ISC eNVD and LPA** | Consignments with declarations | Separate eNVD API licence | Not published | Who sent what, when, with what declarations | Not needed for the first pilot |
-| **MLA Livestock Data Link** | Cattle consigned to participating processors | Producer login with an NLIS user ID. No API or third-party route found. | Free to producers | Carcase weights: a check on liveweight sold | Grazier can download and upload **(export format unverified)** |
+| **MLA Livestock Data Link** | Cattle consigned to participating processors | Producer login with an NLIS user ID. No API or third-party route found. | Free to producers | Carcase weights: a check on liveweight sold | Grazier can download and upload **(LDL export format unverified)** |
 | **Processors, saleyards, online markets** (AuctionsPlus, Stocklive) | Their own transactions | No public API found **(unverified)** | Unknown | Sale weights and prices | Use the grazier's sale records |
 | **Scale and EID clouds** (Gallagher, Tru-Test) | Farms that weigh electronically | Sync into AgriWebb through its Marketplace | Part of the farm's subscription | Weights | Reach through farm software, not directly |
 | **Digital Earth Australia** | All of Australia | Open STAC search and public files, no key | Free, CC BY 4.0 | Tree cover (2018 onward), ground cover, area. No biomass. | **Works now** (`pull-live --source dea`) |
-| **SLATS (QLD, NSW)** | Queensland and NSW | Open data on data.gov.au and the NSW data portal | QLD: CC BY 4.0. NSW licence not checked. | Official mapped clearing. QLD 2024–25: 226,843 ha cleared, 85% to pasture (published 17 Dec 2026). | **Add.** A government map is a stronger second source for the deforestation check. |
+| **SLATS (QLD, NSW)** | Queensland and NSW | Open data on data.gov.au and the NSW data portal | Free. The licence of the spatial files is not stated on data.gov.au; the QLD report pages are CC BY 4.0 **(confirm before commercial use)**. | Official mapped clearing. QLD 2024–25: 226,843 ha cleared, 85% to pasture (published 17 Dec 2026). | **Add.** A government map is a stronger second source for the deforestation check. |
 | **State cadastre** | QLD: all parcels, open. Other states not checked. | Download or web map service | QLD: free, CC BY 4.0 | Parcel boundaries and area | **Add** for boundaries. Linking parcels to a PIC still needs the grazier. |
 | **Cibo Labs** | PastureKey covers more than 60M ha a week (May 2023). Australian Feedbase Monitor is free to MLA members. | No public API spec; a directory lists one with no documentation | PastureKey from A$500 a year (under 500 ha); reports A$165 | Pasture biomass. Typical error 235 kg/ha below 2 t/ha (MAPE 25.7%), larger at higher biomass. | Optional. The stocking-rate check is supporting evidence, not a gate. |
 | **The lender** | Its own book | Contract with the lender | Part of the service | Borrower entities and loan amounts (for attribution) | Needed for lender-led onboarding |
@@ -190,7 +200,7 @@ The demo still shows the AgriWebb and NLIS route, because it is the quickest to 
 **ISC**
 - Can an analytics provider become a Systems Provider under the Producer segment?
 - With the producer's consent, may derived NLIS results (counts, match rates) appear in a pack shared with a lender? Clauses 7.2(f) and 9.1(c)(iii) appear to need your written consent.
-- Can a producer authorise HerdProof on the NLIS third-party authorisation form? In what format can producers export their movement reports?
+- Can a producer authorise HerdProof on the NLIS third-party authorisation form? May a producer pass their own movement report (Excel export) to a service provider?
 - What fees apply after the first 12 months, and when will the new NLIS API be stable?
 
 **Regional and mid-tier lenders**
@@ -220,7 +230,7 @@ Accessed 13–22 December 2026 unless noted. Publication dates are in brackets.
 - NLIS rebuild background (ISC, 29 Jun 2025): https://www.integritysystems.com.au/about/red-meat-integrity-systems/The-NLIS-is-changing/
 - ISC geolocation API and report for EUDR: https://www.integritysystems.com.au/livestock-production-assurance/lpa-requirements/voluntary-modules/eudr-for-feedlots-and-processors/
 - Lifetime traceability loss reasons (Nov 2024): https://integritysystems.com.au/contentassets/15ba7faa6cd54859a1b0257894d6fdbe/lifetime-traceable-reasons-for-loss---november-2024.pdf
-- NLIS producer movement report guide: https://integritysystems.com.au/globalassets/isc/pdf-files/nlis-documents/how-tos-pdfs/view-livestock-transferred-onto-or-off-your-pic---device-report
+- NLIS producer movement report guide (export to Excel): https://integritysystems.com.au/globalassets/isc/pdf-files/nlis-documents/how-tos-pdfs/view-livestock-transferred-onto-or-off-your-pic---device-report
 - About Livestock Data Link: https://www.integritysystems.com.au/globalassets/isc/pdf-files/ldl-pdf-files/about-livestock-data-link.pdf
 - MLA HerdFlow project (28 Jan 2026): https://www.mla.com.au/research-and-development/reports/2027/p.psh.1526---herdflow-livestock-accouting-for-beef-businesses
 - MLA and Cibo Labs pasture project (24 May 2023): https://www.mla.com.au/contentassets/9d148c6d96b344de8cff0ab0ac6b2c6a/p.psh.1286-cibo-finalreport_feb2024_final.pdf
@@ -244,7 +254,7 @@ Accessed 13–22 December 2026 unless noted. Publication dates are in brackets.
 **Open land data**
 - DEA Land Cover: https://knowledge.dea.ga.gov.au/data/product/dea-land-cover-landsat/
 - QLD SLATS 2024–25 key findings (17 Dec 2026): https://www.qld.gov.au/environment/land/management/mapping/statewide-monitoring/slats/slats-reports/2024-25-slats-report/key-findings
-- QLD SLATS data: https://www.data.gov.au/data/dataset/statewide-landcover-and-trees-study-slats-woody-vegetation-change-report
+- QLD SLATS data (Parquet; licence "Not Specified"): https://www.data.gov.au/data/dataset/statewide-landcover-and-trees-study-slats-woody-vegetation-change-report/resource/9ca02f97-9597-482d-8607-7a1fb22ab2b0
 - NSW SLATS guide (24 Jul 2026): https://www.nsw.gov.au/regional-and-primary-industries/native-vegetation-land-management/resources-and-guides/understanding-slats-reporting-and-land-management-nsw
 - QLD cadastre access: https://www.business.qld.gov.au/running-business/support-assistance/mapping-data-imagery/data/digital-cadastral/access/
 
@@ -269,4 +279,4 @@ Accessed 13–22 December 2026 unless noted. Publication dates are in brackets.
 - NAB soil carbon pilot: https://news.nab.com.au/news/nab-empowering-farmers-with-carbon-measurement-technology
 - Black Box Co (Beef Central, 10 Feb 2021): https://www.beefcentral.com/?p=186147
 
-**Not verified.** AgriWebb's current herd share and 2026 terms; whether other herd apps offer APIs; whether accountants keep head counts by class; export formats for NLIS and LDL reports; whether an analytics provider can use ISC's third-party form; AuctionsPlus and processor data routes; NSW SLATS and other states' cadastre licences; the Regional Investment Corporation's beef share. Each is listed in section 8 as a question to ask.
+**Not verified.** AgriWebb's current herd share and 2026 terms; whether other herd apps offer APIs; whether accountants keep head counts by class; the export format for LDL reports; whether an analytics provider can use ISC's third-party form; AuctionsPlus and processor data routes; the licence of the SLATS spatial files and other states' cadastres; the Regional Investment Corporation's beef share. Each is listed in section 8 as a question to ask.
