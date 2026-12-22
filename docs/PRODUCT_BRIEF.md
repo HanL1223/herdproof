@@ -18,7 +18,7 @@ Banks must now report financed emissions, and beef is where the numbers are.
 - **The rules are tightening around loans.** AASB S2025-1 (Dec 2025) lets entities limit Scope 3 Category 15 to financed emissions, so lenders' effort goes on loans. Commonwealth guidance (3 Nov 2026) names the Regional Investment Corporation and CEFC as required reporters and asks for reported vs estimated data and coverage. AUASB is writing assurance guidance for financed emissions, and PCAF has named agriculture and land use a 2026–28 standard priority.
 - **The buyer side looks the same.** About 98.5% of boxed-beef emissions sit in processors' Scope 3. EUDR applies from 30 Dec 2026 with a 31 Dec 2020 cut-off. Australia is rated low risk, so EU importers run simplified due diligence (geolocation and information still required, no risk assessment). Property-level deforestation evidence is therefore buyer and lender due-diligence support, not a hard mandate.
 
-**Why a free calculator is not the business.** Graziers can already get a footprint for free. AgriWebb has a built-in GAF calculator. AIA's open-source engine is free (CC BY 4.0) and maintained until June 2028. CSIRO FarmPrint launched in Feb 2026. Ruminati is integrated with AgriWebb and running pilots with CBA and Rabobank. AMPC found that carcase-data proxies come close to verified farm footprints (11.7 vs 11.4 kg CO2e/kg). So **the footprint is a commodity. What is scarce is evidence that a lender or auditor can rely on.**
+**Why a free calculator is not the business.** Graziers can already get a footprint for free. AgriWebb has a built-in GAF calculator. AIA's engine is free and open source (CC BY 4.0), with support funded to June 2028. CSIRO FarmPrint launched in Feb 2026. Ruminati is integrated with AgriWebb and running pilots with CBA and Rabobank. AMPC found that carcase-data proxies come close to verified farm footprints (11.7 vs 11.4 kg CO2e/kg). So **the footprint is a commodity. What is scarce is evidence that a lender or auditor can rely on.**
 
 ## 2. Product thesis and defensible angle
 
@@ -113,7 +113,7 @@ From public information, Nov 2026 (sources below).
 Pilot success (one lender, 90 days):
 
 - At least 30 borrower farms connected, with at least 60% of invited borrowers connecting within 30 days.
-- The lender's portfolio-weighted PCAF score improves by at least 1.5 points across pilot borrowers.
+- The lender's portfolio-weighted PCAF score improves by at least 1.5 points across pilot borrowers if packs score 2 (1 point if an assurer scores them 3).
 - At least 80% of packs reach reconciliation confidence of 70 or more. Every flag raised is reviewed and either confirmed or explained.
 - An assurance provider agrees in writing that the packs are suitable evidence for limited assurance.
 - A signed LOI or paid pilot at A$75 or more per farm per year, plus a named product use such as loan pricing or the disclosure note.
@@ -124,7 +124,7 @@ Pilot success (one lender, 90 days):
 
 1. **Herd records for most of a lender's borrowers, by any route:** AgriWebb Marketplace approval (with terms that allow a third party to compute from the data and share derived results with a grazier-nominated lender; aggregated benchmarks need their own explicit right), a file export, a spreadsheet or the accountant's year-end figures. *This is the biggest dependency.*
 2. **Movement evidence:** the grazier's own NLIS report, or an ISC NLIS API licence granted through ISC's multi-step process (see REAL_DATA.md), scoped to the consenting PIC, with ISC's written consent to share derived results with lenders. The new NLIS is due late 2027.
-3. **A lender LOI.** At least one regional or mid-tier lender, or the Regional Investment Corporation (named as a required financed-emissions reporter in Commonwealth guidance of 3 Nov 2026), values reported-not-estimated coverage enough to pay per farm. The Regional Investment Corporation is a reference customer rather than a revenue base: it has settled 3,397 loans since 2018, and even 1,000 beef borrowers at A$75 would be A$75,000 a year. The fallback buyer is a Group 2 processor.
+3. **A lender LOI.** At least one regional or mid-tier lender, or the Regional Investment Corporation (named as a required financed-emissions reporter in Commonwealth guidance of 3 Nov 2026), values reported-not-estimated coverage enough to pay per farm. The Regional Investment Corporation is a reference customer rather than a revenue base: it has settled 3,397 loans since 2018 (a further A$1 billion in loan funding has been committed), and even 1,000 beef borrowers at A$75 would be A$75,000 a year. The fallback buyer is a Group 2 processor.
 4. **Assurance acceptance.** Auditors must accept multi-source reconciliation as a basis for verification, or HerdProof partners with an assurance firm.
 5. **Not out-competed by "good enough".** The carcase-proxy accuracy found by AMPC and the free calculators must still leave a gap for verification and lender workflow. If proxies become accepted at score 2, the thesis weakens. The pack's own score 2 is also not certain: a lender may treat it as the borrower's reported emissions (PCAF option 1b), but an assurer could score a calculation from herd data as option 2b (score 3).
 6. **Satellite licensing.** Cibo Labs or an equivalent must allow per-property derived outputs in evidence packs, or free Digital Earth Australia (DEA) data must be good enough for lenders.
@@ -137,7 +137,7 @@ Pilot success (one lender, 90 days):
 |---|---|---|---|
 | AgriWebb API | Animals, weigh/birth/sale/death records, paddocks (more than 15% of the herd in 2022) | GraphQL API plus Reports API (CSV). Credentials are issued by AgriWebb staff (API key or Marketplace partner registration); the farmer enables each farm with "Allow access" | Real and documented. Partner terms on reuse and aggregation are not public: **must be negotiated**. Not the only route: see upload |
 | ISC NLIS / eNVD | PIC-scoped livestock movements | Register on the ISC Developer Portal; ISC approves. SOAP, REST and GraphQL. Production needs an application, development and a signed licence before credentials | Real, gated. Movement payload not published, so the demo models it. Sharing NLIS data or results built from it with a lender needs ISC's written consent (licence cl. 7.2(f) and 9.1(c)(iii)). New NLIS due late 2027 |
-| Herd records upload (planned) | Export from any farm app, a spreadsheet or the accountant's year-end livestock figures | Grazier or accountant uploads with the grazier's consent | Reaches farms not on AgriWebb, including paper-based ones. Not built |
+| Herd records upload (planned) | Export from any farm app (for example Figured, used by many farm accountants), a spreadsheet or the accountant's year-end livestock figures | Grazier or accountant uploads with the grazier's consent | Reaches farms not on AgriWebb, including paper-based ones. Not built |
 | Cibo Labs | 5-day pasture biomass, ground and woody cover | Inside AgriWebb with a Performance subscription and paid Pasture Key; Farm Reports A$165 each | Real data, but **no public API verified** for third-party evidence packs. Needs a commercial licence |
 | Digital Earth Australia (DEA) | Landsat land cover and fractional (ground) cover products | Open data, no key (CC BY 4.0) | Live adapter built (`pull-live --source dea`, see REAL_DATA.md): woody cover, ground cover and boundary area. No pasture biomass; Sentinel-2 indices are a later upgrade |
 | QLD and NSW SLATS; state cadastre (planned) | Mapped woody clearing; property boundaries | Open data (Queensland cadastre: CC BY 4.0; SLATS file licence to confirm) | A second, official source for the deforestation check. Not built |
@@ -157,7 +157,7 @@ Sources: [AgriWebb docs](https://docs.agriwebb.com), [AgriWebb API report card](
 - AgriWebb >15% of herd (Oct 2022): https://techcrunch.com/2022/10/10/agriwebbs-software-seeks-to-boost-yields-lower-environmental-impacts-for-farmers-and-ranchers/
 - AgriWebb GAF calculator: https://help.agriwebb.com/en/articles/11846390-greenhouse-accounting-framework
 - CSIRO FarmPrint launch (24 Feb 2026): https://www.csiro.au/en/news/All/News/2026/February/CSIRO-unveils-new-tool-to-help-farmers-measure-environmental-footprint
-- AIA emissions-calculators (CC BY 4.0, maintained to June 2028): https://github.com/aginnovationaustralia/emissions-calculators
+- AIA emissions-calculators (CC BY 4.0, support funded to June 2028): https://github.com/aginnovationaustralia/emissions-calculators
 - AIA free EAP access, grant to June 2028: https://www.agriculture.gov.au/agriculture-land/farm-food-drought/climatechange/greenhouse-gas-accounting/grant-program
 - Australian Farm Data Code (NFF): https://nff.org.au/programs/australian-farm-data-code/
 - Ruminati CBA pilot: https://commbank.com.au/articles/newsroom/2024/02/cba-emissions-calculator-ruminati.html
