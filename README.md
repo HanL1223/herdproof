@@ -6,16 +6,38 @@
 
 [Interactive demo](demo/index.html) (one offline HTML file: GitHub shows its source, so download it and open it in a browser) · [Product brief](docs/PRODUCT_BRIEF.md) · [Data access review](docs/DATA_ACCESS_REVIEW.md) · [Real data guide](docs/REAL_DATA.md) · [Quickstart](#quickstart)
 
+## At a glance
+
+**Business model.** Banks and other farm lenders pay a yearly fee for each borrower farm (A$50–150, untested) for checked emissions evidence. Meat processors may pay later. Farmers use it free. The first target buyer is the Regional Investment Corporation.
+
+**How we use APIs.** To get started and to cross-check, not as the main source. The plan is to collect records directly: the farmer or their accountant uploads herd numbers and the farm's own cattle movement report (planned, not built). Satellite data is open, so it needs nobody's permission.
+
+**Is it working?** The demo works on made-up data. The code for two sources is written and tested offline, but **neither has been run against the real service yet**.
+
+| Source | What we use it for | Can we register today? | ABN needed? | Our code |
+|---|---|---|---|---|
+| Digital Earth Australia (satellite) | Tree cover for the deforestation check, ground cover, farm area | **Yes, no account needed.** Free, and commercial use is allowed with credit | No | Built |
+| AgriWebb (farm software) | Herd numbers, sales, purchases, weights, paddocks | **Not on our own.** AgriWebb staff issue every key, and the farm's account administrator must approve | Not listed in their docs; ask | Built, waiting for a key |
+| NLIS (national cattle movements, run by ISC) | Independent check on sales and purchases | **No, not yet.** ISC approves the sign-up, then assesses the software before giving real access | **Yes.** The agreement asks for an ABN and at least A$5 million of public and product liability insurance | Not built |
+| Cibo Labs (pasture satellite) | Whether the land can carry the recorded herd | **No.** Needs a paid commercial licence. Optional | Expect yes | Not built |
+| Farmer or accountant upload | Herd numbers and movements, without AgriWebb or NLIS access | **Nothing to register** | No | Planned |
+
+- **What we can do today without an ABN:** run the real satellite check on any farm boundary. The rest of that farm's data stays made up until there is an upload or a key.
+- **ABN and GST.** An ABN is free to apply for once you are starting a business. GST registration is only compulsory from A$75,000 turnover a year.
+- **The gap.** Herd and movement data decide whether this works, and neither API is open to us today. That is why upload comes first.
+
+Sign-up rules checked 22 Dec 2026 from public docs; we have not submitted any application. Steps and links: [docs/REAL_DATA.md](docs/REAL_DATA.md#registration-and-abn).
+
 ## HerdProof in 60 seconds
 
 - **What it is.** A service that turns a cattle farm's own records into a sealed, checkable record of its greenhouse gas emissions: an *evidence pack*.
 - **Who it helps.** Banks that lend to cattle farmers. They now have to report the emissions tied to their loans, and today they mostly guess from sector averages. HerdProof replaces the guess with evidence checked against independent sources.
-- **Who pays.** Lenders, per borrower farm per year. The first target buyer is the **Regional Investment Corporation** (RIC), a government farm lender that must now report these emissions. Meat processors could pay later for anonymous supplier figures.
-- **Farmers use it free.** They connect their farm software, see their own footprint and choose, purpose by purpose, who sees what. They can withdraw consent at any time.
+- **Farmers use it free.** They connect their farm software or (planned) upload their records, see their own footprint and choose, purpose by purpose, who sees what. They can withdraw consent at any time.
 - **What it never does.** HerdProof never sells, pools or shares raw farm data. Banks receive figures, flags and a tamper-evident seal, not animal-level records.
 
 ## Contents
 
+- [At a glance](#at-a-glance)
 - [How HerdProof solves it](#how-herdproof-solves-it)
 - [Background: why banks now count farm emissions](#background-why-banks-now-count-farm-emissions)
 - [The problem](#the-problem)

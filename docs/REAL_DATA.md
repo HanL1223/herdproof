@@ -13,6 +13,19 @@ Source status checked 1 Dec 2026. Access terms, other holders and edge cases wer
 | Herd records upload (export, spreadsheet or accountant's figures) | **Not built: planned** | A file from the grazier or their accountant |
 | QLD and NSW SLATS, state cadastre | **Not built: planned** | Nothing: open data (confirm the SLATS file licence) |
 
+## Registration and ABN
+
+Checked 22 Dec 2026 from public documents. No application has been submitted, so a form may ask for more than is listed here.
+
+| Source | Who approves | Business details asked for |
+|---|---|---|
+| DEA | Nobody | None |
+| AgriWebb | AgriWebb staff; for an API key, also an administrator of the farm's account ([guide](https://help.agriwebb.com/en/articles/4251206-agriwebb-graphql-api-guide)) | Partner registration lists client name, description, homepage, logo and URLs; no ABN ([docs](https://docs.agriwebb.com/partner-registration)) |
+| ISC NLIS | ISC, at sign-up and again after a security review and live demonstration ([ISC](https://www.integritysystems.com.au/about/api/)) | Company details at sign-up. The [access agreement](https://integritysystems.com.au/globalassets/isc/pdf-listing-block/nlis-api-system-access-agreement-11.02.2025.pdf) asks for company name and ABN, and clause 11.1 requires public and product liability insurance of at least A$5 million per occurrence |
+| Cibo Labs | Cibo Labs, by commercial agreement | Not published |
+
+An ABN is free ([business.gov.au](https://business.gov.au/registrations/register-for-taxes/tax-registration-for-your-business)). GST registration is compulsory only from A$75,000 turnover a year.
+
 ## How it works
 
 Each source has an adapter that turns API responses into the raw tables dbt reads. In the normal demo the adapters read recorded fixture files. `pull-live` gives one farm's adapter a live HTTP client instead (`src/herdproof/adapters/dea.py`, `agriwebb.py`), so nothing downstream changes. Consent still applies: a farm is only pulled for a source it has connected.
