@@ -1,89 +1,75 @@
 # HerdProof business review
 
-A sceptical outsider's review from public sources, updated 24 December 2026. No lender or farmer has been interviewed. Prices and thresholds marked *assumed* are guesses to test.
+A sceptical outsider's review from public sources, updated 24 December 2026. No lender or farmer has been interviewed and nobody has paid. Numbers marked *assumed* are guesses to test.
 
 ## Verdict
 
-**Not a good business on what we know. Paused.** It restarts only if a lender pays for a trial.
+**Still paused.** The check can make money on each sale. We found no proof that enough lenders would buy it.
 
-| Question | Answer |
-|---|---|
-| Can we build it? | Yes. The herd check works on typed-in numbers, with no account. |
-| Do lenders need emissions packs from us? | No. They can report from estimates, and a competitor already works with several of them. |
-| Do they need a herd check? | A few might. The losses we found are small. |
-| How many customers would it take? | 2,000 checks a year at A$150 (*assumed*) to cover A$300,000 of costs. We see no route to that. |
-| Can we build a dataset nobody else has? | Only if lenders use it. See the [data plan](DATA_PLAN.md). |
+> Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027, close the project.
 
-**New since 23 December.** [StockCo ran a two-year pilot with Ruminati][stockco-rum], and [Bendigo Bank piloted it too][bendigo]. The livestock lender we thought fitted best already knows the competitor. That leaves smaller lenders, such as [AgriFunder, Ottley, AgriLending and Delaypay][nonbank].
+## Who might pay?
 
-## Why the emissions case is weak
-
-- **Our first target does not need us.** The Regional Investment Corporation already reports its loan emissions with estimates, at data quality score 5 (the lowest). It says it will watch for ways to improve, but commits to no farm data collection ([climate statement 2025–26][ric]).
-- **A competitor is already there.** Ruminati sells banks farm emissions data shared with each farmer's agreement, and shows CommBank and Rabobank among its partners ([Ruminati][rum]). CommBank offers eligible customers 12 months free ([partnership page][rum-cba]).
-- **Our data score claim is at risk.** CommBank's 2024 climate report gives score 3, not 2, where it has customer farm activity data.
-
-## The better question: is the herd really there?
-
-When a lender's security is cattle, missing cattle are a direct loss. The checks HerdProof already runs (records against movements) fit that question, and emissions become an extra.
-
-**For**
-
-- Fraud over cattle that did not exist has happened. In the US, one rancher's false invoices passed US$200 million ([summary][ghost]). In Australia, a former breeder is before the NSW courts over alleged cattle sales fraud; he has pleaded not guilty ([ABC, Jun 2025][abc-nsw]).
-- Lenders already spend effort here: inspections, yearly reviews and movement tracking.
-
-**Against**
-
-- **A leading specialist built its own tool.** StockCo's software reads the national movement database live and raises alerts ([research report, 2017][stockco]).
-- **Losses look small.** That report lists one Australian missing-livestock loss of $19,000 and a long-run New Zealand loss rate of 0.4%. StockCo's Australian book was A$228 million in September 2026 ([Heartland][heartland]).
-- **Others count cattle.** [CattleQuants][cq] uses drones and AI for US lenders. We compare records; we do not count animals.
-- **The name is taken.** A 2026 hackathon project also called [HerdProof][hp2] checks cattle counts for lenders. We need a trademark check, and probably a new name.
-
-**Rough size.** If a lender paid 0.1% of its livestock loans a year (*assumed*), a A$228 million book is worth about A$230,000. That is one of the largest customers we could name, and it already has a tool.
-
-## What changes
-
-| Before | Now |
-|---|---|
-| Lead with emissions evidence | Lead with a herd check; emissions are an extra |
-| Regional Investment Corporation first | Smaller lenders and rural brokers without a stock-tracking tool |
-| AgriWebb and NLIS connections | The farmer's own records and their own NLIS report, typed in or uploaded |
-| A$50–150 per farm a year | A$150 per check (*assumed*), done at loan start or yearly review |
-
-## How the herd check works
-
-1. The lender asks the borrower for their herd numbers and their own NLIS movement report.
-2. HerdProof adds it up: opening herd, plus births and purchases, minus deaths and sales. It compares that with the number declared to the lender, and compares purchases and sales with the movements.
-3. The lender sees the gap in head and in dollars, measured against the farm's records and again against NLIS, with the questions to ask and the papers that would settle them.
-
-**Limits.** It does not count cattle. A gap can be innocent, such as agistment or a move between a farmer's own properties. Calves are not in NLIS until tagged or moved. A farmer could edit their own report, so a lender should have them download it in front of it, or ask ISC for a verified route.
-
-## The test: two weeks, no spending
-
-Run this only if a lender shows interest first.
-
-| Step | Pass | If it fails |
+| Buyer | What we found | Decision |
 |---|---|---|
-| Show the herd check to 5 smaller lenders or livestock finance brokers | 3 say they have had a stock mismatch in the last two years | Stop |
-| Ask each to try it on one real loan, with the borrower's consent | 2 do it | Stop |
-| Ask for a paid trial of 20 checks at A$150 | 1 pays | Stop |
+| **Small livestock lenders** | Checks already get paid for: [StockCo's loan terms][terms] let it hire consultants to check a farmer, then charge the farmer the fee. Smaller lenders include [AgriFunder, Ottley, AgriLending and Delaypay][nonbank]. | **Lead buyer**, to test by phone |
+| Large livestock lenders | The same terms give StockCo access to the farmer's NLIS account, and stock reports as often as monthly if it asks. | No. They can check for themselves |
+| Farmers | Only farms approved to supply beef to Europe must match their cattle to their NLIS account ([ISC Q&A, 2026][isc]). | No |
+| Accountants, stock agents, insurers, owners of rented grazing land, families splitting a farm, farm buyers | Our short search found no public price for a check of the paperwork. | Not now |
+| Banks wanting emissions reports | The Regional Investment Corporation [uses estimates][ric]. Ruminati [gives banks a dashboard of farm emissions data][rum]. StockCo [announced a two-year pilot with it][stockco-rum]. | No |
 
-Use the [field test kit](FIELD_TEST.md) to run it.
+**What is sold.** One report on one farm, made from numbers the farmer agreed to give. We never sell the numbers.
 
-## Hard questions
+## Do the sums work?
 
-- **Why would a lender not use its own staff?** Most do. The case is only for lenders too small to build a tool and too large to visit every farm.
-- **Why would a borrower agree?** Because it is a condition of the loan, or saves a visit. There is no other strong reason.
-- **What stops a copy?** Very little. This is the weakest part of the plan.
+All prices leave out GST (Australia's 10% sales tax). Each check costs us A$60 (*assumed*): one hour of paid help at A$50, plus A$10 for hosting, payment fees and fixing mistakes.
 
+| Price per check (*assumed*) | Left after costs | Checks a year, founder alone (A$120,000) | Checks a year, two people (A$300,000) |
+|---|---|---|---|
+| A$150 | A$90 (60%) | 1,334 | 3,334 |
+| **A$300, the price to test** | **A$240 (80%)** | **500** | **1,250** |
+| A$600 | A$540 (90%) | 223 | 556 |
+
+Founder alone is A$100,000 of pay plus A$20,000 for insurance, legal help, accounts and software (*assumed*). Two people is A$300,000 for everything (*assumed*).
+
+**How big is the market?** Australian livestock lending was [estimated at A$7 billion in 2022][beef] (the article names no source). One lender's average loan was [A$240,000 in 2017][stockco]. That is roughly 29,000 loans. One A$300 check on each would be about A$8.8 million a year, the most this market could be.
+
+| At A$300 a check | Founder alone | Two people |
+|---|---|---|
+| Share of all 29,000 loans | 1.7% | 4.3% |
+| Share if only 1 loan in 10 is with a lender that needs us (*assumed*) | 17% | 43% |
+
+The first row looks easy. The second is closer to the truth, and it is hard. At A$150, two people would need more checks than those lenders have loans.
+
+## Why lenders may say no
+
+- **They can already look.** An [investor letter from 2023][mont] says livestock lenders track cattle through NLIS in real time.
+- **Losses look small.** StockCo's New Zealand business lost [0.4% of what it lent over 20 years][stockco], for all reasons. On a A$240,000 loan that is A$960. A A$300 check would have to prevent about a third of all losses to pay for itself.
+- **Australian evidence is thin.** The same report says there were no Australian write-offs, but also lists one A$1.0 million Australian loss from fraud by a staff member. The missing-cattle cases it lists are mostly in New Zealand.
+- **It is easy to copy**, and [another project already uses the name HerdProof][hp2]. We would need a trademark check and probably a new name.
+
+## How the check works
+
+1. The farmer agrees, then gives their cattle numbers and their own NLIS report.
+2. HerdProof adds up the farm's records: starting herd, plus calves and cattle bought, minus deaths and sales. It does the same sum using the NLIS movements.
+3. It compares both answers with the number the lender was told. The lender sees any gap and what to ask.
+
+**Limits.** It does not count cattle. The starting herd and the calves are the farmer's own figures. A gap can be innocent, such as cattle grazing on other land. A report can be edited, so the farmer should download it with the lender watching.
+
+## If a lender says yes
+
+1. **Before the first paid check:** get an ABN (Australian Business Number; free) and an insurance quote. Without an ABN, a business paying us more than A$75 [generally has to hold back tax at the top rate][ato].
+2. **The trial:** 20 checks at A$300 is A$6,000, and A$4,800 after costs. This proves interest, not a business.
+3. **Before building anything:** the same lender must order again.
+
+[terms]: https://stockco.com.au/wp-content/uploads/2025/05/StockCo-MLA-Terms-and-Conditions-2025-04-30.pdf
+[nonbank]: https://www.farmweekly.com.au/story/8847603/how-the-rise-of-non-bank-finance-has-affected-the-cattle-market/
+[isc]: https://www.integritysystems.com.au/globalassets/isc/pdf-files/2026-pic-reconciliation-webinar-qa.pdf
 [ric]: https://www.ric.gov.au/sites/default/files/documents/Climate-Statement-FY2025-26.pdf
 [rum]: https://ruminati.com.au/products/vision
-[rum-cba]: https://ruminati.com.au/partners/collaboration-cba
-[ghost]: https://en.wikipedia.org/wiki/Ghost_cattle_fraud
-[abc-nsw]: https://www.abc.net.au/news/2025-06-27/nsw-cattle-breeder-pleads-not-guilty-to-fraud-charges/105468070
-[stockco]: https://www.fiig.com.au/docs/default-source/issues/stockco-research.pdf
-[heartland]: https://www.listcorp.com/asx/hgh/heartland-group-holdings-limited/news/heartland-trading-update-3427605.html
-[cq]: https://cattlequants.com/why-use-drones-for-livestock-collateral-verification/
-[hp2]: https://portal.dnhacks.org/e/2026/showcase/herdproof
 [stockco-rum]: https://stockco.com.au/stockco-and-ruminati-join-forces-on-farm-emissions-pilot-project/
-[bendigo]: https://www.bendigoadelaide.com.au/globalassets/documents/bendigoadelaide/investorcentre/results-and-reporting/sustainability-reports/climate-disclosure-2024.pdf
-[nonbank]: https://www.farmweekly.com.au/story/8847603/how-the-rise-of-non-bank-finance-has-affected-the-cattle-market/
+[beef]: https://www.beefcentral.com/news/livestock-financier-stockco-australia-bought-by-nzs-heartland-group/
+[stockco]: https://www.fiig.com.au/docs/default-source/issues/stockco-research.pdf
+[mont]: https://www.montinvest.com/investor-insights/insights/aura-private-credit-letter-to-investors-28-july-2023
+[hp2]: https://portal.dnhacks.org/e/2026/showcase/herdproof
+[ato]: https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/payg-withholding/payments-you-need-to-withhold-from/withholding-from-suppliers/withholding-if-abn-not-provided

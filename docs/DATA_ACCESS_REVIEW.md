@@ -2,7 +2,7 @@
 
 **22 December 2026.** An industry review of who holds the data HerdProof needs, how it can be reached, and what that means for the plan. Sources were checked between 13 and 22 December 2026 unless a date says otherwise. Anything not confirmed from a primary source is marked **(unverified)**.
 
-> **Update, 23 Dec 2026.** The first product is now a herd check that uses the farmer's own numbers and their own NLIS report, so it does not wait on AgriWebb or ISC. See the [business review](BUSINESS_REVIEW.md).
+> **Update, 24 Dec 2026.** Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027, close the project. The farmer's own numbers and their own NLIS report are now the main source, so nothing waits on AgriWebb or ISC. Where this review differs, the [business review](BUSINESS_REVIEW.md) is current.
 
 ## Contents
 
@@ -45,9 +45,9 @@
 2. **Onboard through the lender.** The lender supplies the borrower list and invites borrowers at annual review. This settles who the customer is and who must consent (the borrowing entity), and removes the need to market to graziers one by one.
 3. **Treat NLIS as a negotiation, not an integration.** Ask ISC in writing whether derived results (counts and match rates, never tag-level records) may go to a lender with the producer's consent. Use the grazier's own NLIS report meanwhile. Build the API client against the new NLIS, now due late 2027, not the current one.
 4. **Lead with what is open.** The deforestation and land check, built on DEA, SLATS and the cadastre, is the one deliverable that works for every borrower today. Pasture biomass (Cibo Labs) becomes optional.
-5. **Change the kill rule (done in this update).** It used to require "a credible path to AgriWebb and NLIS access". It now requires herd numbers and movement evidence for at least 30 of the pilot lender's borrowers, by any route, within 90 days.
+5. **Change the stop rule (done).** The current rule is at the top of this page.
 
-**Where the plan is weakest.** Three things are not fixed by the changes above. First, the Regional Investment Corporation can meet its rules with estimates, so HerdProof sells better coverage, not compliance. Second, its loan book is small for a per-farm price: even 1,000 beef borrowers at A$75 would be A$75,000 a year, so it is a reference customer, not a revenue base. Third, Ruminati, which is certified under the Australian Farm Data Code, already holds the bank, AgriWebb and accountant relationships HerdProof would need. Partnering may beat competing.
+**Where the plan is weakest.** Three things are not fixed by the changes above. First, the Regional Investment Corporation can meet its rules with estimates, so HerdProof sells better coverage, not compliance. Second, its loan book is small, so it is a reference customer, not a revenue base. Third, Ruminati, which is certified under the Australian Farm Data Code, already holds the bank, AgriWebb and accountant relationships HerdProof would need. Partnering may beat competing.
 
 ## 2. Who holds the data
 

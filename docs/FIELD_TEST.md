@@ -1,12 +1,10 @@
 # HerdProof field test kit
 
-> HerdProof is paused. Use this only if a lender shows interest.
-
-Everything needed to test the herd check with five lenders in two weeks. The go or stop rules are in the [business review](BUSINESS_REVIEW.md#the-test-two-weeks-no-spending).
+> Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027, close the project.
 
 ## 1. Who to call
 
-Lenders and brokers that take cattle as security and have no stock-tracking tool of their own: smaller livestock lenders, rural finance brokers and stock agents who arrange finance. Skip large specialists; they already have a tool.
+Small lenders that take cattle as security and have no stock-tracking tool of their own. Skip large specialists; they already have one. The [business review](BUSINESS_REVIEW.md#who-might-pay) names a few.
 
 ## 2. Message to lenders
 
@@ -16,30 +14,43 @@ Lenders and brokers that take cattle as security and have no stock-tracking tool
 
 Ask first, show second.
 
-1. How do you check stock numbers today, how often, and what does it cost?
-2. In the last two years, has a count not matched the file? What happened?
-3. Show *Herd check* in the demo. Which part would you use? What is missing?
-4. Will you try it on one real loan, with the borrower's consent?
-5. After that: "Twenty checks are A$150 each. Do you want a paid trial?"
+1. How do you check cattle numbers today, how often, and what does it cost?
+2. Can you already see the farmer's NLIS account?
+3. In the last two years, has a count not matched the file? What happened?
+4. Show *Herd check* in the demo. Which part would you use? What is missing?
 
-## 4. What to ask the borrower for
+Follow up afterwards: "Twenty checks are A$300 each, A$6,000 plus any GST. Do you want them?" If yes, do the [three steps](BUSINESS_REVIEW.md#if-a-lender-says-yes) in order.
 
-- Head at the start of the year, calves branded, bought, died and sold.
-- Head declared to the lender, and the date of that count.
-- Their own NLIS movement report for the same dates, downloaded with the lender watching.
-- Any cattle on agistment or leased, theirs or someone else's.
+## 4. What to ask the farmer for
 
-Get consent in writing first. This is plain wording to start from, not legal advice.
+- Cattle at the start of the year, calves born and marked, bought, died and sold.
+- The number of cattle they told the lender about, and the date of that count.
+- Their own NLIS report for the same dates, downloaded with the lender watching.
+- Any cattle away on other land, and any that belong to someone else.
 
-> I agree that HerdProof may use these herd numbers and my NLIS report to prepare one herd check for [lender]. My data will not be sold or shared with anyone else. I can ask for it to be deleted.
+## 5. Consent forms
+
+Plain wording to start from. A lawyer must check it first.
+
+**Form 1: the check.** Signed before the check.
+
+> I agree that HerdProof may use my cattle numbers, my NLIS report and my reasons for any gap to do one herd check for [lender]. The lender will see the herd totals and movement totals I give, any gap and my reasons. The lender pays HerdProof for the check. HerdProof will not sell my data or share it with anyone else. I can ask HerdProof to delete my check and my numbers. The lender may keep the report it already has.
+
+**Form 2: optional.** HerdProof sends this straight to the farmer after the check. The lender is never told the answer.
+
+> Say yes or no to each one. You can change your mind. Your answer does not change your check, and we will not tell your lender what you chose.
 >
-> Optional, tick to agree: ☐ HerdProof may also keep a de-identified copy of my herd numbers, without my name, PIC, tag numbers or location, to train its own models. I can say no and still get the check. If I change my mind, HerdProof stops using it for future training, but models already trained keep what they learned.
+> ☐ **Learning.** HerdProof may keep my cattle numbers and my reasons for any gap, and use them to train its own computer models, without my name, PIC, tag numbers or exact location. We keep only my region.
+>
+> ☐ **Group results.** HerdProof may use the same numbers in results for groups of 5 or more farms, and may be paid for those results. It will never sell my own numbers.
+>
+> We remove these details, but no method is perfect. If you change your mind, we delete your check and your numbers and stop using them. Models already trained and group results already shared cannot be undone.
 
-Use only the numbers the farmer gives you for training. Leave the NLIS report out unless ISC agrees in writing.
+Leave the NLIS report out of Form 2 uses unless ISC, which runs NLIS, agrees in writing.
 
-## 5. Keep score
+## 6. Keep score
 
-| Lender | Mismatch in two years? | Tried a real loan? | Paid for a trial? | What they said |
+| Lender | How they check now | Mismatch in two years? | Paid for 20 checks? | Ordered again? |
 |---|---|---|---|---|
 | 1 | | | | |
 | 2 | | | | |
@@ -47,4 +58,4 @@ Use only the numbers the farmer gives you for training. Leave the NLIS report ou
 | 4 | | | | |
 | 5 | | | | |
 
-**Go on** with 3 mismatches, 2 real loans and 1 payment. Otherwise stop. Keep real names and farm numbers out of this repo.
+Keep real names and farm numbers out of this repo.

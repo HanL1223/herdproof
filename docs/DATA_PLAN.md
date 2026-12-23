@@ -8,23 +8,23 @@ HerdProof is **paused** ([why](BUSINESS_REVIEW.md)). This is what a restart woul
 
 | Data | What it gives us | Can we use it now? | Limit |
 |---|---|---|---|
-| **Farmer's own herd numbers** | The herd check itself | Yes, with the farmer's consent | One farm at a time, and only what the farmer reports |
-| **Farmer's own NLIS report** | Movements on and off the farm | To run that farmer's check only | Not for training or shared totals until ISC agrees in writing |
-| Digital Earth Australia satellite data | Ground and tree cover | Yes, free, with credit | Cannot see cattle |
+| **Farmer's own cattle numbers** (main source) | The herd check, which is what we sell | Yes, with the farmer's consent | Only what the farmer reports |
+| **Farmer's own NLIS report** | Cattle moved on and off the farm | For that farmer's check only | Not for training or group results until ISC agrees in writing |
+| Digital Earth Australia satellite data | Ground and tree cover | Yes, free, with credit | Support only. Cannot see cattle |
 | Demo data | Shows the product | Yes | Made up. Never use it as evidence |
 
 ## What only we would hold
 
-With consent: the declared herd against the explained herd, the reason for each gap, and how it was settled. Lenders each see only their own loans, and nobody shares the reasons.
+With consent: the number declared, the number the records explain, the reason for each gap and how it was settled. Each lender sees only its own loans.
 
-**The collection could be ours. Each farmer's data would stay theirs** to give to anyone. Australia has no special database right, so protection would come from keeping it confidential and from contracts.
+**The collection could be ours. Each farmer's data would stay theirs** to give to anyone. Paid checks come first; group results are a later idea with no price and no buyer yet.
 
 ## Consent
 
-- One consent for the check. A separate, optional one to keep a de-identified copy for training. The [wording](FIELD_TEST.md#4-what-to-ask-the-borrower-for) is ready for a lawyer to check.
-- A borrower may feel they cannot say no to a lender. So the lender must never see who refused the optional part.
-- Names, PICs, tag numbers and exact location are removed. Regions with fewer than 5 farms are left out.
+- Two separate forms, in the [field test kit](FIELD_TEST.md#5-consent-forms). One covers the check. The other is optional: HerdProof sends it straight to the farmer after the check, and never tells the lender the answer.
+- Names, PICs, tag numbers and exact location are removed; only the region stays. No method is perfect. Regions with fewer than 5 farms are left out.
+- To delete a farmer's numbers later, we need a private code linking them to the form. It is kept apart from the numbers.
 
 ## What is not built
 
-No register of real herd checks, no de-identification step and no trained model. None should be built before a lender pays.
+No register of real herd checks, no step that removes names, and no trained model. None should be built before a lender pays and orders again.
