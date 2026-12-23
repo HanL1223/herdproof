@@ -1,18 +1,22 @@
 # HerdProof
 
-**Checked, sealed emissions evidence for banks that lend to cattle farmers, built from data the farmer already has and chooses to share.**
+**Checks whether a cattle farm's records add up, for lenders. Emissions evidence comes from the same checks.**
 
 > **Status: working demo, not a product.** All farm data is synthetic and every name is fictional. The emissions engine is a simplified, unofficial version of the standard Australian beef method, and the bank scoring factors are illustrative. No bank has agreed to pay for it yet.
 
-[Interactive demo](demo/index.html) (one offline HTML file: GitHub shows its source, so download it and open it in a browser) · [Product brief](docs/PRODUCT_BRIEF.md) · [Data access review](docs/DATA_ACCESS_REVIEW.md) · [Real data guide](docs/REAL_DATA.md) · [Quickstart](#quickstart)
+[Interactive demo](demo/index.html) (one offline HTML file: GitHub shows its source, so download it and open it in a browser) · [Business review](docs/BUSINESS_REVIEW.md) · [Product brief](docs/PRODUCT_BRIEF.md) · [Data access review](docs/DATA_ACCESS_REVIEW.md) · [Real data guide](docs/REAL_DATA.md) · [Quickstart](#quickstart)
 
 ## At a glance
 
-**Business model.** Banks and other farm lenders pay a yearly fee for each borrower farm (A$50–150, untested) for checked emissions evidence. Meat processors may pay later. Farmers use it free. The first target buyer is the Regional Investment Corporation.
+**What it does first.** A herd check: does the herd declared to a lender match the farm's own records and its cattle movement report? It shows the gap in head and in dollars. A sealed emissions report comes from the same checks.
 
-**How we use APIs.** To get started and to cross-check, not as the main source. The plan is to collect records directly: the farmer or their accountant uploads herd numbers and the farm's own cattle movement report (planned, not built). Satellite data is open, so it needs nobody's permission.
+**Business model.** A lender pays A$150 per herd check, at loan start or yearly review. Emissions evidence is an extra (A$50–150 per farm a year). Farmers pay nothing. All prices are untested.
 
-**Is it working?** The demo works on made-up data. The code for two sources is written and tested offline, but **neither has been run against the real service yet**.
+**How we use APIs.** The herd check needs none: the farmer gives their numbers and their own movement report. APIs could collect the same data automatically later. Satellite data is open, so it needs nobody's permission.
+
+**Is it working?** The herd check works in the demo on typed-in numbers. The rest of the demo uses made-up data. The code for two data sources is written and tested offline, but **neither has been run against the real service yet**.
+
+**Is it worth doing?** Only as a two-week test. The emissions idea is weak on its own: lenders can use estimates, and a competitor already supplies a major bank. See the [business review](docs/BUSINESS_REVIEW.md) for the evidence and when to stop.
 
 | Source | What we use it for | Can we register today? | ABN needed? | Our code |
 |---|---|---|---|---|
@@ -20,19 +24,19 @@
 | AgriWebb (farm software) | Herd numbers, sales, purchases, weights, paddocks | **Not on our own.** AgriWebb staff issue every key, and the farm's account administrator must approve | Not listed in their docs; ask | Built, waiting for a key |
 | NLIS (national cattle movements, run by ISC) | Independent check on sales and purchases | **No, not yet.** ISC approves the sign-up, then assesses the software before giving real access | **Yes.** The agreement asks for an ABN and at least A$5 million of public and product liability insurance | Not built |
 | Cibo Labs (pasture satellite) | Whether the land can carry the recorded herd | **No.** Needs a paid commercial licence. Optional | Expect yes | Not built |
-| Farmer or accountant upload | Herd numbers and movements, without AgriWebb or NLIS access | **Nothing to register** | No | Planned |
+| **Farmer's own numbers and NLIS report** | The herd check, without AgriWebb or NLIS access | **Yes, nothing to register** | No | **Typed in: built.** File upload: planned |
 
-- **What we can do today without an ABN:** run the real satellite check on any farm boundary. The rest of that farm's data stays made up until there is an upload or a key.
+- **What we can do today without an ABN:** run a herd check with a farmer's own numbers, and run the real satellite check on any farm boundary.
 - **ABN and GST.** An ABN is free to apply for once you are starting a business. GST registration is only compulsory from A$75,000 turnover a year.
-- **The gap.** Herd and movement data decide whether this works, and neither API is open to us today. That is why upload comes first.
+- **The gap.** The herd check relies on what the farmer provides. An automatic feed needs AgriWebb's or ISC's agreement, and neither is open to us today.
 
 Sign-up rules checked 22 Dec 2026 from public docs; we have not submitted any application. Steps and links: [docs/REAL_DATA.md](docs/REAL_DATA.md#registration-and-abn).
 
 ## HerdProof in 60 seconds
 
-- **What it is.** A service that turns a cattle farm's own records into a sealed, checkable record of its greenhouse gas emissions: an *evidence pack*.
-- **Who it helps.** Banks that lend to cattle farmers. They now have to report the emissions tied to their loans, and today they mostly guess from sector averages. HerdProof replaces the guess with evidence checked against independent sources.
-- **Farmers use it free.** They connect their farm software or (planned) upload their records, see their own footprint and choose, purpose by purpose, who sees what. They can withdraw consent at any time.
+- **What it is.** A service that checks a cattle farm's records against its movements and turns the result into something a lender can rely on: first a herd check, then a sealed emissions *evidence pack*.
+- **Who it helps.** Lenders whose security is cattle and who have no stock-tracking tool of their own. Banks that report the emissions tied to their loans can use the same checks.
+- **Farmers use it free.** They choose, purpose by purpose, who sees what, and can withdraw consent at any time.
 - **What it never does.** HerdProof never sells, pools or shares raw farm data. Banks receive figures, flags and a tamper-evident seal, not animal-level records.
 
 ## Contents
@@ -108,7 +112,7 @@ Beef matters because the numbers concentrate there. Westpac reports that agricul
 Three recent changes add pressure:
 
 - A December 2025 accounting standard (AASB S2025-1) lets companies limit this part of Scope 3 to financed emissions, so banks' effort now goes on their loans.
-- Commonwealth guidance on financed emissions (3 November 2026) names the RIC and the Clean Energy Finance Corporation (CEFC) as required reporters. It asks them to show which data is reported and which is estimated, and how much of the portfolio each covers.
+- Commonwealth guidance on financed emissions (3 November 2026) names the Regional Investment Corporation (RIC) and the Clean Energy Finance Corporation (CEFC) as required reporters. It asks them to show which data is reported and which is estimated, and how much of the portfolio each covers.
 - Companies have reduced legal exposure for Scope 3 statements only for financial years starting up to 31 December 2027. After that, weak figures carry normal legal risk.
 
 ## The problem
@@ -170,18 +174,21 @@ In the demo, the three connected sources are synthetic fixtures shaped like the 
 | Payer | What they buy | Price hypothesis |
 |---|---|---|
 | Grazier | Footprint, benchmark, improvement levers, sealed report | Free |
-| Regional or mid-tier lender (first payer) | Evidence packs, PCAF scoring, portfolio view | A$50–150 per borrower farm per year; **A$75 is the pilot go threshold** |
+| Smaller livestock lender or broker (first payer) | Herd check | A$150 per check; **a paid trial of 20 is the go threshold** |
+| Lender (extra) | Evidence packs, PCAF scoring, portfolio view | A$50–150 per borrower farm per year |
 | Meat processor (later) | De-identified supplier cohort, deforestation evidence | Not yet priced |
 | Farm accountant (channel) | Bundled offer to clients at year end | Referral fee or reseller margin |
 
-For scale: 1,000 connected farms at A$100 each is A$100,000 a year. Per-farm pricing needs thousands of connected farms to become a large business. More connected farms also make better regional benchmarks, which is a reason for the next farmer to connect.
+For scale: 1,000 herd checks at A$150 is A$150,000 a year. That is small, and we found no evidence of a much larger market. See [the business review](docs/BUSINESS_REVIEW.md#the-better-question-is-the-herd-really-there).
 
 **Why this is not selling data.** A farmer's consent to share with a bank is not a right to resell. HerdProof never sells raw farm data, never shares it raw and never uses it to train models. Revenue comes from services: evidence packs, portfolio reporting and verification support.
 
 ## Risks
 
+- **The need may be rare.** A leading livestock lender already tracks stock with its own tool, and the losses we found are small.
+- **The name is taken.** A 2026 hackathon project called HerdProof also checks cattle counts for lenders. Check trademarks before using it.
 - **Gated data.** The farm's herd records are spread across AgriWebb (more than 15% of the herd in 2022), other apps, spreadsheets and paper. AgriWebb's partner terms are not public, and it markets its own records to banks and processors. NLIS is run by one body, ISC, whose licence does not allow passing data on without its consent, and its new database is now due late 2027. See the [data access review](docs/DATA_ACCESS_REVIEW.md).
-- **The first buyer is small and can use estimates.** The RIC has settled 3,397 loans since 2018; 99% of its customers are small-to-medium family farms and regional businesses. A further A$1 billion in loan funding has been committed, so the pool will grow, but even 1,000 beef borrowers at A$75 would be A$75,000 a year: a reference customer, not a revenue base.
+- **The obvious emissions buyer already uses estimates.** The RIC reports at the lowest data score and commits to no farm data collection. It has settled 3,397 loans since 2018; 99% of its customers are small-to-medium family farms and regional businesses. A further A$1 billion in loan funding has been committed, so the pool will grow, but even 1,000 beef borrowers at A$75 would be A$75,000 a year: too small to build on.
 - **The free part is already free, and the channels are taken.** AgriWebb, a free, open-source engine (support funded to June 2028) and CSIRO's FarmPrint all offer footprint calculators. Ruminati is certified under the Australian Farm Data Code, sits inside AgriWebb, was announced by CommBank for its agribusiness customers from July 2024, and lets accountants work on client farms. Carcase-based estimates come close to verified footprints on average (11.7 vs 11.4 kg CO2e/kg).
 - **PCAF score 2 is not certain.** A pack is a calculation from herd data. A lender may treat it as the borrower's own reported emissions (score 2), but an assurer could score it 3.
 - **Demand has softened.** The red meat industry dropped its 2030 carbon-neutral target in June 2025, and the carbon-credit method for beef herds closed to new projects on 30 September 2025.
@@ -192,23 +199,24 @@ What must be true:
 
 1. Herd records for most of a lender's borrowers, by any route: AgriWebb (with terms that allow sharing derived results with a lender the grazier chooses; benchmarks need their own right), a file export, a spreadsheet or the accountant's year-end figures. This is the largest dependency.
 2. Movement evidence: the grazier's own NLIS report, or an ISC licence scoped to the consenting property with ISC's written consent to share derived results with lenders. The new NLIS is due late 2027.
-3. A lender pays: a regional or mid-tier lender, or the RIC, values reported-not-estimated coverage enough to pay per farm. Fallback buyer: a processor in the second reporting group.
+3. A lender pays: for a herd check first, or for reported-not-estimated emissions coverage.
 4. Assurers accept multi-source cross-checks as evidence for limited assurance, or HerdProof partners with one.
 5. Proxies stay "not good enough" for borrower-level pricing. If they are accepted at PCAF 2, the case weakens.
 6. Satellite rights: Cibo Labs (or similar) allows derived figures in packs, or free DEA data is good enough for lenders.
 7. Lender-led onboarding works: the lender shares its borrower list and invites borrowers, and the borrowing entity consents. AgriWebb covered more than 15% of the national herd in 2022, so most borrowers will come through other routes.
 8. Lenders want more than estimates (see above).
 
-**What the demo does not prove.** All data is synthetic. The emissions engine is unofficial. The scoring factors are illustrative. Only DEA satellite data has been pulled for real (see [Real data](docs/REAL_DATA.md)).
+**What the demo does not prove.** All data is synthetic. The emissions engine is unofficial. The scoring factors are illustrative. No source has been run against its real service yet (see [Real data](docs/REAL_DATA.md)). Nobody has shown they will pay.
 
 ## Next step
 
-The first conversation is with the **Regional Investment Corporation**. The rest of weeks 1–4: open the AgriWebb partner conversation and ISC registration, and ask ISC in writing whether derived NLIS results may go to a lender; interview 5 regional or mid-tier lenders and 10 farm accountants with this demo, and ask the accountants whether they keep head counts by class; ask an assurer how it would score a pack; and run the DEA woody-cover check on 3 real properties. The questions for each call are in the [data access review](docs/DATA_ACCESS_REVIEW.md#8-open-questions-for-calls).
+Two weeks, no spending. Details in the [business review](docs/BUSINESS_REVIEW.md#the-test-two-weeks-no-spending).
 
-- If a lender shows real interest: design a 90-day pilot with one lender, 30 or more borrower farms and a signed commitment at A$75 or more per farm per year. An assurance provider reviews the pack format.
-- If no lender does: the idea stops.
+1. **Show the herd check to 5 lenders or livestock finance brokers.** Go on if 3 have had a stock mismatch in the last two years.
+2. **Ask each to try it on one real loan,** with the borrower's consent. Go on if 2 do.
+3. **Ask for a paid trial** of 20 checks at A$150. Go on if 1 pays.
 
-**Kill rule:** if no lender commits at A$75 or more per farm per year, or HerdProof cannot get herd numbers and movement evidence for at least 30 of the pilot lender's borrowers by any route, within 90 days, the idea stops. The full plan and pilot success measures are in the [product brief](docs/PRODUCT_BRIEF.md#9-90-day-plan-and-pilot-success-metrics).
+**Kill rule:** if any step fails, the idea stops. Do not apply for AgriWebb or NLIS access, or build more, before a lender pays.
 
 ---
 
@@ -322,6 +330,7 @@ The consent model, personas and full research notes are in [`docs/PRODUCT_BRIEF.
 
 ```
 docs/
+  BUSINESS_REVIEW.md        is it doable, valuable and worth doing; when to stop
   PRODUCT_BRIEF.md          problem, personas, consent model, journeys, risks, data sources
   REAL_DATA.md              pulling real data: status, access steps and terms per source
   images/walkthrough/       README screenshots

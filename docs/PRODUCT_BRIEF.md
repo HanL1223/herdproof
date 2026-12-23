@@ -2,6 +2,8 @@
 
 > Consented herd and land data that turns Australian cattle graziers' records into **reconciled, assurance-ready (not assured) Scope 3 evidence packs for lender review**, for ag lenders and beef buyers.
 
+> **Plan change, 23 Dec 2026.** After a [business review](BUSINESS_REVIEW.md), a herd check for lenders comes first and emissions evidence is an extra. The herd check is in the demo and needs no API. The 90-day plan in section 9 applies only if the review's two-week test passes. Where this brief and the review differ, the review is current.
+
 ## Background: why this exists
 
 HerdProof is built on **consented data connections**: graziers connect their own accounts through official APIs and get something useful for free, and lenders pay for services built on that data. The key finding from the research is that **consent is not a licence to resell**. So HerdProof never sells farm data. It sells derived evidence: reconciled footprints, PCAF-style data-quality uplift, deforestation checks and sealed evidence packs.

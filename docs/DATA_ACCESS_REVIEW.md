@@ -2,6 +2,8 @@
 
 **22 December 2026.** An industry review of who holds the data HerdProof needs, how it can be reached, and what that means for the plan. Sources were checked between 13 and 22 December 2026 unless a date says otherwise. Anything not confirmed from a primary source is marked **(unverified)**.
 
+> **Update, 23 Dec 2026.** The first product is now a herd check that uses the farmer's own numbers and their own NLIS report, so it does not wait on AgriWebb or ISC. See the [business review](BUSINESS_REVIEW.md).
+
 ## Contents
 
 - [1. Executive summary](#1-executive-summary)
