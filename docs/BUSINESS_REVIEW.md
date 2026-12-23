@@ -50,7 +50,7 @@ When a lender's security is cattle, missing cattle are a direct loss. The checks
 
 1. The lender asks the borrower for their herd numbers and their own NLIS movement report.
 2. HerdProof adds it up: opening herd, plus births and purchases, minus deaths and sales. It compares that with the number declared to the lender, and compares purchases and sales with the movements.
-3. The lender gets a short list of questions, in head and in dollars.
+3. The lender sees the gap in head and in dollars, measured against the farm's records and again against NLIS, with the questions to ask and the papers that would settle them.
 
 **Limits.** It does not count cattle. A gap can be innocent, such as agistment or a move between a farmer's own properties. Calves are not in NLIS until tagged or moved. A farmer could edit their own report, so a lender should have them download it in front of it, or ask ISC for a verified route.
 
@@ -63,6 +63,8 @@ When a lender's security is cattle, missing cattle are a direct loss. The checks
 | Ask for a paid trial of 20 checks at A$150 | 1 pays | Stop |
 
 If it stops, the checking and consent code is still useful elsewhere, and little is lost.
+
+Use the [field test kit](FIELD_TEST.md) to run it.
 
 ## Hard questions
 

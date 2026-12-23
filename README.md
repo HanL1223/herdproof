@@ -8,7 +8,7 @@
 
 ## At a glance
 
-**What it does first.** A herd check: does the herd declared to a lender match the farm's own records and its cattle movement report? It shows the gap in head and in dollars. A sealed emissions report comes from the same checks.
+**What it does first.** A herd check: does the herd declared to a lender match the farm's own records and its cattle movement report? It shows the gap in head and in dollars, and what to ask the farmer next. A sealed emissions report comes from the same checks.
 
 **Business model.** A lender pays A$150 per herd check, at loan start or yearly review. Emissions evidence is an extra (A$50–150 per farm a year). Farmers pay nothing. All prices are untested.
 
@@ -210,7 +210,7 @@ What must be true:
 
 ## Next step
 
-Two weeks, no spending. Details in the [business review](docs/BUSINESS_REVIEW.md#the-test-two-weeks-no-spending).
+Two weeks, no spending. The rules are in the [business review](docs/BUSINESS_REVIEW.md#the-test-two-weeks-no-spending), and the messages, questions and consent wording are in the [field test kit](docs/FIELD_TEST.md).
 
 1. **Show the herd check to 5 lenders or livestock finance brokers.** Go on if 3 have had a stock mismatch in the last two years.
 2. **Ask each to try it on one real loan,** with the borrower's consent. Go on if 2 do.
@@ -331,6 +331,7 @@ The consent model, personas and full research notes are in [`docs/PRODUCT_BRIEF.
 ```
 docs/
   BUSINESS_REVIEW.md        is it doable, valuable and worth doing; when to stop
+  FIELD_TEST.md             messages, questions and consent wording for the first five lenders
   PRODUCT_BRIEF.md          problem, personas, consent model, journeys, risks, data sources
   REAL_DATA.md              pulling real data: status, access steps and terms per source
   images/walkthrough/       README screenshots
