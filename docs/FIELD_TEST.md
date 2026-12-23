@@ -35,7 +35,7 @@ Plain wording to start from. A lawyer must check it first.
 
 **Form 1: the check.** Signed before the check.
 
-> I agree that HerdProof may use my cattle numbers, my NLIS report and my reasons for any gap to do one herd check for [lender]. The lender will see the herd totals and movement totals I give, any gap and my reasons. The lender pays HerdProof for the check. Your lender may charge you for this check if your loan terms allow it. Ask first. HerdProof will not sell my data or share it with anyone else. I can ask HerdProof to delete my check and my numbers. The lender may keep the report it already has.
+> I agree that HerdProof may use my cattle numbers, my NLIS report and my reasons for any gap to do one herd check for [lender]. The lender will see the herd totals and movement totals I give, any gap and my reasons. The lender pays HerdProof for the check. My lender may charge me for this check if my loan terms allow it. I can ask first. HerdProof will not sell my data or share it with anyone else. I can ask HerdProof to delete my check and my numbers. The lender may keep the report it already has.
 
 **Form 2: optional.** HerdProof sends this straight to the farmer after the check. The lender is never told the answer.
 
