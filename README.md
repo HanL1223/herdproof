@@ -58,7 +58,7 @@ The farmer's own numbers, given with consent, are the main source. Open satellit
 
 | Source | What we use it for | Can we register today? | ABN needed? | Our code |
 |---|---|---|---|---|
-| **Farmer's own numbers and NLIS report** | The herd check, without AgriWebb or NLIS access | Nothing to register, but ISC's rules are not confirmed | No | **Typed in: built.** File upload: planned |
+| **Farmer's own numbers and NLIS report** | The herd check, without AgriWebb or NLIS access | Nothing to register, but ISC's rules are not confirmed | Yes, before the first paid check | **Typed in: built.** File upload: planned |
 | Digital Earth Australia (satellite) | Tree cover for the deforestation check, ground cover, farm area | **Yes, no account needed.** Free, and commercial use is allowed with credit | No | Built |
 | AgriWebb (farm software) | Herd numbers, sales, purchases, weights, paddocks | **Not on our own.** AgriWebb staff issue every key, and the farm's account administrator must approve | Not listed in their docs; ask | Built, waiting for a key |
 | NLIS (national cattle movements, run by ISC) | Independent check on sales and purchases | **No, not yet.** ISC approves the sign-up, then assesses the software before giving real access | **Yes.** The agreement asks for an ABN and at least A$5 million of public and product liability insurance | Not built |
