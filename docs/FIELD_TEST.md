@@ -1,10 +1,10 @@
 # HerdProof field test kit
 
-> Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027, close the project.
+> Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027 (proposed), close the project.
 
 ## 1. Who to call
 
-Small lenders that take cattle as security and have no stock-tracking tool of their own. Skip large specialists; they already have one. The [business review](BUSINESS_REVIEW.md#who-might-pay) names a few.
+Small lenders that take cattle as security and have no stock-tracking tool of their own. Skip large specialists; they already have one. The [business review](BUSINESS_REVIEW.md#who-might-pay) lists four reported by Farm Weekly; not confirmed by us.
 
 ## 2. Message to lenders
 
@@ -17,7 +17,8 @@ Ask first, show second.
 1. How do you check cattle numbers today, how often, and what does it cost?
 2. Can you already see the farmer's NLIS account?
 3. In the last two years, has a count not matched the file? What happened?
-4. Show *Herd check* in the demo. Which part would you use? What is missing?
+4. Who else pays to have cattle checked, for example when cattle graze on someone else's land?
+5. Show *Herd check* in the demo. Which part would you use? What is missing?
 
 Follow up afterwards: "Twenty checks are A$300 each, A$6,000 plus any GST. Do you want them?" If yes, do the [three steps](BUSINESS_REVIEW.md#if-a-lender-says-yes) in order.
 
@@ -34,7 +35,7 @@ Plain wording to start from. A lawyer must check it first.
 
 **Form 1: the check.** Signed before the check.
 
-> I agree that HerdProof may use my cattle numbers, my NLIS report and my reasons for any gap to do one herd check for [lender]. The lender will see the herd totals and movement totals I give, any gap and my reasons. The lender pays HerdProof for the check. HerdProof will not sell my data or share it with anyone else. I can ask HerdProof to delete my check and my numbers. The lender may keep the report it already has.
+> I agree that HerdProof may use my cattle numbers, my NLIS report and my reasons for any gap to do one herd check for [lender]. The lender will see the herd totals and movement totals I give, any gap and my reasons. The lender pays HerdProof for the check. Your lender may charge you for this check if your loan terms allow it. Ask first. HerdProof will not sell my data or share it with anyone else. I can ask HerdProof to delete my check and my numbers. The lender may keep the report it already has.
 
 **Form 2: optional.** HerdProof sends this straight to the farmer after the check. The lender is never told the answer.
 
@@ -44,7 +45,7 @@ Plain wording to start from. A lawyer must check it first.
 >
 > ☐ **Group results.** HerdProof may use the same numbers in results for groups of 5 or more farms, and may be paid for those results. It will never sell my own numbers.
 >
-> We remove these details, but no method is perfect. If you change your mind, we delete your check and your numbers and stop using them. Models already trained and group results already shared cannot be undone.
+> We remove these details, but no method is perfect. We keep a private code, stored separately, so we can find and delete your numbers. If you change your mind, we delete your check and your numbers and stop using them. Models already trained and group results already shared cannot be undone.
 
 Leave the NLIS report out of Form 2 uses unless ISC, which runs NLIS, agrees in writing.
 

@@ -4,16 +4,16 @@ A sceptical outsider's review from public sources, updated 24 December 2026. No 
 
 ## Verdict
 
-**Still paused.** The check can make money on each sale. We found no proof that enough lenders would buy it.
+**Still paused.** On our guesses, each check would make money. We found no proof that enough lenders would buy it.
 
-> Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027, close the project.
+> Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027 (proposed), close the project.
 
 ## Who might pay?
 
 | Buyer | What we found | Decision |
 |---|---|---|
-| **Small livestock lenders** | Checks already get paid for: [StockCo's loan terms][terms] let it hire consultants to check a farmer, then charge the farmer the fee. Smaller lenders include [AgriFunder, Ottley, AgriLending and Delaypay][nonbank]. | **Lead buyer**, to test by phone |
-| Large livestock lenders | The same terms give StockCo access to the farmer's NLIS account, and stock reports as often as monthly if it asks. | No. They can check for themselves |
+| **Small livestock lenders** | [StockCo's terms][terms] allow paid checks; we found no proof they happen. The farmer can be charged the fee. Smaller lenders [reported by Farm Weekly][nonbank], not confirmed by us: AgriFunder, Ottley, AgriLending and Delaypay. | **Lead buyer**, to test by phone |
+| Large livestock lenders | The same terms give StockCo access to the farmer's NLIS account, and stock reports at least monthly if it asks. | No. They can check for themselves |
 | Farmers | Only farms approved to supply beef to Europe must match their cattle to their NLIS account ([ISC Q&A, 2026][isc]). | No |
 | Accountants, stock agents, insurers, owners of rented grazing land, families splitting a farm, farm buyers | Our short search found no public price for a check of the paperwork. | Not now |
 | Banks wanting emissions reports | The Regional Investment Corporation [uses estimates][ric]. Ruminati [gives banks a dashboard of farm emissions data][rum]. StockCo [announced a two-year pilot with it][stockco-rum]. | No |
@@ -24,28 +24,30 @@ A sceptical outsider's review from public sources, updated 24 December 2026. No 
 
 All prices leave out GST (Australia's 10% sales tax). Each check costs us A$60 (*assumed*): one hour of paid help at A$50, plus A$10 for hosting, payment fees and fixing mistakes.
 
-| Price per check (*assumed*) | Left after costs | Checks a year, founder alone (A$120,000) | Checks a year, two people (A$300,000) |
-|---|---|---|---|
-| A$150 | A$90 (60%) | 1,334 | 3,334 |
-| **A$300, the price to test** | **A$240 (80%)** | **500** | **1,250** |
-| A$600 | A$540 (90%) | 223 | 556 |
+| Price per check (*assumed*) | Cost per check (*assumed*) | Left after costs | Checks a year, founder alone (A$120,000) | Checks a year, two people (A$300,000) |
+|---|---|---|---|---|
+| A$150 | A$60 | A$90 (60%) | 1,334 | 3,334 |
+| **A$300, the price to test** | A$60 | **A$240 (80%)** | **500** | **1,250** |
+| A$300, if costs double | A$120 | A$180 (60%) | 667 | 1,667 |
+| A$600 | A$60 | A$540 (90%) | 223 | 556 |
 
 Founder alone is A$100,000 of pay plus A$20,000 for insurance, legal help, accounts and software (*assumed*). Two people is A$300,000 for everything (*assumed*).
 
-**How big is the market?** Australian livestock lending was [estimated at A$7 billion in 2022][beef] (the article names no source). One lender's average loan was [A$240,000 in 2017][stockco]. That is roughly 29,000 loans. One A$300 check on each would be about A$8.8 million a year, the most this market could be.
+**How big is the market?** Australian livestock lending was [estimated at A$7 billion in 2022][beef] (the article names no source). One lender's average balance was [A$240,000 per client in 2017][stockco]. That is roughly 29,000 borrowers. If 80% is cattle, as at that lender in 2017, about 23,000. This mixes a 2022 total with one lender's 2017 average, so it could be far out. One A$300 check a year on each would be about A$7 million.
 
 | At A$300 a check | Founder alone | Two people |
 |---|---|---|
-| Share of all 29,000 loans | 1.7% | 4.3% |
-| Share if only 1 loan in 10 is with a lender that needs us (*assumed*) | 17% | 43% |
+| Share of all 23,000 cattle borrowers | 2.1% | 5.4% |
+| Share if only 1 borrower in 10 is with a lender that needs us (*assumed*) | 21% | 54% |
+| The same, if each check costs A$120 | 29% | 71% |
 
-The first row looks easy. The second is closer to the truth, and it is hard. At A$150, two people would need more checks than those lenders have loans.
+The first row looks easy. The others are closer to the truth, and they are hard. At A$150, two people would need more checks than those lenders have borrowers.
 
 ## Why lenders may say no
 
 - **They can already look.** An [investor letter from 2023][mont] says livestock lenders track cattle through NLIS in real time.
-- **Losses look small.** StockCo's New Zealand business lost [0.4% of what it lent over 20 years][stockco], for all reasons. On a A$240,000 loan that is A$960. A A$300 check would have to prevent about a third of all losses to pay for itself.
-- **Australian evidence is thin.** The same report says there were no Australian write-offs, but also lists one A$1.0 million Australian loss from fraud by a staff member. The missing-cattle cases it lists are mostly in New Zealand.
+- **Losses look small.** StockCo's New Zealand business lost [0.4% of what it lent over 20 years][stockco], for all reasons. On a A$240,000 balance that is A$960. A A$300 check would have to prevent about a third of all losses to pay for itself.
+- **Australian evidence is thin.** The same report says there were no Australian write-offs, but also lists one A$1.0 million Australian loss from fraud by a staff member. Of the missing-cattle cases it lists, none are listed as Australian.
 - **It is easy to copy**, and [another project already uses the name HerdProof][hp2]. We would need a trademark check and probably a new name.
 
 ## How the check works
@@ -58,7 +60,7 @@ The first row looks easy. The second is closer to the truth, and it is hard. At 
 
 ## If a lender says yes
 
-1. **Before the first paid check:** get an ABN (Australian Business Number; free) and an insurance quote. Without an ABN, a business paying us more than A$75 [generally has to hold back tax at the top rate][ato].
+1. **Before the first paid check:** ask ISC in writing whether totals from a farmer's own NLIS report may go to a lender. Get an ABN (Australian Business Number; free) and an insurance quote. Without an ABN, a business paying us more than A$75 [generally has to hold back tax at the top rate][ato].
 2. **The trial:** 20 checks at A$300 is A$6,000, and A$4,800 after costs. This proves interest, not a business.
 3. **Before building anything:** the same lender must order again.
 

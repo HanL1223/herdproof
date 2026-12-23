@@ -2,7 +2,7 @@
 
 > Consented herd and land data that turns Australian cattle graziers' records into **reconciled, assurance-ready (not assured) Scope 3 evidence packs for lender review**, for ag lenders and beef buyers.
 
-> **Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027, close the project.** The current plan, prices and reasons are in the [business review](BUSINESS_REVIEW.md). This brief describes the earlier emissions product and is kept for reference.
+> **Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027 (proposed), close the project.** The current plan, prices and reasons are in the [business review](BUSINESS_REVIEW.md). This brief describes the earlier emissions product and is kept for reference.
 
 ## Background: why this exists
 
@@ -99,11 +99,11 @@ From public information, Nov 2026 (sources below).
 
 ## 8. What must be true
 
-Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027, close the project.
+Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027 (proposed), close the project.
 
 1. Lenders must pay. Estimates may stay good enough for emissions reports: ASIC's 2026 guidance stresses proportionality over precision for Scope 3, and NAB's discount program accepts baselines from free calculators.
 2. Farmers must agree.
-3. We must be allowed to use the data. AgriWebb's partner terms are not public, and ISC must agree in writing before NLIS data goes to anyone else.
+3. We must be allowed to use the data. AgriWebb's partner terms are not public, and ISC must confirm in writing that totals from a farmer's own NLIS report may go to a lender.
 
 ## 9. Data sources and their validity (access checked 20 Nov 2026; live-data status updated 1 Dec 2026 in REAL_DATA.md; full review 22 Dec 2026 in [DATA_ACCESS_REVIEW.md](DATA_ACCESS_REVIEW.md))
 

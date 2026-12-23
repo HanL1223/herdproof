@@ -8,7 +8,7 @@
 4. The project is paused. No lender has agreed to pay, and big lenders can already check for themselves.
 5. **What restarts it:** one lender paying for 20 checks.
 
-> Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027, close the project.
+> Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027 (proposed), close the project.
 
 This is a working demo, not a product. All its farms, people and numbers are made up.
 
@@ -39,15 +39,16 @@ This is a working demo, not a product. All its farms, people and numbers are mad
 
 ## Where the money comes from
 
-A small livestock lender would pay for each herd check. Farmers pay HerdProof nothing. The report is made from numbers the farmer agreed to give. These prices are guesses; nobody has paid.
+A small livestock lender would pay for each herd check. Farmers pay HerdProof nothing, but a lender may pass on the fee if its loan terms allow. The report is made from numbers the farmer agreed to give. These prices are guesses; nobody has paid.
 
-| Price per check, before GST (*assumed*) | Left after A$60 of costs (*assumed*) | Checks a year, founder alone (A$120,000) | Checks a year, two people (A$300,000) |
-|---|---|---|---|
-| A$150 | A$90 | 1,334 | 3,334 |
-| **A$300, the price to test** | **A$240** | **500** | **1,250** |
-| A$600 | A$540 | 223 | 556 |
+| Price per check, before GST (*assumed*) | Cost per check (*assumed*) | Left after costs | Checks a year, founder alone (A$120,000) | Checks a year, two people (A$300,000) |
+|---|---|---|---|---|
+| A$150 | A$60 | A$90 | 1,334 | 3,334 |
+| **A$300, the price to test** | A$60 | **A$240** | **500** | **1,250** |
+| A$300, if costs double | A$120 | A$180 | 667 | 1,667 |
+| A$600 | A$60 | A$540 | 223 | 556 |
 
-At A$300, that is 1.7% of Australian livestock loans for the founder alone, or 4.3% for two people. If only 1 loan in 10 is with a lender that needs us (*assumed*), it is 17% or 43%, which is hard. The [business review](docs/BUSINESS_REVIEW.md#do-the-sums-work) shows the sums and sources.
+500 or 1,250 checks is about 2.1% or 5.4% of Australian farmers who borrow against cattle. That market size is a rough guess. If only 1 borrower in 10 is with a lender that needs us (*assumed*), it is 21% or 54%, which is hard. The [business review](docs/BUSINESS_REVIEW.md#do-the-sums-work) shows the sums and sources.
 
 **We never sell farm data.** In a herd check, the lender sees the herd totals and movement totals the farmer agreed to give. Learning from a farmer's numbers, or using them in group results, needs a [separate yes](docs/FIELD_TEST.md#5-consent-forms).
 
@@ -57,7 +58,7 @@ The farmer's own numbers, given with consent, are the main source. Open satellit
 
 | Source | What we use it for | Can we register today? | ABN needed? | Our code |
 |---|---|---|---|---|
-| **Farmer's own numbers and NLIS report** | The herd check, without AgriWebb or NLIS access | **Yes, nothing to register** | No | **Typed in: built.** File upload: planned |
+| **Farmer's own numbers and NLIS report** | The herd check, without AgriWebb or NLIS access | Nothing to register, but ISC's rules are not confirmed | No | **Typed in: built.** File upload: planned |
 | Digital Earth Australia (satellite) | Tree cover for the deforestation check, ground cover, farm area | **Yes, no account needed.** Free, and commercial use is allowed with credit | No | Built |
 | AgriWebb (farm software) | Herd numbers, sales, purchases, weights, paddocks | **Not on our own.** AgriWebb staff issue every key, and the farm's account administrator must approve | Not listed in their docs; ask | Built, waiting for a key |
 | NLIS (national cattle movements, run by ISC) | Independent check on sales and purchases | **No, not yet.** ISC approves the sign-up, then assesses the software before giving real access | **Yes.** The agreement asks for an ABN and at least A$5 million of public and product liability insurance | Not built |
@@ -71,7 +72,7 @@ In the demo, AgriWebb, NLIS and satellite data are made-up files shaped like the
 
 - **Lenders may not need it.** Big ones already track cattle through NLIS, and the losses we found are small.
 - **Farmers may not trust it.** They may say yes only because a lender asked.
-- **The data has limits.** The check relies on what the farmer gives. NLIS rules bar passing its data on without ISC's agreement.
+- **The data has limits.** The check relies on what the farmer gives. ISC has not confirmed that totals from a farmer's own NLIS report may go to a lender. We must ask before the first paid check.
 - **It is easy to copy, and the name is taken** by another project.
 
 What must be true:
@@ -82,7 +83,7 @@ What must be true:
 
 ## Next step
 
-Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027, close the project.
+Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027 (proposed), close the project.
 
 The message, questions and consent forms are in the [field test kit](docs/FIELD_TEST.md).
 
@@ -138,7 +139,7 @@ sequenceDiagram
 `demo/index.html` (synthetic data, FY2025-26, as at 20 Nov 2026). Grazier: Ellie Marsh, Kurrajong Downs (PIC QBRJ1293, Central Highlands, QLD). Lender: Ironbark Rural Bank (facility L1-864713). Every figure below is from the synthetic demo; it shows how the product works, not results from real farms. IDs shown assume the benchmark switch from step 2 is on; with it off, the report and pack leave out the benchmark and get different IDs.
 
 1. **Connect the farm records (grazier).** On "Connect and consent", click **Connect AgriWebb**. A simulated AgriWebb screen asks for read-only access to animals, records and paddocks, with no write access and no financial data. Sharing with anyone else needs a separate consent. Click **Allow read access**.
-2. **Link the PIC and opt in to benchmarks.** Click **Link PIC** (the property identification code used by NLIS). The sources now read: AgriWebb 4,051 animals, records and paddocks; NLIS 121 movements; satellite 21 observations. Switch on "Include my farm in de-identified regional benchmarks". Each consent is separate, with a plain "sees / never sees" list, and nothing is on until she turns it on.
+2. **Link the PIC and opt in to benchmarks.** Click **Link PIC** (the property identification code used by NLIS). The sources now read: AgriWebb 4,051 animals, records and paddocks; NLIS 121 movements; satellite 21 observations. Switch on "Include my farm in the group figures that farms compare with". Each consent is separate, with a plain "sees / never sees" list, and nothing is on until she turns it on.
 
    ![Connect and consent](docs/images/walkthrough/02-consent.jpg)
 

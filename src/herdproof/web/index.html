@@ -914,17 +914,17 @@ function stepConnect() {
     short: `Connect AgriWebb and NLIS once. Then ${hi("you decide, purpose by purpose, who sees what")}.`,
     html: `<div class="g2">
     ${card("h-connect", "1. Connect your data", "Read-only. Disconnect any time.", `<ul class="srcs">
-      ${src("db", "AgriWebb", c.agriwebb ? `${fmt(recs.agriwebb)} animals, records and paddocks read via GraphQL (OAuth2)` : "Animals, weigh, birth, sale and death records, paddocks", c.agriwebb ? pill("connected") : `<button class="btn primary sm" data-action="oauth">Connect AgriWebb</button>`)}
+      ${src("db", "AgriWebb", c.agriwebb ? `${fmt(recs.agriwebb)} animals, records and paddocks read` : "Animals, weigh, birth, sale and death records, paddocks", c.agriwebb ? pill("connected") : `<button class="btn primary sm" data-action="oauth">Connect AgriWebb</button>`)}
       ${src("tagI", "ISC NLIS movements", c.nlis ? `${fmt(recs.nlis)} movements on/off PIC ${pic}` : `Livestock movements for PIC ${pic}`, c.nlis ? pill("connected") : `<button class="btn sm" data-action="nlis" ${c.agriwebb ? "" : "disabled"}>Link PIC</button>`)}
       ${src("globe", "Satellite pasture and woody cover", `${fmt(recs.satellite)} observations inside your property boundary. Simulated here; the live version reads Digital Earth Australia data.`, c.agriwebb ? pill("applied") : pill("na", "After AgriWebb"))}</ul>
       <p class="callout">${ic("shield")}<span><b>Our promise:</b> we never sell farm data. In a herd check, the lender sees the herd totals and movement totals the farmer agreed to give.</span></p>
       ${det("promise", "Show what lenders and buyers see", "<p>Lenders and buyers see derived evidence only, and only for the purposes you switch on.</p><p>Designed to follow the Australian Farm Data Code (not yet certified).</p>")}`, { icon: "plug" })}
     ${card("h-consent", "2. Choose who sees what", "Say yes or no to each one. You can change your mind.", `
-      ${toggle("lender", "Share my evidence pack with Ironbark Rural Bank", "footprint, intensity, reconciliation result, deforestation status, PCAF score", "animal-level records, herd class and flow detail, paddock maps, other lenders' data", !both)}
-      ${toggle("benchmark", "Include my farm in de-identified regional benchmarks", "a median pooled from 5 or more farms, including yours", "your name, PIC or any farm-level figure", !c.agriwebb)}
-      ${toggle("processor", "Include me in Great Dividing Meat Co.'s supplier cohort", "group figures from 5 or more farms. It may pay HerdProof for them", "your name, PIC or any figure for your farm alone", !c.agriwebb)}
+      ${toggle("lender", "Share my evidence pack with Ironbark Rural Bank", "your farm's pollution figures, how well your records match, whether trees were cleared, and a score for how good the data is", "records of single animals, details of your herd, paddock maps or other lenders' data", !both)}
+      ${toggle("benchmark", "Include my farm in the group figures that farms compare with", "the middle result from a group of 5 or more farms, including yours", "your name, PIC or any figure for your farm alone", !c.agriwebb)}
+      ${toggle("processor", "Include my farm in Great Dividing Meat Co.'s group figures", "group figures from 5 or more farms. It may pay HerdProof for them", "your name, PIC or any figure for your farm alone", !c.agriwebb)}
       ${toggle("training", "Let HerdProof learn from my numbers, with my name and exact place removed", "HerdProof only: your cattle numbers, your reasons for any gap and your region", "your name, PIC, tag numbers or exact location", !c.agriwebb)}
-      ${det("training-why", "Show how learning works", "<p>HerdProof's computer models would learn what a normal herd looks like, so the check asks fewer needless questions.</p><p>In a real check this is a separate form. HerdProof sends it straight to you after the check, and your lender is never told your answer.</p><p>We remove these details, but no method is perfect.</p><p>Change your mind and we delete your check and your numbers. Models already trained keep what they learned.</p><p>No model has been trained yet. AgriWebb and NLIS data is left out until they agree in writing.</p>")}
+      ${det("training-why", "Show how learning works", "<p>HerdProof's computer models would learn what a normal herd looks like, so the check asks fewer needless questions.</p><p>In a real check this is a separate form. HerdProof sends it straight to you after the check, and your lender is never told your answer.</p><p>We remove these details, but no method is perfect. We would keep a private code, stored separately, so we can find and delete your numbers.</p><p>Change your mind and we delete your check and your numbers. Models already trained keep what they learned.</p><p>No model has been trained yet. AgriWebb and NLIS data is left out until they agree in writing.</p>")}
       ${det("receipts", `Show consent receipts (${state.receipts.length} active)`, `<table><tbody>${state.receipts.map(r => `<tr><td>${esc(r.label)}<span class="small mono">${esc(r.purpose)}</span></td><td>${esc(asAt)}</td><td class="num">${pill("active")}</td></tr>`).join("") || "<tr><td>No active consents</td></tr>"}</tbody></table>`)}`, { icon: "lock" })}</div>`,
     hint: !c.agriwebb ? "Connect AgriWebb first." : !both ? "Link your PIC to unlock reconciled sharing." : "",
     next: c.agriwebb ? `<button class="btn primary" id="next" data-step="2">Next: See my footprint ${ic("arrow", 15)}</button>`
@@ -1116,7 +1116,7 @@ function herdCheck(h) {
   const base = h.opening + h.births - h.deaths, expected = base + h.purchases - h.sales;
   const moved = base + h.on - h.off + h.away; // same sum from NLIS; cattle away still belong to the herd
   const check = (label, a, b, detail) => ({ label, detail, diff: a - b, ok: Math.abs(a - b) <= herdSlack(a, b) });
-  return { expected, moved, gap: h.declared - expected, valid: expected > 0 && moved >= 0, checks: [
+  return { expected, moved, gap: h.declared - expected, valid: expected >= 0 && moved >= 0 && h.opening + h.births + h.purchases > 0, checks: [
     check("Farm's records", h.declared, expected, `Records explain ${fmt(expected)} cattle; the lender was told ${fmt(h.declared)}`),
     check("Cattle bought", h.on, h.purchases, `${fmt(h.on)} came on in the official report; ${fmt(h.purchases)} recorded as bought`),
     check("Cattle sold or away", h.off, h.sales + h.away, `${fmt(h.off)} left in the official report; ${fmt(h.sales)} recorded as sold, ${fmt(h.away)} away`),
@@ -1129,30 +1129,36 @@ function herdQuestions(h, c) {
       "Were some cattle left out because they are not part of the loan, or were they counted on a different date?"),
     !on.ok && more(on, "Did some cattle come from the farmer's own other land, or come to graze for someone else (agistment)?",
       "Are some bought cattle still somewhere else, or was the move recorded late? Then ask for the sale invoices."),
-    !off.ok && more(off, "Did some cattle go to the farmer's own other land, or to graze on someone else's (agistment)? Then ask for the dates, where they went and any sale papers.",
-      "Are some sold cattle still on the farm, or was the move recorded late? Then ask for the sale papers.")].filter(Boolean);
+    !off.ok && (off.diff < 0 && h.away > 0 && h.off >= h.sales ? "Did the cattle leave before the start of the year?" : more(off, "Did some cattle go to the farmer's own other land, or to graze on someone else's (agistment)? Then ask for the dates, where they went and any sale papers.",
+      "Are some sold cattle still on the farm, or was the move recorded late? Then ask for the sale papers."))].filter(Boolean);
   if (!moved.ok && !asks.length) asks.push("Several small differences add up. Were any moves recorded late? Then go through the official report line by line.");
-  if (h.away > 0) asks.push(`Where are the ${fmt(h.away)} cattle that are away, and who can confirm it?`);
+  if (h.away > 0) asks.push(`Where are the ${fmt(h.away)} cattle that are away, and what proof is there?`);
   return asks;
 }
-const HERD_UNCHECKED = "The starting herd and the calves are the farmer's own figures. We did not check them.";
+const HERD_UNCHECKED = "The starting herd, calves, deaths and cattle away are the farmer's own figures. We did not check them.";
 const herdSummary = (h, c, line, asks) => ["Herd check", `Told to the lender: ${fmt(h.declared)} cattle, counted on ${state.herd.date}`, `Explained by the farm's records: ${fmt(c.expected)} cattle`,
   `Explained by official movements: ${fmt(c.moved)} cattle`, line, ...(asks.length ? ["Questions to ask:", ...asks.map((q, i) => `${i + 1}. ${q}`)] : []),
   HERD_UNCHECKED, "This compares records. It is not a count of cattle, and a gap is not proof of wrongdoing."].join("\n");
 function herdResult() {
   const { date, ...raw } = state.herd, note = text => `<section class="card mt-l"><p>${text}</p></section>`;
-  if (!date || Object.values(raw).some(v => v === "" || !(+v >= 0))) return note("Fill in every box. Use a date, and numbers of zero or more.");
+  if (!date || Object.values(raw).some(v => v === "" || !Number.isInteger(+v) || +v < 0 || +v > 1e6)) return note("Fill in every box. Use a date, and whole numbers from 0 to 1,000,000.");
   const h = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, +v])), c = herdCheck(h);
   if (!c.valid) return note("These numbers cannot be right. Check them.");
   const [herd, , , moved] = c.checks, open = c.checks.filter(x => !x.ok).length, asks = herdQuestions(h, c), worth = n => `worth A$${fmt(n * h.value)} at A$${fmt(h.value)} each`;
-  const line = !open ? "The number the lender was told matches the farm's records and the official report." : herd.ok ? "The farm's records match, but the official report does not."
+  const biggest = Math.max(...c.checks.filter(x => x.ok).map(x => Math.abs(x.diff)), 0);
+  const close = `The numbers are close, but not the same. The biggest difference is ${fmt(biggest)} cattle, worth A$${fmt(biggest * h.value)}. We ignore differences of up to 2%, or 2 cattle.`;
+  const line = !open ? (biggest ? close : "The number the lender was told matches the farm's records and the official report.")
+    : herd.ok && moved.ok ? `The total ${herd.diff || moved.diff ? "is close" : "matches"}. Some cattle moves need explaining.`
+    : herd.ok ? "The lender's number fits the farm's records, but not the official report."
     : c.gap > 0 ? `The lender was told about ${fmt(c.gap)} more cattle than the farm's records explain, ${worth(c.gap)}.` : `The farm's records show ${fmt(-c.gap)} more cattle than the lender was told about.`;
   const moves = moved.ok ? "" : moved.diff > 0 ? `Using the official report instead, the gap is ${fmt(moved.diff)} cattle, ${worth(moved.diff)}.` : `The official report points to ${fmt(-moved.diff)} more cattle than the lender was told about.`;
-  return card("h-herd-out", open ? `${open} of 4 checks need a question` : "No gaps found in these numbers", open ? "A gap is a question to ask, not proof of wrongdoing." : "", `<p>${line}</p>${moves ? `<p class="mt">${moves}</p>` : ""}
+  const bare = herdCheck({ ...h, away: 0 }).checks, hidden = c.checks.some((x, i) => x.ok && !bare[i].ok); // does "away" explain a gap?
+  const away = hidden ? `Without the ${fmt(h.away)} cattle away, there would be a gap. Ask for proof of where they are.` : "";
+  return card("h-herd-out", open ? `${open} of 4 checks need a question` : hidden ? "No gap, if the cattle away are confirmed" : biggest ? "Close, but not the same" : "No gaps found in these numbers", open ? "A gap is a question to ask, not proof of wrongdoing." : "", `<p>${line}</p>${[moves, away].filter(Boolean).map(x => `<p class="mt">${x}</p>`).join("")}
     <p class="mt"><b>${HERD_UNCHECKED}</b></p>
-    <div class="tablewrap mt"><table><tbody>${c.checks.map(x => `<tr><td>${pill(x.ok ? "pass" : "warn", x.ok ? "Matches" : "Ask")}</td><td>${x.label}<span class="small">${x.detail}</span></td></tr>`).join("")}</tbody></table></div>
+    <div class="tablewrap mt"><table><tbody>${c.checks.map(x => `<tr><td>${pill(x.ok ? "pass" : "warn", !x.ok ? "Ask" : x.diff ? "Close" : "Matches")}</td><td>${x.label}<span class="small">${x.detail}</span></td></tr>`).join("")}</tbody></table></div>
     ${asks.length ? `<h3 class="mt">What to ask the farmer</h3><ol class="asks">${asks.map(q => `<li>${q}</li>`).join("")}</ol>` : ""}
-    <details class="more mt"><summary><span>Show a summary to send</span></summary><div class="more-body"><textarea class="summary" rows="10" readonly aria-label="Herd check summary">${esc(herdSummary(h, c, [line, moves].filter(Boolean).join(" "), asks))}</textarea></div></details>`, { icon: "scale", cls: "mt-l" });
+    <details class="more mt"><summary><span>Show a summary to send</span></summary><div class="more-body"><textarea class="summary" rows="10" readonly aria-label="Herd check summary">${esc(herdSummary(h, c, [line, moves, away].filter(Boolean).join(" "), asks))}</textarea></div></details>`, { icon: "scale", cls: "mt-l" });
 }
 function herdView() {
   state.herd ??= Object.fromEntries(HERD_FIELDS.map(([k, , v]) => [k, v]));
@@ -1202,11 +1208,11 @@ function howView() {
     </tbody></table>`, { icon: "lock", cls: "mt-l" })}`, "mt-l")}`;
 }
 
-const RESTART_RULE = "Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027, close the project.";
+const RESTART_RULE = "Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027 (proposed), close the project.";
 
 const SOURCES = [
   ["Livestock lending A$7B (2022)", "https://www.beefcentral.com/news/livestock-financier-stockco-australia-bought-by-nzs-heartland-group/"],
-  ["StockCo average loan and losses (2017)", "https://www.fiig.com.au/docs/default-source/issues/stockco-research.pdf"],
+  ["StockCo average balance and losses (2017)", "https://www.fiig.com.au/docs/default-source/issues/stockco-research.pdf"],
   ["Lenders track cattle through NLIS (2023)", "https://www.montinvest.com/investor-insights/insights/aura-private-credit-letter-to-investors-28-july-2023"],
   ["Westpac 2% / 26% / ~80% livestock", "https://bankingday.com/westpac-takes-on-herd"],
   ["ABA: ag credit >A$140B, banks 93%", "https://www.ausbanking.org.au/wp-content/uploads/2025/11/254512-Agri-report_WEB.pdf"],
@@ -1247,12 +1253,12 @@ function whyView() {
       "HerdProof checks the cattle numbers. No lender has paid for that yet, so the project is paused.")}
     ${card("h-review", "Paused, 24 December 2026", RESTART_RULE, `<ul class="bul">
       <li>Big livestock lenders can already see cattle movements for themselves, and the losses we found are small.</li>
-      <li>At A$300 a check, A$240 is left after costs. One founder would need 500 checks a year; two people would need 1,250.</li>
-      <li>That is 17% or 43% of the loans we could reach, if only 1 loan in 10 is with a lender that needs us. That is hard.</li></ul>
-      ${det("sums", "Show the sums", `<div class="tablewrap"><table><thead><tr><th>Price per check, before GST</th><th class="num">Left after A$60 of costs</th><th class="num">Checks a year, founder alone (A$120,000)</th><th class="num">Checks a year, two people (A$300,000)</th></tr></thead><tbody>
-        <tr><td>A$150</td><td class="num">A$90</td><td class="num">1,334</td><td class="num">3,334</td></tr><tr><td><b>A$300, the price to test</b></td><td class="num"><b>A$240</b></td><td class="num"><b>500</b></td><td class="num"><b>1,250</b></td></tr>
-        <tr><td>A$600</td><td class="num">A$540</td><td class="num">223</td><td class="num">556</td></tr></tbody></table></div>
-        <p>Prices, costs and "1 in 10" are guesses. Nobody has paid.</p><p>The market is roughly 29,000 loans: A$7 billion of livestock lending (2022 estimate) divided by one lender's A$240,000 average loan (2017). Of all those loans, 500 checks is 1.7% and 1,250 is 4.3%.</p>`)}
+      <li>At A$300 a check, A$240 is left after costs. One founder would need 500 checks a year; two people would need 1,250. If a check costs us A$120, that becomes 667 and 1,667.</li>
+      <li>500 or 1,250 checks is 21% or 54% of the borrowers we could reach, if only 1 in 10 is with a lender that needs us. That is hard.</li></ul>
+      ${det("sums", "Show the sums", `<div class="tablewrap"><table><thead><tr><th>Price per check, before GST</th><th class="num">Cost per check</th><th class="num">Left after costs</th><th class="num">Checks a year, founder alone (A$120,000)</th><th class="num">Checks a year, two people (A$300,000)</th></tr></thead><tbody>
+        <tr><td>A$150</td><td class="num">A$60</td><td class="num">A$90</td><td class="num">1,334</td><td class="num">3,334</td></tr><tr><td><b>A$300, the price to test</b></td><td class="num">A$60</td><td class="num"><b>A$240</b></td><td class="num"><b>500</b></td><td class="num"><b>1,250</b></td></tr>
+        <tr><td>A$300, if costs double</td><td class="num">A$120</td><td class="num">A$180</td><td class="num">667</td><td class="num">1,667</td></tr><tr><td>A$600</td><td class="num">A$60</td><td class="num">A$540</td><td class="num">223</td><td class="num">556</td></tr></tbody></table></div>
+        <p>Prices, costs and "1 in 10" are guesses. Nobody has paid.</p><p>The market is roughly 29,000 borrowers: A$7 billion of livestock lending (2022 estimate) divided by one lender's average balance of A$240,000 per client (2017). If 80% is cattle, as at that lender in 2017, about 23,000. This mixes a 2022 total with one lender's 2017 average, so it could be far out. Of 23,000, 500 checks is 2.1% and 1,250 is 5.4%.</p>`)}
       <h3 class="mt">What must be true</h3><ol class="asks"><li>Lenders must pay.</li><li>Farmers must agree.</li><li>We must be allowed to use the data.</li></ol>`, { icon: "scale" })}
     ${det("rules", "Show the background: climate reporting rules", `
     ${kpis([{ icon: "receipt", label: "ASRS Group 2", value: "1 Jul 2026", note: "Group 2 companies start mandatory climate reporting." },

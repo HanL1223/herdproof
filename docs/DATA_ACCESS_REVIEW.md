@@ -2,7 +2,7 @@
 
 **22 December 2026.** An industry review of who holds the data HerdProof needs, how it can be reached, and what that means for the plan. Sources were checked between 13 and 22 December 2026 unless a date says otherwise. Anything not confirmed from a primary source is marked **(unverified)**.
 
-> **Update, 24 Dec 2026.** Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027, close the project. The farmer's own numbers and their own NLIS report are now the main source, so nothing waits on AgriWebb or ISC. Where this review differs, the [business review](BUSINESS_REVIEW.md) is current.
+> **Update, 24 Dec 2026.** Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027 (proposed), close the project. The farmer's own numbers and their own NLIS report are now the main source, so no API is needed. ISC must still confirm in writing that totals from that report may go to a lender. Where this review differs, the [business review](BUSINESS_REVIEW.md) is current.
 
 ## Contents
 

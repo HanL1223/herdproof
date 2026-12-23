@@ -4,12 +4,12 @@ HerdProof is **paused** ([why](BUSINESS_REVIEW.md)). This is what a restart woul
 
 ## Do we have enough to start?
 
-**Enough to run one herd check for one lender: yes. Enough to train a model or publish anything: no.** We hold no real farm data.
+**Enough to run one herd check for one lender: yes, once ISC confirms its rules. Enough to train a model or publish anything: no.** We hold no real farm data.
 
 | Data | What it gives us | Can we use it now? | Limit |
 |---|---|---|---|
 | **Farmer's own cattle numbers** (main source) | The herd check, which is what we sell | Yes, with the farmer's consent | Only what the farmer reports |
-| **Farmer's own NLIS report** | Cattle moved on and off the farm | For that farmer's check only | Not for training or group results until ISC agrees in writing |
+| **Farmer's own NLIS report** | Cattle moved on and off the farm | Not confirmed: ask ISC in writing before totals go to a lender | Not for training or group results until ISC agrees in writing |
 | Digital Earth Australia satellite data | Ground and tree cover | Yes, free, with credit | Support only. Cannot see cattle |
 | Demo data | Shows the product | Yes | Made up. Never use it as evidence |
 
@@ -23,7 +23,7 @@ With consent: the number declared, the number the records explain, the reason fo
 
 - Two separate forms, in the [field test kit](FIELD_TEST.md#5-consent-forms). One covers the check. The other is optional: HerdProof sends it straight to the farmer after the check, and never tells the lender the answer.
 - Names, PICs, tag numbers and exact location are removed; only the region stays. No method is perfect. Regions with fewer than 5 farms are left out.
-- To delete a farmer's numbers later, we need a private code linking them to the form. It is kept apart from the numbers.
+- To delete a farmer's numbers later, we keep a private code, stored separately.
 
 ## What is not built
 
