@@ -2,6 +2,8 @@
 
 **Checks whether a cattle farm's records add up, for lenders. Emissions evidence comes from the same checks.**
 
+> **Paused, 24 December 2026.** We found few likely buyers, small losses, and a competitor already working with them. HerdProof restarts only if a lender asks to pay for a trial. See the [business review](docs/BUSINESS_REVIEW.md).
+>
 > **Status: working demo, not a product.** All farm data is synthetic and every name is fictional. The emissions engine is a simplified, unofficial version of the standard Australian beef method, and the bank scoring factors are illustrative. No bank has agreed to pay for it yet.
 
 [Interactive demo](demo/index.html) (one offline HTML file: GitHub shows its source, so download it and open it in a browser) · [Business review](docs/BUSINESS_REVIEW.md) · [Product brief](docs/PRODUCT_BRIEF.md) · [Data access review](docs/DATA_ACCESS_REVIEW.md) · [Real data guide](docs/REAL_DATA.md) · [Quickstart](#quickstart)
@@ -16,7 +18,7 @@
 
 **Is it working?** The herd check works in the demo on typed-in numbers. The rest of the demo uses made-up data. The code for two data sources is written and tested offline, but **neither has been run against the real service yet**.
 
-**Is it worth doing?** Only as a two-week test. The emissions idea is weak on its own: lenders can use estimates, and a competitor already supplies a major bank. See the [business review](docs/BUSINESS_REVIEW.md) for the evidence and when to stop.
+**Is it a good business?** No, on what we know today. Lenders can use estimates for emissions, a competitor already works with several of them, and the livestock losses we found are small. The [business review](docs/BUSINESS_REVIEW.md) has the evidence and what would change our mind.
 
 | Source | What we use it for | Can we register today? | ABN needed? | Our code |
 |---|---|---|---|---|
@@ -211,13 +213,11 @@ What must be true:
 
 ## Next step
 
-Two weeks, no spending. The rules are in the [business review](docs/BUSINESS_REVIEW.md#the-test-two-weeks-no-spending), and the messages, questions and consent wording are in the [field test kit](docs/FIELD_TEST.md).
+**HerdProof is paused.** No more building, and no applications for AgriWebb or NLIS access.
 
-1. **Show the herd check to 5 lenders or livestock finance brokers.** Go on if 3 have had a stock mismatch in the last two years.
-2. **Ask each to try it on one real loan,** with the borrower's consent. Go on if 2 do.
-3. **Ask for a paid trial** of 20 checks at A$150. Go on if 1 pays.
+**What would restart it:** one lender pays for a trial of 20 herd checks at A$150. The most likely are smaller livestock lenders without their own tracking tool.
 
-**Kill rule:** if any step fails, the idea stops. Do not apply for AgriWebb or NLIS access, or build more, before a lender pays.
+If you talk to one anyway, the messages, questions and consent wording are in the [field test kit](docs/FIELD_TEST.md), and the data we would use is in the [data plan](docs/DATA_PLAN.md).
 
 ---
 
@@ -332,6 +332,7 @@ The consent model, personas and full research notes are in [`docs/PRODUCT_BRIEF.
 ```
 docs/
   BUSINESS_REVIEW.md        is it doable, valuable and worth doing; when to stop
+  DATA_PLAN.md              data to start with, what only we would hold, and consent
   FIELD_TEST.md             messages, questions and consent wording for the first five lenders
   PRODUCT_BRIEF.md          problem, personas, consent model, journeys, risks, data sources
   REAL_DATA.md              pulling real data: status, access steps and terms per source

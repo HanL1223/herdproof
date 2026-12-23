@@ -1,5 +1,7 @@
 # HerdProof field test kit
 
+> HerdProof is paused. Use this only if a lender shows interest.
+
 Everything needed to test the herd check with five lenders in two weeks. The go or stop rules are in the [business review](BUSINESS_REVIEW.md#the-test-two-weeks-no-spending).
 
 ## 1. Who to call

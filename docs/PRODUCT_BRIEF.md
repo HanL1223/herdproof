@@ -2,7 +2,7 @@
 
 > Consented herd and land data that turns Australian cattle graziers' records into **reconciled, assurance-ready (not assured) Scope 3 evidence packs for lender review**, for ag lenders and beef buyers.
 
-> **Plan change, 23 Dec 2026.** After a [business review](BUSINESS_REVIEW.md), a herd check for lenders comes first and emissions evidence is an extra. The herd check is in the demo and needs no API. The 90-day plan in section 9 applies only if the review's two-week test passes. Where this brief and the review differ, the review is current.
+> **Paused, 24 Dec 2026.** After a [business review](BUSINESS_REVIEW.md), HerdProof is paused until a lender pays for a trial of the herd check. The plan below, including the 90-day plan in section 9, is kept for reference. Where this brief and the review differ, the review is current.
 
 ## Background: why this exists
 

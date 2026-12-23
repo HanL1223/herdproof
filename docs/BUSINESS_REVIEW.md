@@ -1,17 +1,20 @@
 # HerdProof business review
 
-A sceptical outsider's review, in the style of a startup accelerator application, from public sources on 23 December 2026. No lender or farmer has been interviewed. Prices and thresholds marked *assumed* are guesses to test.
+A sceptical outsider's review from public sources, updated 24 December 2026. No lender or farmer has been interviewed. Prices and thresholds marked *assumed* are guesses to test.
 
 ## Verdict
 
-**Doable: yes. Valuable as it stood: probably not. Worth doing: only a two-week test. Do not build more until a lender pays for a trial.**
+**Not a good business on what we know. Paused.** It restarts only if a lender pays for a trial.
 
 | Question | Answer |
 |---|---|
-| Can we build it? | Yes. The demo works on made-up data, and the new herd check works on typed-in numbers without any account. |
-| Do lenders need emissions packs? | Not enough. They can report from estimates, and a competitor already supplies a major bank. |
-| Is there a better use for the same checks? | Possibly: showing a lender whether the herd it lent against adds up. The need is real, but the losses we found are small. |
-| Is it a big company? | We found no evidence that it is. |
+| Can we build it? | Yes. The herd check works on typed-in numbers, with no account. |
+| Do lenders need emissions packs from us? | No. They can report from estimates, and a competitor already works with several of them. |
+| Do they need a herd check? | A few might. The losses we found are small. |
+| How many customers would it take? | 2,000 checks a year at A$150 (*assumed*) to cover A$300,000 of costs. We see no route to that. |
+| Can we build a dataset nobody else has? | Only if lenders use it. See the [data plan](DATA_PLAN.md). |
+
+**New since 23 December.** [StockCo ran a two-year pilot with Ruminati][stockco-rum], and [Bendigo Bank piloted it too][bendigo]. The livestock lender we thought fitted best already knows the competitor. That leaves smaller lenders, such as [AgriFunder, Ottley, AgriLending and Delaypay][nonbank].
 
 ## Why the emissions case is weak
 
@@ -56,13 +59,13 @@ When a lender's security is cattle, missing cattle are a direct loss. The checks
 
 ## The test: two weeks, no spending
 
+Run this only if a lender shows interest first.
+
 | Step | Pass | If it fails |
 |---|---|---|
-| Show the herd check to 5 lenders or livestock finance brokers | 3 say they have had a stock mismatch in the last two years | The need is rare: stop |
-| Ask each to try it on one real loan, with the borrower's consent | 2 do it | It does not fit their work: stop |
+| Show the herd check to 5 smaller lenders or livestock finance brokers | 3 say they have had a stock mismatch in the last two years | Stop |
+| Ask each to try it on one real loan, with the borrower's consent | 2 do it | Stop |
 | Ask for a paid trial of 20 checks at A$150 | 1 pays | Stop |
-
-If it stops, the checking and consent code is still useful elsewhere, and little is lost.
 
 Use the [field test kit](FIELD_TEST.md) to run it.
 
@@ -81,3 +84,6 @@ Use the [field test kit](FIELD_TEST.md) to run it.
 [heartland]: https://www.listcorp.com/asx/hgh/heartland-group-holdings-limited/news/heartland-trading-update-3427605.html
 [cq]: https://cattlequants.com/why-use-drones-for-livestock-collateral-verification/
 [hp2]: https://portal.dnhacks.org/e/2026/showcase/herdproof
+[stockco-rum]: https://stockco.com.au/stockco-and-ruminati-join-forces-on-farm-emissions-pilot-project/
+[bendigo]: https://www.bendigoadelaide.com.au/globalassets/documents/bendigoadelaide/investorcentre/results-and-reporting/sustainability-reports/climate-disclosure-2024.pdf
+[nonbank]: https://www.farmweekly.com.au/story/8847603/how-the-rise-of-non-bank-finance-has-affected-the-cattle-market/
