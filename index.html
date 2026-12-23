@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>HerdProof — reconciled, assurance-ready Scope 3 evidence from consented herd and land data</title>
+<title>HerdProof: do the herd numbers add up?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap">
@@ -764,8 +764,8 @@ const ROLES = {
 // Fictional demo users for the profile card.
 const USERS = {
   grazier: () => ["Ellie Marsh", `Free plan · ${HERO.farm.farm_name}`, "EM"],
-  lender: () => ["Priya Raman", `Pilot · ${portfolio(state.lenderId).lender_name}`, "PR"],
-  processor: () => ["Dan Whitford", `Cohort licence · ${processor().processor_name}`, "DW"],
+  lender: () => ["Priya Raman", `Demo · ${portfolio(state.lenderId).lender_name}`, "PR"],
+  processor: () => ["Dan Whitford", `Demo · ${processor().processor_name}`, "DW"],
 };
 
 /* ---------- chrome: sidebar, top bar, menus ---------- */
@@ -917,14 +917,14 @@ function stepConnect() {
       ${src("db", "AgriWebb", c.agriwebb ? `${fmt(recs.agriwebb)} animals, records and paddocks read via GraphQL (OAuth2)` : "Animals, weigh, birth, sale and death records, paddocks", c.agriwebb ? pill("connected") : `<button class="btn primary sm" data-action="oauth">Connect AgriWebb</button>`)}
       ${src("tagI", "ISC NLIS movements", c.nlis ? `${fmt(recs.nlis)} movements on/off PIC ${pic}` : `Livestock movements for PIC ${pic}`, c.nlis ? pill("connected") : `<button class="btn sm" data-action="nlis" ${c.agriwebb ? "" : "disabled"}>Link PIC</button>`)}
       ${src("globe", "Satellite pasture and woody cover", `${fmt(recs.satellite)} observations inside your property boundary. Simulated here; the live version reads Digital Earth Australia data.`, c.agriwebb ? pill("applied") : pill("na", "After AgriWebb"))}</ul>
-      <p class="callout">${ic("shield")}<span><b>Our promise:</b> your raw data is never sold and never shared. We train our models only on de-identified data, and only if you switch it on.</span></p>
+      <p class="callout">${ic("shield")}<span><b>Our promise:</b> we never sell farm data. In a herd check, the lender sees the herd totals and movement totals the farmer agreed to give.</span></p>
       ${det("promise", "Show what lenders and buyers see", "<p>Lenders and buyers see derived evidence only, and only for the purposes you switch on.</p><p>Designed to follow the Australian Farm Data Code (not yet certified).</p>")}`, { icon: "plug" })}
-    ${card("h-consent", "2. Choose who sees what", "Each purpose is a separate consent you can revoke.", `
+    ${card("h-consent", "2. Choose who sees what", "Say yes or no to each one. You can change your mind.", `
       ${toggle("lender", "Share my evidence pack with Ironbark Rural Bank", "footprint, intensity, reconciliation result, deforestation status, PCAF score", "animal-level records, herd class and flow detail, paddock maps, other lenders' data", !both)}
       ${toggle("benchmark", "Include my farm in de-identified regional benchmarks", "a median pooled from 5 or more farms, including yours", "your name, PIC or any farm-level figure", !c.agriwebb)}
-      ${toggle("processor", "Include me in Great Dividing Meat Co.'s supplier cohort", "cohort figures pooled from 5 or more farms", "anything that identifies your farm", !c.agriwebb)}
-      ${toggle("training", "Help train HerdProof's models with my de-identified data", "HerdProof only, with your farm's figures mixed with those of other farms", "your name, PIC, animal tag numbers or property location", !c.agriwebb)}
-      ${det("training-why", "Show how training works", "<p>Models learn what a normal herd looks like, so the checks raise fewer false questions.</p><p>Your report, price and lender sharing are the same either way.</p><p>Switching it off stops future training. Models already trained keep what they learned.</p><p>No model has been trained yet. Data that comes through AgriWebb or NLIS is left out until they agree in writing.</p>")}
+      ${toggle("processor", "Include me in Great Dividing Meat Co.'s supplier cohort", "group figures from 5 or more farms. It may pay HerdProof for them", "your name, PIC or any figure for your farm alone", !c.agriwebb)}
+      ${toggle("training", "Let HerdProof learn from my numbers, with my name and exact place removed", "HerdProof only: your cattle numbers, your reasons for any gap and your region", "your name, PIC, tag numbers or exact location", !c.agriwebb)}
+      ${det("training-why", "Show how learning works", "<p>HerdProof's computer models would learn what a normal herd looks like, so the check asks fewer needless questions.</p><p>In a real check this is a separate form. HerdProof sends it straight to you after the check, and your lender is never told your answer.</p><p>We remove these details, but no method is perfect.</p><p>Change your mind and we delete your check and your numbers. Models already trained keep what they learned.</p><p>No model has been trained yet. AgriWebb and NLIS data is left out until they agree in writing.</p>")}
       ${det("receipts", `Show consent receipts (${state.receipts.length} active)`, `<table><tbody>${state.receipts.map(r => `<tr><td>${esc(r.label)}<span class="small mono">${esc(r.purpose)}</span></td><td>${esc(asAt)}</td><td class="num">${pill("active")}</td></tr>`).join("") || "<tr><td>No active consents</td></tr>"}</tbody></table>`)}`, { icon: "lock" })}</div>`,
     hint: !c.agriwebb ? "Connect AgriWebb first." : !both ? "Link your PIC to unlock reconciled sharing." : "",
     next: c.agriwebb ? `<button class="btn primary" id="next" data-step="2">Next: See my footprint ${ic("arrow", 15)}</button>`
@@ -1108,70 +1108,81 @@ function processorView() {
 }
 
 /* ---------- herd check: works on typed-in numbers, no API or account needed ---------- */
-const HERD_FIELDS = [["opening", "Head at the start of the year", 620], ["births", "Calves branded", 240], ["purchases", "Bought", 60], ["deaths", "Died", 12], ["sales", "Sold", 260],
-  ["declared", "Head declared to the lender", 700], ["on", "Moved on (NLIS report)", 60], ["off", "Moved off (NLIS report)", 290], ["value", "Value per head, A$", 1500]];
-const HERD_TOLERANCE = 0.02; // 2% of the herd, at least 2 head (provisional)
+const HERD_FIELDS = [["opening", "Cattle at the start of the year", 620], ["births", "Calves born and marked", 240], ["purchases", "Bought", 60], ["deaths", "Died", 12], ["sales", "Sold", 260],
+  ["declared", "Cattle the farmer told the lender about", 700], ["date", "Date of the declared count", "2026-06-30"], ["on", "Came onto the farm (official report)", 60], ["off", "Left the farm (official report)", 290],
+  ["away", "Cattle away on other land", 0], ["value", "Value per animal, A$", 1500]];
+const herdSlack = (a, b) => Math.max(2, 0.02 * Math.max(a, b)); // 2%, at least 2 cattle (provisional)
 function herdCheck(h) {
-  const expected = h.opening + h.births + h.purchases - h.deaths - h.sales, slack = Math.max(2, Math.abs(expected) * HERD_TOLERANCE);
-  const check = (label, a, b, detail) => ({ label, detail, diff: a - b, ok: Math.abs(a - b) <= slack });
-  const moved = h.opening + h.births + h.on - h.deaths - h.off; // the same sum, using NLIS movements
-  return { expected, moved, gap: h.declared - expected, slack, checks: [
-    check("Herd adds up", h.declared, expected, `Records explain ${fmt(expected)} head; ${fmt(h.declared)} declared`),
-    check("Animals bought", h.on, h.purchases, `${fmt(h.on)} moved on in NLIS; ${fmt(h.purchases)} recorded as bought`),
-    check("Animals sold", h.off, h.sales, `${fmt(h.off)} moved off in NLIS; ${fmt(h.sales)} recorded as sold`)] };
+  const base = h.opening + h.births - h.deaths, expected = base + h.purchases - h.sales;
+  const moved = base + h.on - h.off + h.away; // same sum from NLIS; cattle away still belong to the herd
+  const check = (label, a, b, detail) => ({ label, detail, diff: a - b, ok: Math.abs(a - b) <= herdSlack(a, b) });
+  return { expected, moved, gap: h.declared - expected, valid: expected > 0 && moved >= 0, checks: [
+    check("Farm's records", h.declared, expected, `Records explain ${fmt(expected)} cattle; the lender was told ${fmt(h.declared)}`),
+    check("Cattle bought", h.on, h.purchases, `${fmt(h.on)} came on in the official report; ${fmt(h.purchases)} recorded as bought`),
+    check("Cattle sold or away", h.off, h.sales + h.away, `${fmt(h.off)} left in the official report; ${fmt(h.sales)} recorded as sold, ${fmt(h.away)} away`),
+    check("Official report", h.declared, moved, `Official movements explain ${fmt(moved)} cattle; the lender was told ${fmt(h.declared)}`)] };
 }
 // What to ask next: the innocent reasons first, then the paper that settles it.
 function herdQuestions(h, c) {
-  const [herd, on, off] = c.checks, more = (x, a, b) => x.diff > 0 ? a : b;
-  return [!herd.ok && more(herd, "Which animals make up the extra head? Ask for the last muster or branding count, and check for agisted or leased cattle that belong to someone else.",
-      "Why were fewer head declared? Ask whether some are excluded from the loan or were counted at a different date."),
-    !on.ok && more(on, "Why did more animals arrive than were bought? Ask about agistment and moves between the farmer's own properties.",
-      "Why are some purchases missing from NLIS? Ask for the sale invoices and whether the transfers were recorded."),
-    !off.ok && more(off, "Where did the extra animals go? Ask for the movement dates, the destination PICs and any sale dockets.",
-      "Why are some sales missing from NLIS? Ask whether the buyer recorded the transfer.")].filter(Boolean);
+  const [herd, on, off, moved] = c.checks, more = (x, a, b) => x.diff > 0 ? a : b;
+  const asks = [!herd.ok && more(herd, "Do some of the extra cattle belong to someone else, or was the count on a different date? Then ask for the last muster or marking count.",
+      "Were some cattle left out because they are not part of the loan, or were they counted on a different date?"),
+    !on.ok && more(on, "Did some cattle come from the farmer's own other land, or come to graze for someone else (agistment)?",
+      "Are some bought cattle still somewhere else, or was the move recorded late? Then ask for the sale invoices."),
+    !off.ok && more(off, "Did some cattle go to the farmer's own other land, or to graze on someone else's (agistment)? Then ask for the dates, where they went and any sale papers.",
+      "Are some sold cattle still on the farm, or was the move recorded late? Then ask for the sale papers.")].filter(Boolean);
+  if (!moved.ok && !asks.length) asks.push("Several small differences add up. Were any moves recorded late? Then go through the official report line by line.");
+  if (h.away > 0) asks.push(`Where are the ${fmt(h.away)} cattle that are away, and who can confirm it?`);
+  return asks;
 }
-const herdSummary = (h, c, line, asks) => ["Herd check", `Declared to the lender: ${fmt(h.declared)} head`, `Explained by the farm's records: ${fmt(c.expected)} head`,
-  `Explained using NLIS movements: ${fmt(c.moved)} head`, line, ...(asks.length ? ["Questions to ask:", ...asks.map((q, i) => `${i + 1}. ${q}`)] : []),
-  "This compares records. It is not a count of cattle, and a gap is not proof of wrongdoing."].join("\n");
+const HERD_UNCHECKED = "The starting herd and the calves are the farmer's own figures. We did not check them.";
+const herdSummary = (h, c, line, asks) => ["Herd check", `Told to the lender: ${fmt(h.declared)} cattle, counted on ${state.herd.date}`, `Explained by the farm's records: ${fmt(c.expected)} cattle`,
+  `Explained by official movements: ${fmt(c.moved)} cattle`, line, ...(asks.length ? ["Questions to ask:", ...asks.map((q, i) => `${i + 1}. ${q}`)] : []),
+  HERD_UNCHECKED, "This compares records. It is not a count of cattle, and a gap is not proof of wrongdoing."].join("\n");
 function herdResult() {
-  const raw = Object.values(state.herd), h = Object.fromEntries(Object.entries(state.herd).map(([k, v]) => [k, +v]));
-  if (raw.some(v => v === "" || !(+v >= 0))) return `<section class="card mt-l"><p>Fill in every box with zero or more.</p></section>`;
-  const c = herdCheck(h), open = c.checks.filter(x => !x.ok).length;
-  const line = c.gap > c.slack ? `${fmt(c.gap)} head on the loan file are not explained by the farm's records. At A$${fmt(h.value)} a head, that is A$${fmt(c.gap * h.value)} of security to ask about.`
-    : c.gap < -c.slack ? `The records show ${fmt(-c.gap)} more head than were declared. Ask which figure is right.` : open ? "The herd total adds up, but the movements do not match the records." : "The declared herd matches the farm's records and movements.";
-  const asks = herdQuestions(h, c), byMoves = h.declared - c.moved;
-  const moves = Math.abs(c.moved - c.expected) > c.slack ? `Using NLIS movements instead of the farm's records, ${byMoves > 0 ? `the gap is ${fmt(byMoves)} head (A$${fmt(byMoves * h.value)})` : "the declared herd is covered"}.` : "";
-  return card("h-herd-out", open ? `${open} of 3 checks need a question` : "All 3 checks pass", open ? "A gap is a question to ask, not proof of wrongdoing." : "", `<p>${line}</p>${moves ? `<p class="mt">${moves}</p>` : ""}
+  const { date, ...raw } = state.herd, note = text => `<section class="card mt-l"><p>${text}</p></section>`;
+  if (!date || Object.values(raw).some(v => v === "" || !(+v >= 0))) return note("Fill in every box. Use a date, and numbers of zero or more.");
+  const h = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, +v])), c = herdCheck(h);
+  if (!c.valid) return note("These numbers cannot be right. Check them.");
+  const [herd, , , moved] = c.checks, open = c.checks.filter(x => !x.ok).length, asks = herdQuestions(h, c), worth = n => `worth A$${fmt(n * h.value)} at A$${fmt(h.value)} each`;
+  const line = !open ? "The number the lender was told matches the farm's records and the official report." : herd.ok ? "The farm's records match, but the official report does not."
+    : c.gap > 0 ? `The lender was told about ${fmt(c.gap)} more cattle than the farm's records explain, ${worth(c.gap)}.` : `The farm's records show ${fmt(-c.gap)} more cattle than the lender was told about.`;
+  const moves = moved.ok ? "" : moved.diff > 0 ? `Using the official report instead, the gap is ${fmt(moved.diff)} cattle, ${worth(moved.diff)}.` : `The official report points to ${fmt(-moved.diff)} more cattle than the lender was told about.`;
+  return card("h-herd-out", open ? `${open} of 4 checks need a question` : "No gaps found in these numbers", open ? "A gap is a question to ask, not proof of wrongdoing." : "", `<p>${line}</p>${moves ? `<p class="mt">${moves}</p>` : ""}
+    <p class="mt"><b>${HERD_UNCHECKED}</b></p>
     <div class="tablewrap mt"><table><tbody>${c.checks.map(x => `<tr><td>${pill(x.ok ? "pass" : "warn", x.ok ? "Matches" : "Ask")}</td><td>${x.label}<span class="small">${x.detail}</span></td></tr>`).join("")}</tbody></table></div>
     ${asks.length ? `<h3 class="mt">What to ask the farmer</h3><ol class="asks">${asks.map(q => `<li>${q}</li>`).join("")}</ol>` : ""}
-    <details class="more mt"><summary><span>Show a summary to send</span></summary><div class="more-body"><textarea class="summary" rows="10" readonly aria-label="Herd check summary">${esc(herdSummary(h, c, [line, moves].filter(Boolean).join(" "), asks))}</textarea></div></details>`, { icon: open ? "scale" : "seal", cls: "mt-l" });
+    <details class="more mt"><summary><span>Show a summary to send</span></summary><div class="more-body"><textarea class="summary" rows="10" readonly aria-label="Herd check summary">${esc(herdSummary(h, c, [line, moves].filter(Boolean).join(" "), asks))}</textarea></div></details>`, { icon: "scale", cls: "mt-l" });
 }
 function herdView() {
   state.herd ??= Object.fromEntries(HERD_FIELDS.map(([k, , v]) => [k, v]));
-  return `${hero("scale", "Herd check · works now, no account needed", "Is the herd on the loan file *really there*?",
-      `Type in the farmer's herd numbers and their own NLIS report. HerdProof shows ${hi("what does not add up")}.`)}
-    ${card("h-herd-in", "Farm and loan numbers", "Made-up example. Change any number.", `<div class="herd-form">${HERD_FIELDS.map(([k, label]) => `<label for="herd-${k}">${label}<input id="herd-${k}" type="number" min="0" step="1" inputmode="numeric" data-herd="${k}" value="${esc(state.herd[k])}"></label>`).join("")}</div>
-      <p class="small muted mt">Numbers stay in this browser.</p>`, { icon: "db" })}
+  return `${hero("scale", "Herd check · works now, no account needed", "Do the herd numbers *add up*?",
+      `Type in the farmer's cattle numbers and the official movement report. HerdProof shows ${hi("any gap and what to ask")}.`)}
+    ${card("h-herd-in", "Farm and loan numbers", "Made-up example. Change any number.", `<div class="herd-form">${HERD_FIELDS.map(([k, label]) => `<label for="herd-${k}">${label}<input id="herd-${k}" ${k === "date" ? 'type="date"' : 'type="number" min="0" step="1" inputmode="numeric"'} data-herd="${k}" value="${esc(state.herd[k])}"></label>`).join("")}</div>
+      <p class="small muted mt">Count everything from the start of the year to the date of the declared count. "Away" means moved off this year but not sold. Numbers stay in this browser.</p>`, { icon: "db" })}
     <div id="herd-result" aria-live="polite">${herdResult()}</div>
-    ${card("h-herd-lim", "What this can and cannot show", "", `<ul class="bul"><li>It finds mismatches between what was declared, recorded and moved. It does not count cattle; only a muster, a drone or a visit does.</li>
-      <li>Movements for agistment or between a farmer's own properties also appear in NLIS, so they need explaining, not blame.</li>
-      <li>Newborn calves are not in NLIS until they are tagged or moved, so births rest on the farmer's records.</li>
-      <li>Gaps up to 2% of the herd are ignored. That limit is provisional.</li></ul>`, { icon: "shield", cls: "mt-l" })}`;
+    ${card("h-herd-lim", "What this can and cannot show", "", `<ul class="bul"><li>It compares numbers. It does not count cattle; only a person or a drone on the farm can.</li>
+      <li>The official report comes from NLIS, the national record of livestock moves. It also lists cattle moved between a farmer's own farms or to rented land, so a gap can be innocent.</li>
+      <li>New calves are not in the official report until they are tagged or moved.</li>
+      <li>Differences of up to 2%, or 2 cattle, are ignored. That limit is a guess for now.</li></ul>`, { icon: "shield", cls: "mt-l" })}`;
 }
 
 function howView() {
   const box = ([t, s, cls]) => `<li class="${cls || ""}"><b>${esc(t)}</b><span>${esc(s)}</span></li>`;
   const arrow = `<div class="flow-arrow" aria-hidden="true">${ic("arrow", 18)}</div>`;
   const srcs = [["AgriWebb API", "GraphQL · credentials issued by AgriWebb staff; farmer clicks Allow access per farm: animals, records, paddocks"], ["ISC NLIS", "Licensed API · PIC authorisation: movements on/off the PIC"],
-    ["Satellite", "Simulated in the demo. Live: Digital Earth Australia (free, Landsat) for woody and ground cover; Cibo Labs (licence) for pasture biomass"], ["Grazier form (not a data source)", "2-minute form: fuel, power, fertiliser", "form"]];
+    ["Satellite", "Simulated in the demo. Live: Digital Earth Australia (free, Landsat) for woody and ground cover; Cibo Labs (licence) for pasture biomass"], ["Grazier form", "2-minute form: fuel, power, fertiliser", "form"]];
   const layers = [["Consent gate", "Purpose-bound ledger: only consented data lands"], ["Source adapters → raw", "Landing NDJSON, typed raw tables, per-farm snapshot hashes"],
     ["dbt: staging → intermediate → marts", "DuckDB locally; Snowflake in production (same SQL)"], ["Footprint, reconciliation, PCAF, deforestation", "GAF footprint per kg liveweight; herd book vs NLIS vs pasture (confidence 0–100); PCAF 5 → 1; woody loss after 31 Dec 2020"],
     ["Evidence packs", "SHA-256 sealed, verifiable; summary by AI (Claude) or a fixed template"]];
-  const outs = [["Grazier · free", "Footprint, benchmark, levers, lender-ready report"], ["Ag lender · pays first", "Evidence packs, PCAF uplift, portfolio view · A$50–150 per farm per year (hypothesis to test in a pilot)"],
-    ["Processor · later, cohort licence", "De-identified supplier cohorts, deforestation evidence"], ["Auditor / assurer", "Verifies pack hashes and source snapshots"]];
-  const loop = [["plug", "Graziers connect", "free footprint and report"], ["users", "Benchmarks unlock", "5 or more farms per region"], ["scale", "Lenders get evidence", "PCAF uplift per borrower"], ["bank", "Lenders reward it", "pricing, covenants"]];
-  return `${hero("flow", "How it works", "One consent gate, evidence anyone can *verify*",
-      `Three data sources land only with consent, are cross-checked, and leave as ${hi("sealed evidence anyone can verify")}.`)}
+  const outs = [["Grazier · free", "Footprint, benchmark, levers, lender-ready report"], ["Small livestock lender · lead buyer, none has paid", "Herd check; evidence packs and portfolio view are extras with no price yet"],
+    ["Meat processor · later", "Group results from farmers who agreed, deforestation evidence"], ["Auditor / assurer", "Verifies pack hashes and source snapshots"]];
+  const steps = [["users", "The farmer says yes", "Nothing happens without that."], ["db", "The farmer gives their numbers", "Their cattle numbers and the official movement report."],
+    ["scale", "HerdProof does the sums", "It looks for gaps."], ["bank", "The lender sees the result", "Any gap, and what to ask."]];
+  return `${hero("flow", "How it works", "Four steps, starting with *a yes*",
+      `The farmer's own numbers are the main source. ${hi("Open satellite data and APIs only help us start and support the check")}.`)}
+    <ol class="features">${steps.map(([i, t, s], n) => `<li class="card feature"><span class="ti-sm" aria-hidden="true">${ic(i, 15)}</span><b>${n + 1}. ${esc(t)}</b><p>${esc(s)}</p></li>`).join("")}</ol>
+    ${det("engineers", "For engineers", `
     <div class="flow" role="group" aria-label="Architecture: sources to HerdProof to buyers">
       ${card("h-in", "Consented inputs", "Dashed: a form the grazier fills in, not an API.", `<ul class="boxes">${srcs.map(box).join("")}</ul>`, { icon: "plug" })}
       ${arrow}
@@ -1179,26 +1190,24 @@ function howView() {
       ${arrow}
       ${card("h-out", "Derived evidence → buyers", "Figures, flags and hashes, never raw records", `<ul class="boxes">${outs.map(box).join("")}</ul>`, { icon: "seal" })}
     </div>
-    <p class="callout mt-l">${ic("receipt")}<span><b>Built for the new disclosure rules.</b> AASB S2025-1 lets lenders limit Scope 3 Category 15 to financed emissions, so the effort goes on loans. The Commonwealth financed-emissions guidance (3 Nov 2026) names the Regional Investment Corporation and CEFC as required reporters and asks for reported vs estimated data and coverage, which the portfolio view shows per borrower. AUASB is writing assurance guidance for financed emissions, which the hash-verifiable pack is built for.</span></p>
-    <p class="row-label">${ic("loop")}Data flywheel</p>
-    <ol class="features">${loop.map(([i, t, s], n) => `<li class="card feature"><span class="ti-sm" aria-hidden="true">${ic(i, 15)}</span><b>${n + 1}. ${esc(t)}</b><p>${esc(s)}</p></li>`).join("")}</ol>
-    ${det("fly", "Show how the flywheel compounds", `<p>The moat is the consented connection graph and its reconciliation history, not the calculator.</p>
-      <p>After step 4 the loop returns to step 1: more farms, better evidence.</p>
-      <p>Side loop: processor cohorts grow with coverage, and buyer demand gives graziers a second reason to connect.</p>
-      <p>Channel: ag accountants and advisers can offer the connection as part of year-end work.</p>`)}
-    ${card("h-rights", "Consent and data rights", "8 rules the platform is built on", `<table><tbody>
+    ${card("h-rights", "Consent and data rights", "8 rules the demo is built on", `<table><tbody>
       <tr><td><b>Append-only</b></td><td>Grants and revocations are stored as events, so the full history is kept.</td></tr>
       <tr><td><b>Purpose-bound</b></td><td>Separate consents for each lender, for benchmarks, for processor cohorts and for model training. Connecting a source is not consent to share.</td></tr>
       <tr><td><b>When it is checked</b></td><td>Lender portfolio, borrower detail and pack issue or retrieval check the live ledger, so revoking stops lender access at once. Benchmarks and cohorts apply consent at each rebuild.</td></tr>
-      <tr><td><b>Derived only</b></td><td>Lenders get figures, flags and hashes, never animal-level records. Raw data is never sold.</td></tr>
+      <tr><td><b>Derived only</b></td><td>Lenders get totals, flags and hashes, never animal-level records. Farm data is never sold.</td></tr>
       <tr><td><b>k-anonymity</b></td><td>Benchmarks and cohorts are published only with 5 or more consenting farms.</td></tr>
-      <tr><td><b>Model training</b></td><td>De-identified data only, from farms that switched it on. Off by default. Planned: no model has been trained yet.</td></tr>
+      <tr><td><b>Model training</b></td><td>Planned, on a separate form, off by default. Names, PICs, tag numbers and exact location removed. No model has been trained yet.</td></tr>
       <tr><td><b>Verifiable</b></td><td>Packs carry a content hash plus a snapshot hash per source, so an assurer can re-check them.</td></tr>
       <tr><td><b>Frameworks</b></td><td>Designed to follow the Australian Farm Data Code and Privacy Act APPs. AgriWebb partner terms and the ISC NLIS licence are not yet agreed.</td></tr>
-    </tbody></table>`, { icon: "lock", cls: "mt-l" })}`;
+    </tbody></table>`, { icon: "lock", cls: "mt-l" })}`, "mt-l")}`;
 }
 
+const RESTART_RULE = "Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027, close the project.";
+
 const SOURCES = [
+  ["Livestock lending A$7B (2022)", "https://www.beefcentral.com/news/livestock-financier-stockco-australia-bought-by-nzs-heartland-group/"],
+  ["StockCo average loan and losses (2017)", "https://www.fiig.com.au/docs/default-source/issues/stockco-research.pdf"],
+  ["Lenders track cattle through NLIS (2023)", "https://www.montinvest.com/investor-insights/insights/aura-private-credit-letter-to-investors-28-july-2023"],
   ["Westpac 2% / 26% / ~80% livestock", "https://bankingday.com/westpac-takes-on-herd"],
   ["ABA: ag credit >A$140B, banks 93%", "https://www.ausbanking.org.au/wp-content/uploads/2025/11/254512-Agri-report_WEB.pdf"],
   ["NAB 1.15% emissions-reduction discount", "https://www.nab.com.au/news/business-banking/nab-cefc-discount"],
@@ -1207,7 +1216,6 @@ const SOURCES = [
   ["AgriWebb >15% of herd (2022)", "https://techcrunch.com/2022/10/10/agriwebbs-software-seeks-to-boost-yields-lower-environmental-impacts-for-farmers-and-ranchers/"],
   ["CBA × Ruminati", "https://commbank.com.au/articles/newsroom/2024/02/cba-emissions-calculator-ruminati.html"],
   ["Rabobank emissions basics", "https://www.rabobank.com.au/media-releases/2024/cultivating-clarity-understanding-emissions-basics-increasingly-important-for-Australias-farm-sector"],
-  ["CN30 target dropped", "https://www.beefcentral.com/news/aus-red-meat-sector-drops-carbon-neutral-2030-target/"],
   ["CER beef herd management method", "https://cer.gov.au/schemes/australian-carbon-credit-unit-scheme/accu-scheme-methods/beef-cattle-herd-management-method"],
   ["ASRS modified liability (BDO)", "https://www.bdo.com.au/en-au/insights/esg-sustainability/asic-provides-guidance-on-the-modified-liability-settings-for-mandatory-sustainability-reporting"],
   ["EUDR application 30 Dec 2026", "https://www.addleshawgoddard.com/en/insights/insights-briefings/2026/retail-consumer/eu-deforestation-regulation-final-countdown-to-application-30-december-2026/"],
@@ -1220,10 +1228,8 @@ const SOURCES = [
   ["Commonwealth financed-emissions guidance (3 Nov 2026)", "https://www.finance.gov.au/sites/default/files/2026-11/financed-emissions-guidance.pdf"],
   ["AUASB 2026 work plan", "https://www.auasb.gov.au/media/ec5nq4l4/auasb-workplanoverview-15jun2026.pdf"],
   ["PCAF 2026–28 standard priorities", "https://carbonaccountingfinancials.com/en/newsitem/pcaf-announces-new-standard-development-priorities"],
-  ["ASIC Scope 3 proportionality (Deloitte summary)", "https://www.deloitte.com/au/en/services/audit-assurance/analysis/clarity-corporate-reporting-august-september-2026.html"],
   ["NAB discount accepts free-calculator baselines", "https://www.nab.com.au/news/business-banking/from-fleece-to-footprint--reducing-emissions-in-ultrafine-wool-production"],
   ["Cibo Labs in AgriWebb", "https://help.agriwebb.com/en/articles/3245061-cibolabs-integration"],
-  ["DEA pasture data", "https://www.ga.gov.au/scientific-topics/dea/news/data-for-pasture-productivity"],
 ];
 
 function whyView() {
@@ -1237,9 +1243,18 @@ function whyView() {
     ["Hash-verifiable evidence for assurance", N, N, N, N, Y],
     ["Purpose-bound consent and k-anonymous pooling", P("in-app"), P("partial"), N, "n/a", Y],
   ];
-  return `${hero("spark", "Why HerdProof", "The footprint is a commodity. Evidence a lender can rely on is *not*.",
-      `Free calculators already exist. HerdProof is the ${hi("evidence layer")} that lenders and buyers need.`)}
-    <p class="row-label" style="margin-top:0">${ic("spark")}Why now</p>
+  return `${hero("spark", "Why HerdProof", "Many free tools work out farm pollution. *Few check* if the numbers are true.",
+      "HerdProof checks the cattle numbers. No lender has paid for that yet, so the project is paused.")}
+    ${card("h-review", "Paused, 24 December 2026", RESTART_RULE, `<ul class="bul">
+      <li>Big livestock lenders can already see cattle movements for themselves, and the losses we found are small.</li>
+      <li>At A$300 a check, A$240 is left after costs. One founder would need 500 checks a year; two people would need 1,250.</li>
+      <li>That is 17% or 43% of the loans we could reach, if only 1 loan in 10 is with a lender that needs us. That is hard.</li></ul>
+      ${det("sums", "Show the sums", `<div class="tablewrap"><table><thead><tr><th>Price per check, before GST</th><th class="num">Left after A$60 of costs</th><th class="num">Checks a year, founder alone (A$120,000)</th><th class="num">Checks a year, two people (A$300,000)</th></tr></thead><tbody>
+        <tr><td>A$150</td><td class="num">A$90</td><td class="num">1,334</td><td class="num">3,334</td></tr><tr><td><b>A$300, the price to test</b></td><td class="num"><b>A$240</b></td><td class="num"><b>500</b></td><td class="num"><b>1,250</b></td></tr>
+        <tr><td>A$600</td><td class="num">A$540</td><td class="num">223</td><td class="num">556</td></tr></tbody></table></div>
+        <p>Prices, costs and "1 in 10" are guesses. Nobody has paid.</p><p>The market is roughly 29,000 loans: A$7 billion of livestock lending (2022 estimate) divided by one lender's A$240,000 average loan (2017). Of all those loans, 500 checks is 1.7% and 1,250 is 4.3%.</p>`)}
+      <h3 class="mt">What must be true</h3><ol class="asks"><li>Lenders must pay.</li><li>Farmers must agree.</li><li>We must be allowed to use the data.</li></ol>`, { icon: "scale" })}
+    ${det("rules", "Show the background: climate reporting rules", `
     ${kpis([{ icon: "receipt", label: "ASRS Group 2", value: "1 Jul 2026", note: "Group 2 companies start mandatory climate reporting." },
       { icon: "bank", label: "Westpac", value: "2% to 26%", note: "Ag share of committed exposures vs financed emissions (about 80% livestock)." },
       { icon: "tree", label: "EUDR applies", value: "30 Dec 2026", note: "Deforestation cut-off: 31 Dec 2020." }])}
@@ -1253,31 +1268,14 @@ function whyView() {
       <li>ASRS: Scope 3 is required from each entity's second reporting year. Modified liability for Scope 3 statements covers financial years starting 1 Jan 2025 to 31 Dec 2027.</li>
       <li>EUDR: Australia is rated low risk, so importers run simplified due diligence; geolocation evidence is still required.</li>
       <li><b>&gt;A$140B</b> of lender credit to agriculture (Sep 2025). Banks supply about 93% of rural finance.</li>
-      <li><b>1.15%</b> NAB rate discount on agribusiness finance that cuts emissions (CEFC-backed, Jan 2025). Pricing like this needs borrower-level evidence.</li>
-      <li><b>53,964</b> cattle businesses and 30.4M head (Jun 2024). AgriWebb managed more than 15% of the national herd (2022).</li></ul>`)}
-    ${card("h-review", "Paused, 24 December 2026", "HerdProof restarts only if a lender pays for a trial.", `<ul class="bul">
-      <li>Banks can report farm emissions from estimates, and a competitor, Ruminati, already works with several of them.</li>
-      <li>A leading livestock lender has its own tracking tool, and the losses we found are small.</li>
-      <li>The herd check still works. What would restart the project: one lender paying for 20 checks at A$150.</li></ul>`, { icon: "scale", cls: "mt-l" })}
-    ${card("h-cmp", "How it compares", "The evidence layer: multi-source reconciliation, hash-verifiable packs, PCAF uplift, a portfolio view and deforestation evidence.", `
+      <li><b>1.15%</b> NAB rate discount on agribusiness finance that cuts emissions (CEFC-backed, Jan 2025). NAB accepts baselines from free calculators.</li>
+      <li><b>53,964</b> cattle businesses and 30.4M head (Jun 2024). AgriWebb managed more than 15% of the national herd (2022).</li></ul>`)}`, "mt-l")}
+    ${det("cmp", "Show how it compares with farm emissions tools", card("h-cmp", "How it compares", "For farm emissions tools. Not a claim that lenders will pay.", `
       <div class="tablewrap" role="region" aria-label="Comparison" tabindex="0"><table class="compare" style="min-width:760px"><thead><tr><th>Capability</th><th>AgriWebb GAF report</th><th>Ruminati</th><th>CSIRO FarmPrint</th><th>Carcase-data proxy</th><th class="us">HerdProof</th></tr></thead>
       <tbody>${top5("compare", rows).map(r => `<tr><td>${r[0]}</td>${r.slice(1, 5).map(c => `<td>${c}</td>`).join("")}<td class="us">${r[5]}</td></tr>`).join("")}</tbody></table></div>
       ${moreBtn("compare", rows.length, "capabilities")}
       ${det("assess", "Show how this was assessed", "<p>Assessment from public information as of Nov 2026 (sources below): AgriWebb has a built-in GAF report; Ruminati integrates with AgriWebb and has run pilots with CBA and Rabobank.</p><p>CSIRO FarmPrint launched in Feb 2026; AMPC found carcase proxies close to verified footprints on average (11.7 vs 11.4).</p>")}
-      ${det("sell", "Show selling points by buyer", `<table><tbody>
-        <tr><td><b>Lender</b><span class="small">First target: smaller lenders without their own stock-tracking tool</span></td><td>PCAF uplift and assurance-ready (not assured) evidence per borrower, independent of farm platform. Can support sustainability-linked pricing.</td></tr>
-        <tr><td><b>Processor</b></td><td>Supplier-specific primary data and deforestation due-diligence evidence. Shows the spread around the average and the outlier suppliers that proxies miss.</td></tr>
-        <tr><td><b>Grazier</b></td><td>Free. Connect once, share with whoever you choose. Reconciled evidence may help support loan discounts such as NAB's CEFC-backed emissions-reduction discount.</td></tr></tbody></table>`)}
-      ${det("musttrue", "Show what must be true (8)", `<ol class="stack-list">
-        <li>1. Herd records for most of a lender's borrowers, by any route: AgriWebb (with terms that allow sharing derived results with a grazier-nominated lender; benchmarks need their own right), a file export, a spreadsheet or the accountant's year-end figures. The biggest dependency.</li>
-        <li>2. Movement evidence: the grazier's own NLIS report, or an ISC licence scoped to consenting PICs with ISC's written consent to share derived results with lenders. The new NLIS is due late 2027.</li>
-        <li>3. A lender LOI: a regional or mid-tier lender, or the Regional Investment Corporation (a required reporter under the 3 Nov 2026 guidance), values reported-not-estimated coverage enough to pay per farm. A$75 per farm per year is the pilot go threshold. Fallback buyer: a Group 2 processor.</li>
-        <li>4. Assurance acceptance: auditors accept multi-source reconciliation as a basis for verification, or HerdProof partners with an assurance firm.</li>
-        <li>5. Not out-competed by "good enough": AMPC's carcase-proxy accuracy and the free calculators must still leave a gap for verification and lender workflow. If proxies become accepted at score 2, the thesis weakens.</li>
-        <li>6. Satellite licensing: Cibo Labs (commercial) must allow per-property derived outputs in packs, or free Digital Earth Australia data must be good enough for lenders.</li>
-        <li>7. Lender-led onboarding works: the lender shares its borrower list and invites borrowers, and the borrowing entity consents. AgriWebb covered more than 15% of the national herd in 2022, so most borrowers will come through other routes.</li>
-        <li>8. Estimates stay acceptable: ASIC's 2026 guidance stresses proportionality over precision for Scope 3, and NAB's discount program accepts free-calculator baselines. If that holds, lenders may comply without borrower-level evidence.</li></ol>`)}
-      ${det("sources", `Show sources (${SOURCES.length})`, `<ul class="stack-list small">${SOURCES.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>`)}`, { icon: "scale", cls: "mt-l" })}`;
+      ${det("sources", `Show sources (${SOURCES.length})`, `<ul class="stack-list small">${SOURCES.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>`)}`, { icon: "scale" }))}`;
 }
 
 /* ---------- evidence pack and dialogs ---------- */
@@ -1372,7 +1370,7 @@ function setConsent(key, on) {
   if (on) state.receipts.push({ purpose, label: CONSENT_NAME[key], at: DATA.meta.as_at });
   if (key === "lender") state.heroRevoked = !on && state.connected.nlis;
 }
-const CONSENT_NAME = { lender: "Sharing with Ironbark Rural Bank", benchmark: "Regional benchmarks", processor: "Processor cohort", training: "De-identified model training" };
+const CONSENT_NAME = { lender: "Sharing with Ironbark Rural Bank", benchmark: "Regional benchmarks", processor: "Processor cohort", training: "Learning from my numbers" };
 function setTheme(t) {
   if (t === "dark") document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
   renderChrome();
