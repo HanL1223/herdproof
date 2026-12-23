@@ -494,6 +494,8 @@ footer.site .btn { margin-top: 12px; }
   .overlay { position: static; padding: 0; background: none; overflow: visible; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .dialog { max-width: none; border: 0; box-shadow: none; }
 }
+.asks { list-style: decimal; margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.summary { width: 100%; padding: 12px; border: 1px solid var(--line-2); border-radius: 12px; background: transparent; color: inherit; font: inherit; font-size: 13px; resize: vertical; }
 .herd-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
 .herd-form label { display: grid; gap: 6px; align-content: space-between; font-size: 13px; color: var(--ink-2); }
 .herd-form input { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: transparent; color: inherit; font: inherit; }
@@ -1110,19 +1112,37 @@ const HERD_TOLERANCE = 0.02; // 2% of the herd, at least 2 head (provisional)
 function herdCheck(h) {
   const expected = h.opening + h.births + h.purchases - h.deaths - h.sales, slack = Math.max(2, Math.abs(expected) * HERD_TOLERANCE);
   const check = (label, a, b, detail) => ({ label, detail, diff: a - b, ok: Math.abs(a - b) <= slack });
-  return { expected, gap: h.declared - expected, slack, checks: [
+  const moved = h.opening + h.births + h.on - h.deaths - h.off; // the same sum, using NLIS movements
+  return { expected, moved, gap: h.declared - expected, slack, checks: [
     check("Herd adds up", h.declared, expected, `Records explain ${fmt(expected)} head; ${fmt(h.declared)} declared`),
     check("Animals bought", h.on, h.purchases, `${fmt(h.on)} moved on in NLIS; ${fmt(h.purchases)} recorded as bought`),
     check("Animals sold", h.off, h.sales, `${fmt(h.off)} moved off in NLIS; ${fmt(h.sales)} recorded as sold`)] };
 }
+// What to ask next: the innocent reasons first, then the paper that settles it.
+function herdQuestions(h, c) {
+  const [herd, on, off] = c.checks, more = (x, a, b) => x.diff > 0 ? a : b;
+  return [!herd.ok && more(herd, "Which animals make up the extra head? Ask for the last muster or branding count, and check for agisted or leased cattle that belong to someone else.",
+      "Why were fewer head declared? Ask whether some are excluded from the loan or were counted at a different date."),
+    !on.ok && more(on, "Why did more animals arrive than were bought? Ask about agistment and moves between the farmer's own properties.",
+      "Why are some purchases missing from NLIS? Ask for the sale invoices and whether the transfers were recorded."),
+    !off.ok && more(off, "Where did the extra animals go? Ask for the movement dates, the destination PICs and any sale dockets.",
+      "Why are some sales missing from NLIS? Ask whether the buyer recorded the transfer.")].filter(Boolean);
+}
+const herdSummary = (h, c, line, asks) => ["Herd check", `Declared to the lender: ${fmt(h.declared)} head`, `Explained by the farm's records: ${fmt(c.expected)} head`,
+  `Explained using NLIS movements: ${fmt(c.moved)} head`, line, ...(asks.length ? ["Questions to ask:", ...asks.map((q, i) => `${i + 1}. ${q}`)] : []),
+  "This compares records. It is not a count of cattle, and a gap is not proof of wrongdoing."].join("\n");
 function herdResult() {
   const raw = Object.values(state.herd), h = Object.fromEntries(Object.entries(state.herd).map(([k, v]) => [k, +v]));
   if (raw.some(v => v === "" || !(+v >= 0))) return `<section class="card mt-l"><p>Fill in every box with zero or more.</p></section>`;
   const c = herdCheck(h), open = c.checks.filter(x => !x.ok).length;
-  const line = c.gap > c.slack ? `${fmt(c.gap)} head on the loan file are ${hi("not explained by the farm's records")}. At A$${fmt(h.value)} a head, that is A$${fmt(c.gap * h.value)} of security to ask about.`
+  const line = c.gap > c.slack ? `${fmt(c.gap)} head on the loan file are not explained by the farm's records. At A$${fmt(h.value)} a head, that is A$${fmt(c.gap * h.value)} of security to ask about.`
     : c.gap < -c.slack ? `The records show ${fmt(-c.gap)} more head than were declared. Ask which figure is right.` : open ? "The herd total adds up, but the movements do not match the records." : "The declared herd matches the farm's records and movements.";
-  return card("h-herd-out", open ? `${open} of 3 checks need a question` : "All 3 checks pass", open ? "A gap is a question to ask, not proof of wrongdoing." : "", `<p>${line}</p>
-    <div class="tablewrap mt"><table><tbody>${c.checks.map(x => `<tr><td>${pill(x.ok ? "pass" : "warn", x.ok ? "Matches" : "Ask")}</td><td>${x.label}<span class="small">${x.detail}</span></td></tr>`).join("")}</tbody></table></div>`, { icon: open ? "scale" : "seal", cls: "mt-l" });
+  const asks = herdQuestions(h, c), byMoves = h.declared - c.moved;
+  const moves = Math.abs(c.moved - c.expected) > c.slack ? `Using NLIS movements instead of the farm's records, ${byMoves > 0 ? `the gap is ${fmt(byMoves)} head (A$${fmt(byMoves * h.value)})` : "the declared herd is covered"}.` : "";
+  return card("h-herd-out", open ? `${open} of 3 checks need a question` : "All 3 checks pass", open ? "A gap is a question to ask, not proof of wrongdoing." : "", `<p>${line}</p>${moves ? `<p class="mt">${moves}</p>` : ""}
+    <div class="tablewrap mt"><table><tbody>${c.checks.map(x => `<tr><td>${pill(x.ok ? "pass" : "warn", x.ok ? "Matches" : "Ask")}</td><td>${x.label}<span class="small">${x.detail}</span></td></tr>`).join("")}</tbody></table></div>
+    ${asks.length ? `<h3 class="mt">What to ask the farmer</h3><ol class="asks">${asks.map(q => `<li>${q}</li>`).join("")}</ol>` : ""}
+    <details class="more mt"><summary><span>Show a summary to send</span></summary><div class="more-body"><textarea class="summary" rows="10" readonly aria-label="Herd check summary">${esc(herdSummary(h, c, [line, moves].filter(Boolean).join(" "), asks))}</textarea></div></details>`, { icon: open ? "scale" : "seal", cls: "mt-l" });
 }
 function herdView() {
   state.herd ??= Object.fromEntries(HERD_FIELDS.map(([k, , v]) => [k, v]));
