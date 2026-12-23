@@ -38,6 +38,7 @@ Sign-up rules checked 22 Dec 2026 from public docs; we have not submitted any ap
 - **Who it helps.** Lenders whose security is cattle and who have no stock-tracking tool of their own. Banks that report the emissions tied to their loans can use the same checks.
 - **Farmers use it free.** They choose, purpose by purpose, who sees what, and can withdraw consent at any time.
 - **What it never does.** HerdProof never sells, pools or shares raw farm data. Banks receive figures, flags and a tamper-evident seal, not animal-level records.
+- **How it learns.** HerdProof plans to train its own models on de-identified data, from farmers who switch that on. No model has been trained yet.
 
 ## Contents
 
@@ -181,7 +182,7 @@ In the demo, the three connected sources are synthetic fixtures shaped like the 
 
 For scale: 1,000 herd checks at A$150 is A$150,000 a year. That is small, and we found no evidence of a much larger market. See [the business review](docs/BUSINESS_REVIEW.md#the-better-question-is-the-herd-really-there).
 
-**Why this is not selling data.** A farmer's consent to share with a bank is not a right to resell. HerdProof never sells raw farm data, never shares it raw and never uses it to train models. Revenue comes from services: evidence packs, portfolio reporting and verification support.
+**Why this is not selling data.** A farmer's consent to share with a bank is not a right to resell. HerdProof never sells raw farm data, and never shares it raw. It trains its own models only on de-identified data from farmers who opt in, and it does not sell that data. Revenue comes from services: evidence packs, portfolio reporting and verification support.
 
 ## Risks
 
@@ -292,7 +293,7 @@ flowchart TB
 | **dbt-core + dbt-duckdb**, Snowflake-portable SQL | Runs on a laptop in seconds with no cloud account. Models use dbt cross-database macros, `QUALIFY`, `percentile_cont ... within group` and `* exclude`, all supported by Snowflake, so production is a profile swap to `dbt-snowflake`. Lineage gives an auditor a readable path from source row to number |
 | **Source adapters** behind one `SourceAdapter` contract | Each source lands typed raw tables per consented farm. The demo replays recorded fixtures; `pull-live` swaps in a live HTTP client without touching models |
 | **Append-only consent ledger** | Grants and revocations are events, never updates, so "who could see what, when" is provable. Lender reads check the live ledger; benchmarks and cohorts apply consent at each rebuild |
-| **Purpose-bound consents with scopes** | Connecting a source only lets HerdProof compute the grazier's own results. `lender_share:<lender>`, `regional_benchmark` and `processor_cohort` are separate, with scopes (`footprint`, `reconciliation`, `deforestation`, `herd_detail`). Packs include the benchmark comparison only while `regional_benchmark` is on. Designed to align with the [Australian Farm Data Code](https://nff.org.au/programs/australian-farm-data-code/) and Privacy Act APPs 3, 6 and 11 |
+| **Purpose-bound consents with scopes** | Connecting a source only lets HerdProof compute the grazier's own results. `lender_share:<lender>`, `regional_benchmark`, `processor_cohort` and `model_training` are separate, with scopes (`footprint`, `reconciliation`, `deforestation`, `herd_detail`). Packs include the benchmark comparison only while `regional_benchmark` is on. Designed to align with the [Australian Farm Data Code](https://nff.org.au/programs/australian-farm-data-code/) and Privacy Act APPs 3, 6 and 11 |
 | **k-anonymity with complementary suppression** | Benchmarks and cohorts publish only at k >= 5. A level (benchmark regions, benchmark states, a processor's state segments) publishes only if every segment in it clears k, so a small segment cannot be worked out by subtraction. P25-P75 needs 10 or more farms. In the demo data this leaves only the national benchmark published |
 | **SHA-256 sealed packs with source snapshots** | Canonical-JSON hash plus a hash of the exact raw rows each source contributed. Anyone can re-verify, including in the browser |
 | **Demo-principal auth stub** | `X-Demo-Principal` demonstrates the access rules (a farm sees only itself, a lender only its borrowers). It is not authentication; production would use OAuth2 / Cognito |

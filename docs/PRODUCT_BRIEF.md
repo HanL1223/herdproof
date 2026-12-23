@@ -67,10 +67,16 @@ HerdProof is a **lender-side, multi-source evidence layer**. For each borrower i
 
 ## 6. Consent and data-rights model (hard constraint: consent ≠ resale)
 
-- **Purpose-bound consents** are recorded in a ledger that stores the farm, the purpose (`lender_share:<lender>`, `regional_benchmark`, `processor_cohort`), the data scopes, and the grant and revoke timestamps. Grants and revocations are append-only events. Lender reads (portfolio, borrower detail, pack issue and retrieval) check the live ledger; benchmarks and cohorts apply consent at each rebuild.
+- **Purpose-bound consents** are recorded in a ledger that stores the farm, the purpose (`lender_share:<lender>`, `regional_benchmark`, `processor_cohort`, `model_training`), the data scopes, and the grant and revoke timestamps. Grants and revocations are append-only events. Lender reads (portfolio, borrower detail, pack issue and retrieval) check the live ledger; benchmarks and cohorts apply consent at each rebuild.
 - **Source connections are not data-sharing consents.** Connecting AgriWebb lets HerdProof compute the grazier's own footprint and nothing more. Sharing with a lender requires a separate consent for each lender.
 - **Benchmarks and cohorts** only include farms that opted in. A pack includes the benchmark comparison only while the farm is in the benchmark pool. They are published only where k ≥ 5 farms, with complementary suppression: a level (regions, states, a processor's state segments) publishes only if every segment in it meets k, and P25–P75 needs 10 or more farms. Otherwise the farm is compared at the next published level (region, then state, then national).
-- **Raw farm data is never sold, never shared raw, and never used to train models.** Lenders receive derived evidence such as figures, flags and hashes, not animal-level records.
+- **Raw farm data is never sold and never shared raw.** Lenders receive derived evidence such as figures, flags and hashes, not animal-level records.
+- **HerdProof trains its own models on de-identified data only** (founder's decision, 23 Dec 2026; planned, no model trained yet).
+  - **Why.** To learn what a normal herd looks like by region, season and class, so the herd check raises fewer false questions. This is the data HerdProof can own.
+  - **Opt-in.** A separate `model_training` consent, off by default. The farmer's report, price and lender sharing do not depend on it.
+  - **Before training,** remove names, PICs, animal tag numbers, property boundaries and exact dates; keep location no finer than region; leave out any region with fewer than 5 farms. Check that no farm can be picked out, because an unusual herd in a small region can be recognised without a name.
+  - **Withdrawal.** Switching it off stops future training. Models already trained keep what they learned, and farmers are told this first.
+  - **Borrowed data stays out.** AgriWebb and NLIS data are excluded until each agrees in writing. Data the farmer gives directly can be used.
 - **Alignment.** The model is designed to follow the Australian Farm Data Code (transparency, consent, control, portability, security; HerdProof is not yet certified) and the Privacy Act (APP 3, 6 and 11). AgriWebb's partner terms and the ISC NLIS licence are not yet agreed; the ISC licence needs ISC's consent before NLIS data, or results built from it, go to anyone else. Revoking a consent stops future sharing. Evidence packs already issued remain hash-verifiable, but HerdProof stops serving their content and reports consent as revoked.
 
 ## 7. The data flywheel

@@ -543,7 +543,7 @@ const initialState = () => ({
   persona: "grazier", role: "grazier", step: 1, maxStep: 1, lenderId: HERO_LENDER, processorId: "P1",
   connected: { agriwebb: false, nlis: false },
   // The demo starts disconnected, so no consent is active until the grazier grants it.
-  consent: { lender: false, benchmark: false, processor: false }, receipts: [],
+  consent: { lender: false, benchmark: false, processor: false, training: false }, receipts: [],
   invited: [], heroRevoked: false, open: new Set(), more: new Set(), q: "", side: false, collapsed: false,
 });
 let state = initialState();
@@ -917,12 +917,14 @@ function stepConnect() {
       ${src("db", "AgriWebb", c.agriwebb ? `${fmt(recs.agriwebb)} animals, records and paddocks read via GraphQL (OAuth2)` : "Animals, weigh, birth, sale and death records, paddocks", c.agriwebb ? pill("connected") : `<button class="btn primary sm" data-action="oauth">Connect AgriWebb</button>`)}
       ${src("tagI", "ISC NLIS movements", c.nlis ? `${fmt(recs.nlis)} movements on/off PIC ${pic}` : `Livestock movements for PIC ${pic}`, c.nlis ? pill("connected") : `<button class="btn sm" data-action="nlis" ${c.agriwebb ? "" : "disabled"}>Link PIC</button>`)}
       ${src("globe", "Satellite pasture and woody cover", `${fmt(recs.satellite)} observations inside your property boundary. Simulated here; the live version reads Digital Earth Australia data.`, c.agriwebb ? pill("applied") : pill("na", "After AgriWebb"))}</ul>
-      <p class="callout">${ic("shield")}<span><b>Our promise:</b> never sold, never shared raw, never used to train models.</span></p>
+      <p class="callout">${ic("shield")}<span><b>Our promise:</b> your raw data is never sold and never shared. We train our models only on de-identified data, and only if you switch it on.</span></p>
       ${det("promise", "Show what lenders and buyers see", "<p>Lenders and buyers see derived evidence only, and only for the purposes you switch on.</p><p>Designed to follow the Australian Farm Data Code (not yet certified).</p>")}`, { icon: "plug" })}
     ${card("h-consent", "2. Choose who sees what", "Each purpose is a separate consent you can revoke.", `
       ${toggle("lender", "Share my evidence pack with Ironbark Rural Bank", "footprint, intensity, reconciliation result, deforestation status, PCAF score", "animal-level records, herd class and flow detail, paddock maps, other lenders' data", !both)}
       ${toggle("benchmark", "Include my farm in de-identified regional benchmarks", "a median pooled from 5 or more farms, including yours", "your name, PIC or any farm-level figure", !c.agriwebb)}
       ${toggle("processor", "Include me in Great Dividing Meat Co.'s supplier cohort", "cohort figures pooled from 5 or more farms", "anything that identifies your farm", !c.agriwebb)}
+      ${toggle("training", "Help train HerdProof's models with my de-identified data", "HerdProof only, with your farm's figures mixed with those of other farms", "your name, PIC, animal tag numbers or property location", !c.agriwebb)}
+      ${det("training-why", "Show how training works", "<p>Models learn what a normal herd looks like, so the checks raise fewer false questions.</p><p>Your report, price and lender sharing are the same either way.</p><p>Switching it off stops future training. Models already trained keep what they learned.</p><p>No model has been trained yet. Data that comes through AgriWebb or NLIS is left out until they agree in writing.</p>")}
       ${det("receipts", `Show consent receipts (${state.receipts.length} active)`, `<table><tbody>${state.receipts.map(r => `<tr><td>${esc(r.label)}<span class="small mono">${esc(r.purpose)}</span></td><td>${esc(asAt)}</td><td class="num">${pill("active")}</td></tr>`).join("") || "<tr><td>No active consents</td></tr>"}</tbody></table>`)}`, { icon: "lock" })}</div>`,
     hint: !c.agriwebb ? "Connect AgriWebb first." : !both ? "Link your PIC to unlock reconciled sharing." : "",
     next: c.agriwebb ? `<button class="btn primary" id="next" data-step="2">Next: See my footprint ${ic("arrow", 15)}</button>`
@@ -1184,12 +1186,13 @@ function howView() {
       <p>After step 4 the loop returns to step 1: more farms, better evidence.</p>
       <p>Side loop: processor cohorts grow with coverage, and buyer demand gives graziers a second reason to connect.</p>
       <p>Channel: ag accountants and advisers can offer the connection as part of year-end work.</p>`)}
-    ${card("h-rights", "Consent and data rights", "7 rules the platform enforces", `<table><tbody>
+    ${card("h-rights", "Consent and data rights", "8 rules the platform is built on", `<table><tbody>
       <tr><td><b>Append-only</b></td><td>Grants and revocations are stored as events, so the full history is kept.</td></tr>
-      <tr><td><b>Purpose-bound</b></td><td>Separate consents for each lender, for benchmarks and for processor cohorts. Connecting a source is not consent to share.</td></tr>
+      <tr><td><b>Purpose-bound</b></td><td>Separate consents for each lender, for benchmarks, for processor cohorts and for model training. Connecting a source is not consent to share.</td></tr>
       <tr><td><b>When it is checked</b></td><td>Lender portfolio, borrower detail and pack issue or retrieval check the live ledger, so revoking stops lender access at once. Benchmarks and cohorts apply consent at each rebuild.</td></tr>
       <tr><td><b>Derived only</b></td><td>Lenders get figures, flags and hashes, never animal-level records. Raw data is never sold.</td></tr>
       <tr><td><b>k-anonymity</b></td><td>Benchmarks and cohorts are published only with 5 or more consenting farms.</td></tr>
+      <tr><td><b>Model training</b></td><td>De-identified data only, from farms that switched it on. Off by default. Planned: no model has been trained yet.</td></tr>
       <tr><td><b>Verifiable</b></td><td>Packs carry a content hash plus a snapshot hash per source, so an assurer can re-check them.</td></tr>
       <tr><td><b>Frameworks</b></td><td>Designed to follow the Australian Farm Data Code and Privacy Act APPs. AgriWebb partner terms and the ISC NLIS licence are not yet agreed.</td></tr>
     </tbody></table>`, { icon: "lock", cls: "mt-l" })}`;
@@ -1365,12 +1368,12 @@ window.addEventListener("beforeprint", () => document.querySelectorAll(overlay.h
 
 function setConsent(key, on) {
   state.consent[key] = on;
-  const purpose = { lender: "lender_share:" + HERO_LENDER, benchmark: "regional_benchmark", processor: "processor_cohort" }[key];
+  const purpose = { lender: "lender_share:" + HERO_LENDER, benchmark: "regional_benchmark", processor: "processor_cohort", training: "model_training" }[key];
   state.receipts = state.receipts.filter(r => r.purpose !== purpose);
   if (on) state.receipts.push({ purpose, label: CONSENT_NAME[key], at: DATA.meta.as_at });
   if (key === "lender") state.heroRevoked = !on && state.connected.nlis;
 }
-const CONSENT_NAME = { lender: "Sharing with Ironbark Rural Bank", benchmark: "Regional benchmarks", processor: "Processor cohort" };
+const CONSENT_NAME = { lender: "Sharing with Ironbark Rural Bank", benchmark: "Regional benchmarks", processor: "Processor cohort", training: "De-identified model training" };
 function setTheme(t) {
   if (t === "dark") document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
   renderChrome();

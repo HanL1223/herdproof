@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import duckdb
 
-PURPOSES = ("regional_benchmark", "processor_cohort", "lender_share")
+PURPOSES = ("regional_benchmark", "processor_cohort", "model_training", "lender_share")
 SCOPES = ("footprint", "reconciliation", "deforestation", "herd_detail")
 
 LEDGER_DDL = """

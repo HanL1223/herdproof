@@ -29,7 +29,11 @@ Ask first, show second.
 
 Get consent in writing first. This is plain wording to start from, not legal advice.
 
-> I agree that HerdProof may use these herd numbers and my NLIS report to prepare one herd check for [lender]. It will not be shared with anyone else, sold, or used for anything other than this check. I can ask for it to be deleted.
+> I agree that HerdProof may use these herd numbers and my NLIS report to prepare one herd check for [lender]. My data will not be sold or shared with anyone else. I can ask for it to be deleted.
+>
+> Optional, tick to agree: ☐ HerdProof may also keep a de-identified copy of my herd numbers, without my name, PIC, tag numbers or location, to train its own models. I can say no and still get the check. If I change my mind, HerdProof stops using it for future training, but models already trained keep what they learned.
+
+Use only the numbers the farmer gives you for training. Leave the NLIS report out unless ISC agrees in writing.
 
 ## 5. Keep score
 
