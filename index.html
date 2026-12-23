@@ -494,6 +494,9 @@ footer.site .btn { margin-top: 12px; }
   .overlay { position: static; padding: 0; background: none; overflow: visible; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .dialog { max-width: none; border: 0; box-shadow: none; }
 }
+.herd-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.herd-form label { display: grid; gap: 6px; align-content: space-between; font-size: 13px; color: var(--ink-2); }
+.herd-form input { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: transparent; color: inherit; font: inherit; }
 </style>
 </head>
 <body>
@@ -786,7 +789,7 @@ function renderNav() {
   }), ...DATA.processors.map(p => hit(p.processor_name) ? `<button class="nav-item acct" style="--c:${ACCT_COLOR[p.processor_id] || "var(--muted)"}" data-account="${p.processor_id}"${state.persona === "processor" && state.processorId === p.processor_id ? ' aria-current="page"' : ""}>${ic("factory")}<span>${esc(p.processor_name)}</span></button>` : "")].join("");
   const receipts = state.receipts.filter(r => hit(r.label)).map(r => `<li><button data-nav="grazier:1" title="Granted ${esc(asAt)}">${esc(r.label)}</button></li>`).join("");
   const html = section("Grazier journey", steps)
-    + section("Lender and processor", item("lender", "Lender portfolio", "bank", state.persona === "lender") + item("processor", "Supplier cohort", "users", state.persona === "processor"))
+    + section("Lender and processor", item("lender", "Lender portfolio", "bank", state.persona === "lender") + item("herd", "Herd check", "scale", state.persona === "herd") + item("processor", "Supplier cohort", "users", state.persona === "processor"))
     + section("About", item("how", "How it works", "flow", state.persona === "how") + item("why", "Why HerdProof", "spark", state.persona === "why"))
     + section("Accounts", accts) + section("Consent receipts", receipts ? `<ul class="receipts">${receipts}</ul>` : "");
   document.getElementById("nav").innerHTML = html || `<p class="nav-empty">No matches for “${esc(state.q)}”.</p>`;
@@ -860,7 +863,7 @@ function toggleSide() {
 }
 
 /* ---------- views ---------- */
-const VIEWS = { grazier: grazierView, lender: lenderView, processor: processorView, how: howView, why: whyView };
+const VIEWS = { grazier: grazierView, lender: lenderView, processor: processorView, herd: herdView, how: howView, why: whyView };
 const FOCUS_KEYS = ["nav", "account", "consent", "action", "more", "select", "open", "pack", "goto", "invite", "step", "menu"];
 function focusKey(el) {
   if (!el || el === document.body) return null;
@@ -1100,6 +1103,40 @@ function processorView() {
         ${det("licence", "Show what the processor licenses", "<p>Cohort-level primary data for its Scope 3 baseline (around 98.5% of boxed-beef emissions sit in processors' Scope 3).</p><p>Also deforestation due-diligence evidence for EU-bound supply, and a supplier engagement channel.</p><p>Graziers opt in per processor. Their own report stays free.</p>")}`, { icon: "receipt" })}</div>`;
 }
 
+/* ---------- herd check: works on typed-in numbers, no API or account needed ---------- */
+const HERD_FIELDS = [["opening", "Head at the start of the year", 620], ["births", "Calves branded", 240], ["purchases", "Bought", 60], ["deaths", "Died", 12], ["sales", "Sold", 260],
+  ["declared", "Head declared to the lender", 700], ["on", "Moved on (NLIS report)", 60], ["off", "Moved off (NLIS report)", 290], ["value", "Value per head, A$", 1500]];
+const HERD_TOLERANCE = 0.02; // 2% of the herd, at least 2 head (provisional)
+function herdCheck(h) {
+  const expected = h.opening + h.births + h.purchases - h.deaths - h.sales, slack = Math.max(2, Math.abs(expected) * HERD_TOLERANCE);
+  const check = (label, a, b, detail) => ({ label, detail, diff: a - b, ok: Math.abs(a - b) <= slack });
+  return { expected, gap: h.declared - expected, slack, checks: [
+    check("Herd adds up", h.declared, expected, `Records explain ${fmt(expected)} head; ${fmt(h.declared)} declared`),
+    check("Animals bought", h.on, h.purchases, `${fmt(h.on)} moved on in NLIS; ${fmt(h.purchases)} recorded as bought`),
+    check("Animals sold", h.off, h.sales, `${fmt(h.off)} moved off in NLIS; ${fmt(h.sales)} recorded as sold`)] };
+}
+function herdResult() {
+  const raw = Object.values(state.herd), h = Object.fromEntries(Object.entries(state.herd).map(([k, v]) => [k, +v]));
+  if (raw.some(v => v === "" || !(+v >= 0))) return `<section class="card mt-l"><p>Fill in every box with zero or more.</p></section>`;
+  const c = herdCheck(h), open = c.checks.filter(x => !x.ok).length;
+  const line = c.gap > c.slack ? `${fmt(c.gap)} head on the loan file are ${hi("not explained by the farm's records")}. At A$${fmt(h.value)} a head, that is A$${fmt(c.gap * h.value)} of security to ask about.`
+    : c.gap < -c.slack ? `The records show ${fmt(-c.gap)} more head than were declared. Ask which figure is right.` : open ? "The herd total adds up, but the movements do not match the records." : "The declared herd matches the farm's records and movements.";
+  return card("h-herd-out", open ? `${open} of 3 checks need a question` : "All 3 checks pass", open ? "A gap is a question to ask, not proof of wrongdoing." : "", `<p>${line}</p>
+    <div class="tablewrap mt"><table><tbody>${c.checks.map(x => `<tr><td>${pill(x.ok ? "pass" : "warn", x.ok ? "Matches" : "Ask")}</td><td>${x.label}<span class="small">${x.detail}</span></td></tr>`).join("")}</tbody></table></div>`, { icon: open ? "scale" : "seal", cls: "mt-l" });
+}
+function herdView() {
+  state.herd ??= Object.fromEntries(HERD_FIELDS.map(([k, , v]) => [k, v]));
+  return `${hero("scale", "Herd check · works now, no account needed", "Is the herd on the loan file *really there*?",
+      `Type in the farmer's herd numbers and their own NLIS report. HerdProof shows ${hi("what does not add up")}.`)}
+    ${card("h-herd-in", "Farm and loan numbers", "Made-up example. Change any number.", `<div class="herd-form">${HERD_FIELDS.map(([k, label]) => `<label for="herd-${k}">${label}<input id="herd-${k}" type="number" min="0" step="1" inputmode="numeric" data-herd="${k}" value="${esc(state.herd[k])}"></label>`).join("")}</div>
+      <p class="small muted mt">Numbers stay in this browser.</p>`, { icon: "db" })}
+    <div id="herd-result" aria-live="polite">${herdResult()}</div>
+    ${card("h-herd-lim", "What this can and cannot show", "", `<ul class="bul"><li>It finds mismatches between what was declared, recorded and moved. It does not count cattle; only a muster, a drone or a visit does.</li>
+      <li>Movements for agistment or between a farmer's own properties also appear in NLIS, so they need explaining, not blame.</li>
+      <li>Newborn calves are not in NLIS until they are tagged or moved, so births rest on the farmer's records.</li>
+      <li>Gaps up to 2% of the herd are ignored. That limit is provisional.</li></ul>`, { icon: "shield", cls: "mt-l" })}`;
+}
+
 function howView() {
   const box = ([t, s, cls]) => `<li class="${cls || ""}"><b>${esc(t)}</b><span>${esc(s)}</span></li>`;
   const arrow = `<div class="flow-arrow" aria-hidden="true">${ic("arrow", 18)}</div>`;
@@ -1108,7 +1145,7 @@ function howView() {
   const layers = [["Consent gate", "Purpose-bound ledger: only consented data lands"], ["Source adapters → raw", "Landing NDJSON, typed raw tables, per-farm snapshot hashes"],
     ["dbt: staging → intermediate → marts", "DuckDB locally; Snowflake in production (same SQL)"], ["Footprint, reconciliation, PCAF, deforestation", "GAF footprint per kg liveweight; herd book vs NLIS vs pasture (confidence 0–100); PCAF 5 → 1; woody loss after 31 Dec 2020"],
     ["Evidence packs", "SHA-256 sealed, verifiable; summary by AI (Claude) or a fixed template"]];
-  const outs = [["Grazier · free", "Footprint, benchmark, levers, lender-ready report"], ["Ag lender · pays first (target: Regional Investment Corporation)", "Evidence packs, PCAF uplift, portfolio view · A$50–150 per farm per year (hypothesis to test in a pilot)"],
+  const outs = [["Grazier · free", "Footprint, benchmark, levers, lender-ready report"], ["Ag lender · pays first", "Evidence packs, PCAF uplift, portfolio view · A$50–150 per farm per year (hypothesis to test in a pilot)"],
     ["Processor · later, cohort licence", "De-identified supplier cohorts, deforestation evidence"], ["Auditor / assurer", "Verifies pack hashes and source snapshots"]];
   const loop = [["plug", "Graziers connect", "free footprint and report"], ["users", "Benchmarks unlock", "5 or more farms per region"], ["scale", "Lenders get evidence", "PCAF uplift per borrower"], ["bank", "Lenders reward it", "pricing, covenants"]];
   return `${hero("flow", "How it works", "One consent gate, evidence anyone can *verify*",
@@ -1195,13 +1232,18 @@ function whyView() {
       <li><b>&gt;A$140B</b> of lender credit to agriculture (Sep 2025). Banks supply about 93% of rural finance.</li>
       <li><b>1.15%</b> NAB rate discount on agribusiness finance that cuts emissions (CEFC-backed, Jan 2025). Pricing like this needs borrower-level evidence.</li>
       <li><b>53,964</b> cattle businesses and 30.4M head (Jun 2024). AgriWebb managed more than 15% of the national herd (2022).</li></ul>`)}
+    ${card("h-review", "What an outside review found (23 Dec 2026)", "The emissions case is weak on its own, so the herd check is being tested first.", `<ul class="bul">
+      <li>The Regional Investment Corporation, our first target, already reports its loan emissions from estimates, at the lowest data score (5), and has made no commitment to collect farm data.</li>
+      <li>CommBank customers can already use Ruminati, which shares farm emissions data with the bank when the farmer agrees.</li>
+      <li>Livestock lenders check stock because cattle are their security. But a leading specialist already has its own tracking tool, and the losses we found are small.</li>
+      <li>Next: ask five lenders to try the herd check on one real loan each. If none will pay for a trial, the idea stops.</li></ul>`, { icon: "scale", cls: "mt-l" })}
     ${card("h-cmp", "How it compares", "The evidence layer: multi-source reconciliation, hash-verifiable packs, PCAF uplift, a portfolio view and deforestation evidence.", `
       <div class="tablewrap" role="region" aria-label="Comparison" tabindex="0"><table class="compare" style="min-width:760px"><thead><tr><th>Capability</th><th>AgriWebb GAF report</th><th>Ruminati</th><th>CSIRO FarmPrint</th><th>Carcase-data proxy</th><th class="us">HerdProof</th></tr></thead>
       <tbody>${top5("compare", rows).map(r => `<tr><td>${r[0]}</td>${r.slice(1, 5).map(c => `<td>${c}</td>`).join("")}<td class="us">${r[5]}</td></tr>`).join("")}</tbody></table></div>
       ${moreBtn("compare", rows.length, "capabilities")}
       ${det("assess", "Show how this was assessed", "<p>Assessment from public information as of Nov 2026 (sources below): AgriWebb has a built-in GAF report; Ruminati integrates with AgriWebb and has run pilots with CBA and Rabobank.</p><p>CSIRO FarmPrint launched in Feb 2026; AMPC found carcase proxies close to verified footprints on average (11.7 vs 11.4).</p>")}
       ${det("sell", "Show selling points by buyer", `<table><tbody>
-        <tr><td><b>Lender</b><span class="small">First target: the Regional Investment Corporation, then regional and mid-tier lenders</span></td><td>PCAF uplift and assurance-ready (not assured) evidence per borrower, independent of farm platform. Can support sustainability-linked pricing.</td></tr>
+        <tr><td><b>Lender</b><span class="small">First target: smaller lenders without their own stock-tracking tool</span></td><td>PCAF uplift and assurance-ready (not assured) evidence per borrower, independent of farm platform. Can support sustainability-linked pricing.</td></tr>
         <tr><td><b>Processor</b></td><td>Supplier-specific primary data and deforestation due-diligence evidence. Shows the spread around the average and the outlier suppliers that proxies miss.</td></tr>
         <tr><td><b>Grazier</b></td><td>Free. Connect once, share with whoever you choose. Reconciled evidence may help support loan discounts such as NAB's CEFC-backed emissions-reduction discount.</td></tr></tbody></table>`)}
       ${det("musttrue", "Show what must be true (8)", `<ol class="stack-list">
@@ -1317,7 +1359,7 @@ function setTheme(t) {
 /* ---------- events ---------- */
 function go(view, step) {
   hideToast(); state.persona = view;
-  if (ROLES[view]) state.role = view;
+  if (ROLES[view]) state.role = view; else if (view === "herd") state.role = "lender";
   if (step) setStep(+step);
   const drawer = drawerMQ.matches; state.side = false;
   render(drawer ? "#view h1" : undefined); window.scrollTo(0, 0);
@@ -1385,7 +1427,8 @@ document.addEventListener("change", e => {
   if (s === "processor") state.processorId = e.target.value;
   if (s) render();
 });
-document.addEventListener("input", e => { if (e.target.id === "q") { state.q = e.target.value; renderNav(); } });
+document.addEventListener("input", e => {
+  if (e.target.dataset.herd) { state.herd[e.target.dataset.herd] = e.target.value; document.getElementById("herd-result").innerHTML = herdResult(); } if (e.target.id === "q") { state.q = e.target.value; renderNav(); } });
 document.addEventListener("toggle", e => {
   const k = e.target.dataset && e.target.dataset.d;
   if (k) e.target.open ? state.open.add(k) : state.open.delete(k);
