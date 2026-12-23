@@ -2,7 +2,7 @@
 
 The demo runs on synthetic data by default. `herdproof pull-live` swaps one demo farm's source data for real data from an official API, then re-runs dbt, so the footprint, reconciliation, deforestation check and evidence pack are built from it. Every other farm and source stays synthetic.
 
-Source status checked 1 Dec 2026.
+Source status checked 1 Dec 2026. Access terms, other holders and edge cases were reviewed on 22 Dec 2026 in the [data access review](DATA_ACCESS_REVIEW.md).
 
 | Source | Status | What you need |
 |---|---|---|
@@ -10,6 +10,21 @@ Source status checked 1 Dec 2026.
 | AgriWebb | **Client built, needs credentials from AgriWebb** | An API key or Marketplace partner access |
 | ISC NLIS | **Not built: needs an NLIS licence and the API spec** | Developer Portal registration and ISC approval |
 | Cibo Labs | **Not built: needs a commercial licence** | A data agreement with Cibo Labs |
+| Herd records upload (export, spreadsheet or accountant's figures) | **Not built: planned** | A file from the grazier or their accountant |
+| QLD and NSW SLATS, state cadastre | **Not built: planned** | Nothing: open data (confirm the SLATS file licence) |
+
+## Registration and ABN
+
+Checked 22 Dec 2026 from public documents. No application has been submitted, so a form may ask for more than is listed here.
+
+| Source | Who approves | Business details asked for |
+|---|---|---|
+| DEA | Nobody | None |
+| AgriWebb | AgriWebb staff; for an API key, also an administrator of the farm's account ([guide](https://help.agriwebb.com/en/articles/4251206-agriwebb-graphql-api-guide)) | Partner registration lists client name, description, homepage, logo and URLs; no ABN ([docs](https://docs.agriwebb.com/partner-registration)) |
+| ISC NLIS | ISC, at sign-up and again after a security review and live demonstration ([ISC](https://www.integritysystems.com.au/about/api/)) | Company details at sign-up. The [access agreement](https://integritysystems.com.au/globalassets/isc/pdf-listing-block/nlis-api-system-access-agreement-11.02.2025.pdf) asks for company name and ABN, and clause 11.1 requires public and product liability insurance of at least A$5 million per occurrence |
+| Cibo Labs | Cibo Labs, by commercial agreement | Not published |
+
+An ABN is free ([business.gov.au](https://business.gov.au/registrations/register-for-taxes/tax-registration-for-your-business)). GST registration is compulsory only from A$75,000 turnover a year.
 
 ## How it works
 
@@ -85,7 +100,7 @@ uv run --env-file .env herdproof pull-live --source agriwebb dea --farm F001 --a
 
 **Limits.** Rate limits are not published, but the token endpoint documents HTTP 429. The client sends at most 5 requests a second, retries 429 and 5xx with backoff, and honours `Retry-After`. Refresh tokens are single use: reusing one revokes every token for the integration. The client therefore takes an access token and does not refresh it itself. Production should rotate refresh tokens in a secrets store.
 
-**Data terms that matter.** The farmer's "Allow access" lets HerdProof compute that farmer's own results. It is **not** a right to resell, pool or benchmark the data. AgriWebb's partner terms on reuse and aggregation are not public. Before using AgriWebb data in regional benchmarks, processor cohorts or anything shown to a third party, get AgriWebb's written agreement as well as the grazier's separate HerdProof consent.
+**Data terms that matter.** The farmer's "Allow access" lets HerdProof compute that farmer's own results. It is **not** a right to resell, pool or benchmark the data. AgriWebb's partner terms on reuse and aggregation are not public. Before using AgriWebb data in regional benchmarks, processor cohorts or anything shown to a third party, get AgriWebb's written agreement as well as the grazier's separate HerdProof consent. AgriWebb updated its customer agreement on 25 Feb 2026 and is not on the Australian Farm Data Code register of certified providers (Dec 2026).
 
 **Known gap.** The NLIS ID is taken from the animal's active tag of type `nlis` (`tags { type vid state }`). Check this against a real herd in staging, because tag practice varies between farms.
 
@@ -102,15 +117,17 @@ uv run --env-file .env herdproof pull-live --source agriwebb dea --farm F001 --a
 5. Sign the API System Access / Licence Agreement.
 6. Receive production credentials.
 
-Read the [NLIS API Standard](https://www.integritysystems.com.au/globalassets/isc/pdf-listing-block/nlis-api-standard.pdf) before applying. ISC is moving to a new NLIS database ("NLIS 2.0"); ISC says there is no sunset date yet for the current APIs. Developer support: developersupport@integritysystems.com.au.
+Read the [NLIS API Standard](https://www.integritysystems.com.au/globalassets/isc/pdf-listing-block/nlis-api-standard.pdf) before applying. ISC is moving to a new NLIS database ("NLIS 2.0"); its go-live moved to late 2027 ([Beef Central, 29 Oct 2026](https://www.beefcentral.com/?p=251499)), and ISC says there is no sunset date yet for the current APIs. Build the client against the new API once it is stable.
 
-**Cost.** Not published.
+**Until then.** The grazier can run their own NLIS report of cattle moved onto and off their PIC and upload it, or authorise a registered third party on ISC's [NLIS third-party authorisation form](https://integritysystems.com.au/about/news--events/news/2023/enabling-third-party-access-to-your-integrity-systems). The movement report exports to Excel ([ISC how-to](https://integritysystems.com.au/globalassets/isc/pdf-files/nlis-documents/how-tos-pdfs/view-livestock-transferred-onto-or-off-your-pic---device-report)). Whether HerdProof qualifies as a third party is still to confirm with ISC. Developer support: developersupport@integritysystems.com.au.
 
-**Data terms that matter.** Access is under ISC's licence agreement and scoped to PICs the grazier authorises. NLIS data stays inside the grazier's own results unless the agreement and the grazier's consent both allow more.
+**Cost.** The [NLIS System Access Agreement](https://integritysystems.com.au/globalassets/isc/pdf-listing-block/nlis-api-system-access-agreement-11.02.2025.pdf) (v1.0, Jan 2025) charges no fees for the 12-month term and sets none for renewals. It renews each year unless ISC gives notice.
+
+**Data terms that matter.** Access is under ISC's licence agreement and scoped to PICs the grazier authorises. The agreement bars letting third parties use or access NLIS (cl. 7.2(f)) and disclosing personal information received from ISC to other entities (cl. 9.1(c)(iii)) without ISC's prior written consent. Clause 10.1(b) also limits use of ISC data (Protected Data) to performing the agreement. It says nothing about derived results. So NLIS data stays inside the grazier's own results until ISC agrees in writing, as well as the grazier, that derived results (counts and match rates, never tag-level records) may go to a lender.
 
 ## 4. Cibo Labs: needs a commercial licence
 
-**Status: not built.** No public API was found. Cibo Labs PastureKey data reaches third parties by being pushed into AgriWebb and PairTree, or as CSV/XLS downloads ([PastureKey](https://www.cibolabs.com.au/pasturekey)). PastureKey is an annual subscription priced by property size and count. Farm Reports were listed at $165 each in Nov 2026 ([products](https://www.cibolabs.com.au/products)).
+**Status: not built.** No public API documentation was found (a third-party directory lists a Cibo Labs API, with no specification). Cibo Labs PastureKey data reaches third parties by being pushed into AgriWebb and PairTree, or as CSV/XLS downloads ([PastureKey](https://www.cibolabs.com.au/pasturekey)). PastureKey is an annual subscription priced by property size and count. Farm Reports were listed at $165 each in Nov 2026 ([products](https://www.cibolabs.com.au/products)).
 
 **Why it matters.** Cibo Labs gives 5-day pasture biomass (TSDM), which DEA does not. With it, the stocking-rate check becomes assessable again. It would plug in as another satellite transport returning the same payload as `dea.py`.
 
