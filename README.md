@@ -8,6 +8,10 @@
 4. The project is paused. No lender has agreed to pay, and big lenders can already check for themselves.
 5. **What restarts it:** one lender paying for 20 checks.
 
+**Whose data is it?** The farmer's. They give it to us, and choose if we may keep it. See [how we would collect it](#how-we-would-collect-data-with-consent).
+
+**What are APIs for?** Only to help. The herd check does not need one. Later, they could collect the same numbers automatically. See [what each API is used for](#what-each-api-is-used-for).
+
 > Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027 (proposed), close the project.
 
 This is a working demo, not a product. All its farms, people and numbers are made up.
@@ -25,7 +29,7 @@ This is a working demo, not a product. All its farms, people and numbers are mad
 ## Contents
 
 - [Where the money comes from](#where-the-money-comes-from)
-- [Where the data comes from](#where-the-data-comes-from)
+- [Data and APIs](#data-and-apis)
 - [Risks](#risks)
 - [Next step](#next-step)
 - [The full demo: emissions evidence](#the-full-demo-emissions-evidence)
@@ -52,21 +56,62 @@ A small livestock lender would pay for each herd check. Farmers pay HerdProof no
 
 **We never sell farm data.** In a herd check, the lender sees the herd totals and movement totals the farmer agreed to give. Learning from a farmer's numbers, or using them in group results, needs a [separate yes](docs/FIELD_TEST.md#5-consent-forms).
 
-## Where the data comes from
+## Data and APIs
 
-The farmer's own numbers, given with consent, are the main source. Open satellite data and APIs only help us start and support the check.
+| | Data the farmer gives us | Data from APIs |
+|---|---|---|
+| **What it is** | Their cattle numbers, their own NLIS report, and the reason for any gap | Farm software records, NLIS movements and satellite pictures |
+| **What it is for** | **The herd check itself, and what we earn from** | Help only: could collect the same numbers automatically later |
+| **Who controls it** | The farmer, who chooses to share it | The company or agency that runs the API |
+| **Do we keep it?** | For the check. Longer only if the farmer agrees | Not today: no real API is connected |
+| **Do we sell it?** | Never the farmer's own numbers. We sell the report | Never |
 
-| Source | What we use it for | Can we register today? | ABN needed? | Our code |
+### What each API is used for
+
+**The herd check needs no API.** We have written code for the ones marked *built* and tried it on sample data, but **we have not connected a real account to any of them yet**.
+
+| API | What we would use it for | Can we sign up today? | ABN needed? | Our code |
 |---|---|---|---|---|
-| **Farmer's own numbers and NLIS report** | The herd check, without AgriWebb or NLIS access | Nothing to register, but ISC's rules are not confirmed | Yes, before the first paid check | **Typed in: built.** File upload: planned |
-| Digital Earth Australia (satellite) | Tree cover for the deforestation check, ground cover, farm area | **Yes, no account needed.** Free, and commercial use is allowed with credit | No | Built |
-| AgriWebb (farm software) | Herd numbers, sales, purchases, weights, paddocks | **Not on our own.** AgriWebb staff issue every key, and the farm's account administrator must approve | Not listed in their docs; ask | Built, waiting for a key |
-| NLIS (national cattle movements, run by ISC) | Independent check on sales and purchases | **No, not yet.** ISC approves the sign-up, then assesses the software before giving real access | **Yes.** The agreement asks for an ABN and at least A$5 million of public and product liability insurance | Not built |
-| Cibo Labs (pasture satellite) | Whether the land can carry the recorded herd | **No.** Needs a paid commercial licence. Optional | Expect yes | Not built |
+| AgriWebb (farm software) | Fetch herd numbers, sales, purchases, weights and paddocks, so the farmer does not type them | **Not on our own.** AgriWebb staff issue every key, and the farm must approve | Not listed; ask | Built, waiting for a key |
+| NLIS (run by ISC) | Fetch official cattle movements, to compare with sales and purchases | **Not yet.** ISC must approve us and test our software | **Yes,** and at least A$5 million of liability insurance | Not built; made-up data in the demo |
+| Digital Earth Australia (satellite) | See tree and ground cover, for the emissions demo. It cannot see cattle | **Yes, no account needed.** Free, with credit | No | Built |
+| Cibo Labs (pasture satellite) | Check if the land could feed that many cattle | **No.** Needs a paid licence. Optional | Expect yes | Not built |
 
-Sign-up rules were checked on 22 December 2026 from public documents; we have not applied anywhere. An ABN is free. GST registration is only compulsory from A$75,000 of sales a year. Steps and links are in the [real data guide](docs/REAL_DATA.md#registration-and-abn), and every source is covered in the [data access review](docs/DATA_ACCESS_REVIEW.md).
+**ABN.** It is free. We must get one before the first paid check. GST is only compulsory from A$75,000 of sales a year.
 
-In the demo, AgriWebb, NLIS and satellite data are made-up files shaped like the real thing. The live code for AgriWebb and satellite data is tested offline only.
+Checked 22 December 2026 from public documents; we have not applied anywhere. More: [how to sign up](docs/REAL_DATA.md#registration-and-abn) and [every source reviewed](docs/DATA_ACCESS_REVIEW.md).
+
+### How we would collect data with consent
+
+HerdProof is paused, so **no real farm data has been collected**. This is the plan.
+
+```mermaid
+flowchart LR
+  A["<b>1. Farmer signs form 1</b><br/>yes to one check"] --> B["<b>2. Farmer gives cattle numbers<br/>and their own NLIS report</b>"]
+  B --> C["<b>3. HerdProof does the sums</b>"]
+  C --> D["<b>4. Lender sees totals,<br/>any gap and the reasons</b>"]
+  C --> E["<b>5. Farmer gets form 2</b><br/>straight from HerdProof"]
+  E -- "only if they tick yes" --> F["<b>6. We keep the numbers</b><br/>no name or exact place"]
+```
+
+1. **Form 1 covers one check for one lender.** It lets the lender see the totals, any gap and the farmer's reasons.
+2. **Form 2 is optional and separate.** It has two choices: let HerdProof learn from the numbers, and count them in group results of 5 or more farms, which we may be paid for.
+3. **The lender is never told** what the farmer chose on form 2, so there is less pressure to say yes.
+4. **Farmers can change their mind.** We then delete their check and their numbers. The lender may keep a report it already has, and models already trained or group results already shared cannot be undone.
+
+ISC must first confirm that totals from a farmer's own NLIS report may go to a lender. Until ISC also agrees in writing, that report is not used for learning or group results. The exact words are in the [consent forms](docs/FIELD_TEST.md#5-consent-forms).
+
+### What would make our data unique
+
+Each result we keep would join up facts that sit in different places today:
+
+| We would keep | Who else has it? |
+|---|---|
+| The number the **lender was told** against the number the **farm's records explain** | Each lender sees only its own loans |
+| The **reason** for each gap, such as cattle grazing on other land | Only the farmer can tell us |
+| How the gap was **settled** | Not in NLIS or farm software, as far as we know |
+
+**This collection does not exist yet.** The code to store it and to remove names is not built, and should not be until a lender pays and orders again. Farmers would stay free to share their own data with anyone. More in the [data plan](docs/DATA_PLAN.md).
 
 ## Risks
 
