@@ -1146,7 +1146,7 @@ function herdResult() {
   if (!c.valid) return note("These numbers cannot be right. Check them.");
   const [herd, , , moved] = c.checks, open = c.checks.filter(x => !x.ok).length, asks = herdQuestions(h, c), worth = n => `worth A$${fmt(n * h.value)} at A$${fmt(h.value)} each`;
   const biggest = Math.max(...c.checks.filter(x => x.ok).map(x => Math.abs(x.diff)), 0);
-  const close = `The numbers are close, but not the same. The biggest difference is ${fmt(biggest)} cattle, worth A$${fmt(biggest * h.value)}. We ignore differences of up to 2%, or 2 cattle.`;
+  const close = `The numbers are close, but not the same. The biggest difference is ${fmt(biggest)} ${biggest === 1 ? "animal" : "cattle"}, worth A$${fmt(biggest * h.value)}. We ignore differences of up to 2%, or 2 cattle.`;
   const line = !open ? (biggest ? close : "The number the lender was told matches the farm's records and the official report.")
     : herd.ok && moved.ok ? `The total ${herd.diff || moved.diff ? "is close" : "matches"}. Some cattle moves need explaining.`
     : herd.ok ? "The lender's number fits the farm's records, but not the official report."
