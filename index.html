@@ -1255,11 +1255,10 @@ function whyView() {
       <li><b>&gt;A$140B</b> of lender credit to agriculture (Sep 2025). Banks supply about 93% of rural finance.</li>
       <li><b>1.15%</b> NAB rate discount on agribusiness finance that cuts emissions (CEFC-backed, Jan 2025). Pricing like this needs borrower-level evidence.</li>
       <li><b>53,964</b> cattle businesses and 30.4M head (Jun 2024). AgriWebb managed more than 15% of the national herd (2022).</li></ul>`)}
-    ${card("h-review", "What an outside review found (23 Dec 2026)", "The emissions case is weak on its own, so the herd check is being tested first.", `<ul class="bul">
-      <li>The Regional Investment Corporation, our first target, already reports its loan emissions from estimates, at the lowest data score (5), and has made no commitment to collect farm data.</li>
-      <li>CommBank customers can already use Ruminati, which shares farm emissions data with the bank when the farmer agrees.</li>
-      <li>Livestock lenders check stock because cattle are their security. But a leading specialist already has its own tracking tool, and the losses we found are small.</li>
-      <li>Next: ask five lenders to try the herd check on one real loan each. If none will pay for a trial, the idea stops.</li></ul>`, { icon: "scale", cls: "mt-l" })}
+    ${card("h-review", "Paused, 24 December 2026", "HerdProof restarts only if a lender pays for a trial.", `<ul class="bul">
+      <li>Banks can report farm emissions from estimates, and a competitor, Ruminati, already works with several of them.</li>
+      <li>A leading livestock lender has its own tracking tool, and the losses we found are small.</li>
+      <li>The herd check still works. What would restart the project: one lender paying for 20 checks at A$150.</li></ul>`, { icon: "scale", cls: "mt-l" })}
     ${card("h-cmp", "How it compares", "The evidence layer: multi-source reconciliation, hash-verifiable packs, PCAF uplift, a portfolio view and deforestation evidence.", `
       <div class="tablewrap" role="region" aria-label="Comparison" tabindex="0"><table class="compare" style="min-width:760px"><thead><tr><th>Capability</th><th>AgriWebb GAF report</th><th>Ruminati</th><th>CSIRO FarmPrint</th><th>Carcase-data proxy</th><th class="us">HerdProof</th></tr></thead>
       <tbody>${top5("compare", rows).map(r => `<tr><td>${r[0]}</td>${r.slice(1, 5).map(c => `<td>${c}</td>`).join("")}<td class="us">${r[5]}</td></tr>`).join("")}</tbody></table></div>
