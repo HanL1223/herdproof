@@ -45,6 +45,8 @@ Plain wording to start from. A lawyer must check it first.
 >
 > ☐ **Group results.** HerdProof may use the same numbers in results for groups of 5 or more farms, and may be paid for those results. It will never sell my own numbers.
 >
+> ☐ **Follow-up.** HerdProof may keep my contact details and receipt number in a separate list, only to ask me how a gap was settled. It deletes them when I ask.
+>
 > We remove these details, but no method is perfect. We keep a scrambled code with your numbers, so we can find and delete them. The key to that code is in a separate file. If you change your mind, we delete your check and your numbers and stop using them. Models already trained and group results already shared cannot be undone.
 
 Leave the NLIS report out of Form 2 uses unless ISC, which runs NLIS, agrees in writing.
@@ -59,6 +61,6 @@ Leave the NLIS report out of Form 2 uses unless ISC, which runs NLIS, agrees in 
 | 4 | | | | |
 | 5 | | | | |
 
-Keep the checks a farmer agreed to with `herdproof herd add`, and record how each gap was settled with `herdproof herd outcome` ([commands](ENGINEERING.md#commands)). Use the farm's PIC in the `farm` column; only a scrambled code is stored. To change their mind, a farmer sends the receipt. After `herd withdraw`, also delete the farm's row from your CSV file.
+Keep the checks a farmer agreed to with `herdproof herd add`, and record how each gap was settled with `herdproof herd outcome` ([commands](ENGINEERING.md#commands)). Use the farm's PIC in the `farm` column; only a scrambled code is stored. To change their mind, a farmer sends the receipt. Within 90 days, delete the CSV rows and the NLIS report. After `herd withdraw`, also delete the farm's row from your CSV file.
 
 Keep real names and farm numbers out of this repo.

@@ -48,7 +48,9 @@ def connect(path: Path) -> sqlite3.Connection:
         key_file.write_text(secrets.token_hex(32))
     if not key_file.exists():
         raise ValueError(f"The register's key file is missing: {key_file}")
-    key = key_file.read_text().encode()
+    key = key_file.read_text().strip().encode()
+    if not key:
+        raise ValueError(f"The key file is empty: {key_file}")
     con = sqlite3.connect(path)
     path.chmod(0o600)
     con.execute("pragma secure_delete = on")  # deleted records are wiped from the file, not only unlinked
@@ -72,6 +74,8 @@ def add(
     """Store one consented check and return the receipt the farmer uses to change their mind."""
     if not (consent.learning or consent.group_results):
         raise ValueError("the farmer did not agree to keep it")
+    if not farm.strip() or not counted_on.strip():
+        raise ValueError("farm and counted_on are needed")
     if region not in REGIONS:
         raise ValueError(f"region must be one of: {', '.join(REGIONS)}")
     if reason not in REASONS:

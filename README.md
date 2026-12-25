@@ -102,7 +102,7 @@ flowchart LR
 ```
 
 1. **Form 1 covers one check for one lender.** It lets the lender see the totals, any gap and the farmer's reasons. We delete the numbers and the report within 90 days, unless the farmer agrees to more.
-2. **Form 2 is optional and separate.** It has two choices: let HerdProof learn from the numbers, and count them in group results of 5 or more farms, which we may be paid for.
+2. **Form 2 is optional and separate.** It has three choices: let HerdProof learn from the numbers, count them in group results of 5 or more farms, which we may be paid for, and let us ask later how a gap was settled.
 3. **The lender is never told** what the farmer chose on form 2, so there is less pressure to say yes.
 4. **Farmers can change their mind.** We then delete their check and their numbers. The lender may keep a report it already has, and models already trained or group results already shared cannot be undone.
 
@@ -195,7 +195,7 @@ If no lender has paid by 31 March 2027 (proposed), we decide whether to carry on
 
 - **Few dependencies in the core.** The check and register use only Python's standard library.
 - **Consent is a log, not a switch.** In the wider demo every yes and no is stored, and lender access follows the latest one.
-- **Two forms, two choices.** The farmer's answer on form 2 never reaches the lender.
+- **Two separate forms.** The farmer's answer on form 2 never reaches the lender.
 - **AI never makes a number.** It may reword facts already in a report. If it fails, a template does the job.
 - **Emissions reports carry a fingerprint** that shows accidental or simple changes. They are not signed yet, and herd check reports have none.
 

@@ -81,6 +81,7 @@ flowchart TB
 | The NLIS report is typed in by hand | We have not seen a real one | First paid check: read the file directly |
 | No protection against an edited report | A farmer could change the download | Today the lender watches the download. Later, licensed NLIS access |
 | Register is a local file | One person can run 20 checks with it | Before a second person needs access |
+| The 90-day deletion is a manual step | Few checks, so a calendar reminder is enough | Before the second lender |
 | No model is trained | There is no real data | After enough farms agree |
 | Checks are run by hand | Automatic checks on GitHub need the founder's yes | Before a second engineer joins |
 | Packs are hashed, not signed | The emissions product is not being sold | Before anyone relies on one |
