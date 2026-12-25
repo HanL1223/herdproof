@@ -68,7 +68,7 @@ def _forbidden(_, exc: services.ConsentRequired) -> JSONResponse:
 
 
 class ConsentRequest(BaseModel):
-    purpose: str = Field(examples=["lender_share:L1", "regional_benchmark", "processor_cohort"])
+    purpose: str = Field(examples=["lender_share:L1", "regional_benchmark", "processor_cohort", "model_training"])
     scopes: list[str] = ["footprint", "reconciliation", "deforestation"]
 
 

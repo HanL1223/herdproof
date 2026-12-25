@@ -6,7 +6,7 @@ Source status checked 1 Dec 2026. Access terms, other holders and edge cases wer
 
 | Source | Status | What you need |
 |---|---|---|
-| Digital Earth Australia (DEA) | **Works now** | Nothing: open data, no key, free |
+| Digital Earth Australia (DEA) | **Open, but off until 5 January 2027** | Nothing: open data, no key, free |
 | AgriWebb | **Client built, needs credentials from AgriWebb** | An API key or Marketplace partner access |
 | ISC NLIS | **Not built: needs an NLIS licence and the API spec** | Developer Portal registration and ISC approval |
 | Cibo Labs | **Not built: needs a commercial licence** | A data agreement with Cibo Labs |
@@ -34,7 +34,7 @@ Real data is attached to an existing demo farm id (for example `F001`, the hero 
 
 To go back to the all-synthetic demo, run `uv run herdproof build`. `data/` is git-ignored, but `demo/index.html` is committed: after an `export-demo` with real data, do not commit it unless the grazier has agreed (run `build` and `export-demo` again, or `git checkout demo/index.html`).
 
-## 1. Digital Earth Australia: works now
+## 1. Digital Earth Australia: no key needed
 
 **What it gives you, per calendar year, inside the property boundary:**
 
@@ -100,7 +100,7 @@ uv run --env-file .env herdproof pull-live --source agriwebb dea --farm F001 --a
 
 **Limits.** Rate limits are not published, but the token endpoint documents HTTP 429. The client sends at most 5 requests a second, retries 429 and 5xx with backoff, and honours `Retry-After`. Refresh tokens are single use: reusing one revokes every token for the integration. The client therefore takes an access token and does not refresh it itself. Production should rotate refresh tokens in a secrets store.
 
-**Data terms that matter.** The farmer's "Allow access" lets HerdProof compute that farmer's own results. It is **not** a right to resell, pool or benchmark the data. AgriWebb's partner terms on reuse and aggregation are not public. Before using AgriWebb data in regional benchmarks, processor cohorts or anything shown to a third party, get AgriWebb's written agreement as well as the grazier's separate HerdProof consent. AgriWebb updated its customer agreement on 25 Feb 2026 and is not on the Australian Farm Data Code register of certified providers (Dec 2026).
+**Data terms that matter.** The farmer's "Allow access" lets HerdProof compute that farmer's own results. It is **not** a right to resell, pool or benchmark the data. AgriWebb's partner terms on reuse and aggregation are not public. Before using AgriWebb data in regional benchmarks, processor cohorts, model training or anything shown to a third party, get AgriWebb's written agreement as well as the grazier's separate HerdProof consent. AgriWebb updated its customer agreement on 25 Feb 2026 and is not on the Australian Farm Data Code register of certified providers (Dec 2026).
 
 **Known gap.** The NLIS ID is taken from the animal's active tag of type `nlis` (`tags { type vid state }`). Check this against a real herd in staging, because tag practice varies between farms.
 
