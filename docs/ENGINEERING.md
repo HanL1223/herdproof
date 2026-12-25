@@ -35,6 +35,7 @@ The random comparison was a one-off run. The repo keeps a small test set in `tes
 - **No figure from the NLIS report is kept,** because ISC has not agreed to that use.
 - **The key is a separate file,** readable by one user. Today it must sit beside the register, so protect the whole folder. Someone holding both could test guesses at a farm.
 - **Always use the farm's PIC** in the `farm` column. Only its code is stored. Spacing and capitals do not matter, but two different spellings count as two farms.
+- **Follow-up contacts are a separate list,** kept by hand outside the register. The receipt number links a farmer to their record, so store the list apart. Delete the entry once the gap is settled or the farmer asks.
 - **Region is a state or territory,** checked against a fixed list.
 - **Withdrawing** deletes every check of that farm and wipes it from the file.
 - **Group results** need 5 different farms in a state and count each farm once, by the check added last.

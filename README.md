@@ -118,7 +118,7 @@ Each result we keep joins up facts that sit in different places today:
 | The **reason** for each gap, such as cattle grazing on other land | Only the farmer can tell us |
 | How the gap was **settled** | Not in NLIS or farm software, as far as we know |
 
-We never keep a name, farm code (PIC), tag number, exact place, lender or any figure from the official report. Farmers can still share their own data with anyone. Only the collection is ours. More in the [data plan](docs/DATA_PLAN.md).
+The register never holds a name, farm code (PIC), tag number, exact place, lender or any figure from the official report. If a farmer ticks the follow-up box, their contact details and receipt number sit in a separate list, used only to ask how a gap was settled. Farmers can still share their own data with anyone. Only the collection is ours. More in the [data plan](docs/DATA_PLAN.md).
 
 ### How it grows
 

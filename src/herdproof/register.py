@@ -33,7 +33,7 @@ create table if not exists records (
 
 @dataclass(frozen=True)
 class Consent:
-    """The two boxes on Form 2. Both start unticked."""
+    """The two boxes on Form 2 that let a check be kept. Both start unticked."""
 
     learning: bool = False
     group_results: bool = False

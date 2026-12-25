@@ -45,7 +45,7 @@ Plain wording to start from. A lawyer must check it first.
 >
 > ☐ **Group results.** HerdProof may use the same numbers in results for groups of 5 or more farms, and may be paid for those results. It will never sell my own numbers.
 >
-> ☐ **Follow-up.** HerdProof may keep my contact details and receipt number in a separate list, only to ask me how a gap was settled. It deletes them when I ask.
+> ☐ **Follow-up.** HerdProof may keep my contact details and receipt number in a separate list, only to ask me how a gap was settled. It deletes them once the gap is settled, or sooner if I ask.
 >
 > We remove these details, but no method is perfect. We keep a scrambled code with your numbers, so we can find and delete them. The key to that code is in a separate file. If you change your mind, we delete your check and your numbers and stop using them. Models already trained and group results already shared cannot be undone.
 
