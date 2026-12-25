@@ -496,6 +496,7 @@ footer.site .btn { margin-top: 12px; }
 }
 .asks { list-style: decimal; margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
 .summary { width: 100%; padding: 12px; border: 1px solid var(--line-2); border-radius: 12px; background: transparent; color: inherit; font: inherit; font-size: 13px; resize: vertical; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; } .picks [aria-pressed=true] { background: var(--lime); color: var(--lime-ink); border-color: var(--lime-line); }
 .herd-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
 .herd-form label { display: grid; gap: 6px; align-content: space-between; font-size: 13px; color: var(--ink-2); }
 .herd-form input { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: transparent; color: inherit; font: inherit; }
@@ -522,7 +523,7 @@ footer.site .btn { margin-top: 12px; }
     <header class="topbar" id="topbar"></header>
     <main id="main" tabindex="-1"><div id="view"></div></main>
     <footer class="site">
-      <p><b>Synthetic demo data.</b> HerdProof demo v0.1: 56 farms from a seeded generator, with fixtures shaped like the AgriWebb GraphQL, ISC NLIS and satellite pasture APIs. Reporting period <span id="period"></span>; data as at <span id="asat-long"></span>.</p>
+      <p><b>Made-up farms, real averages.</b> The 56 farms, their lenders and their loans are made up, in the format of the AgriWebb, NLIS and satellite services. The herd check starts from real average farm figures: ABARES Farm Data Portal, CC BY 4.0. Reporting period <span id="period"></span>; data as at <span id="asat-long"></span>.</p>
       <p>Footprints use a simplified port of the GAF beef method and are not a certified calculation. Names of farms, lenders and processors are fictional.</p>
       <p>Emission equations and constants adapted from the AIA Environmental Accounting Platform emissions-calculators (Agricultural Innovation Australia, CC BY 4.0). Unofficial derivative, not validated by AIA.</p>
       <button class="btn sm" data-action="reset">Reset demo</button>
@@ -545,6 +546,7 @@ const initialState = () => ({
   // The demo starts disconnected, so no consent is active until the grazier grants it.
   consent: { lender: false, benchmark: false, processor: false, training: false }, receipts: [],
   invited: [], heroRevoked: false, open: new Set(), more: new Set(), q: "", side: false, collapsed: false,
+  farm: "QLD", story: "short", // where the herd check starts
 });
 let state = initialState();
 
@@ -813,13 +815,13 @@ function renderChrome() {
         ${Object.entries(ROLES).map(([k, r]) => `<button role="menuitemradio" aria-checked="${k === role}" data-role="${k}">${ic(r.icon)}<span>${r.label}<small>${r.desc}</small></span></button>`).join("")}</div></div>
     ${ctx ? `<div class="ctx">${ctx}</div>` : ""}
     <span class="sp"></span>
-    <span class="pill-btn static demo-chip">Synthetic demo · 56 farms · ${esc(DATA.meta.period.label)}</span>
+    <span class="pill-btn static demo-chip">Demo · 56 made-up farms · ${esc(DATA.meta.period.label)}</span>
     <div class="dd"><button class="pill-btn" data-menu="config" aria-haspopup="menu" aria-expanded="false" aria-controls="config-menu" aria-label="Configuration"><span class="lbl">Configuration</span>${ic("gear", 15)}</button>
       <div class="menu right" id="config-menu" role="menu" aria-label="Configuration" hidden><p class="group">Appearance</p>
         <button role="menuitemradio" aria-checked="${!dark}" data-action="theme" data-theme-to="light">${ic("sun")}<span>Light</span></button>
         <button role="menuitemradio" aria-checked="${dark}" data-action="theme" data-theme-to="dark">${ic("moon")}<span>Dark</span></button>
         <div class="sep"></div>${mi('data-action="reset"', "reset", "Reset demo", "Back to step 1 with nothing connected")}
-        <div class="sep"></div><p class="info">Synthetic demo data for 56 farms · reporting period ${esc(DATA.meta.period.label)} · as at ${esc(asAt)} · seed ${esc(DATA.meta.seed)}</p></div></div>
+        <div class="sep"></div><p class="info">56 made-up farms · reporting period ${esc(DATA.meta.period.label)} · as at ${esc(asAt)} · seed ${esc(DATA.meta.seed)}</p></div></div>
     <div class="dd"><button class="pill-btn" data-menu="export" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu" aria-label="Export"><span class="lbl">Export</span>${ic("share", 15)}</button>
       <div class="menu right" id="export-menu" role="menu" aria-label="Export" hidden>
         ${state.persona === "grazier" ? mi(`data-pack="grazier"${state.connected.agriwebb ? "" : ' aria-disabled="true"'}`, "seal", "Open sealed report", state.connected.agriwebb ? "Printable, hash-verifiable grazier report" : "Connect AgriWebb first") : ""}
@@ -1111,6 +1113,28 @@ function processorView() {
 const HERD_FIELDS = [["opening", "Cattle at the start of the year", 620], ["births", "Calves born and marked", 240], ["purchases", "Bought", 60], ["deaths", "Died", 12], ["sales", "Sold", 260],
   ["declared", "Cattle the farmer told the lender about", 700], ["date", "Date of the declared count", "2026-06-30"], ["on", "Came onto the farm (official report)", 60], ["off", "Left the farm (official report)", 290],
   ["away", "Cattle away on other land", 0], ["value", "Value per animal, A$", 1500]];
+/* Real averages for one beef farm in 2024-25, from ABARES farm surveys (Farm Data Portal, CC BY 4.0). herd = June 2024.
+   calves = cows in June 2024 x calves marked per 100 cows in 2024-25. price = cattle sale income / cattle sold, to the nearest A$10. */
+const ABARES = "https://www.agriculture.gov.au/abares/data/farm-data-portal";
+const FARMS = {
+  QLD: { name: "Queensland", herd: 1320, calves: 419, bought: 84, sold: 405, price: 1640 },
+  NSW: { name: "New South Wales", herd: 389, calves: 158, bought: 42, sold: 194, price: 1540 },
+  VIC: { name: "Victoria", herd: 312, calves: 136, bought: 16, sold: 177, price: 1560 },
+  WA: { name: "Western Australia", herd: 1236, calves: 427, bought: 18, sold: 383, price: 1260 },
+  SA: { name: "South Australia", herd: 772, calves: 294, bought: 26, sold: 315, price: 1390 },
+  TAS: { name: "Tasmania", herd: 649, calves: 229, bought: 30, sold: 217, price: 1660 },
+  NT: { name: "Northern Territory", herd: 10338, calves: 3550, bought: 174, sold: 2130, price: 1410 } };
+// Made-up stories on top of the real averages. x is 8% of the herd.
+const STORIES = {
+  match: ["Everything matches", (n, x) => n],
+  away: ["Cattle on other land", (n, x) => ({ ...n, off: n.sales + x, away: x })],
+  missed: ["A sale nobody wrote down", (n, x) => ({ ...n, off: n.sales + x })],
+  short: ["More cattle claimed than there are", (n, x) => ({ ...n, declared: n.declared + x })] };
+function realFarm(state_, story) {
+  const f = FARMS[state_], deaths = Math.round(f.herd * 0.02), n = { opening: f.herd, births: f.calves, purchases: f.bought, deaths, sales: f.sold, date: "2025-06-30", on: f.bought, off: f.sold, away: 0, value: f.price };
+  return STORIES[story][1]({ ...n, declared: f.herd + f.calves + f.bought - deaths - f.sold }, Math.round(f.herd * 0.08));
+}
+const picker = (label, key, list, on) => `<div class="picks" role="group" aria-label="${label}">${list.map(([k, t]) => `<button type="button" class="btn sm" id="pick-${key}-${k}" data-${key}="${k}" aria-pressed="${on === k}">${t}</button>`).join("")}</div>`;
 const herdSlack = (a, b) => Math.max(2, 0.02 * Math.max(a, b)); // 2%, at least 2 cattle (provisional)
 function herdCheck(h) {
   const base = h.opening + h.births - h.deaths, expected = base + h.purchases - h.sales;
@@ -1151,7 +1175,7 @@ function herdResult() {
     : herd.ok && moved.ok ? `The total ${herd.diff || moved.diff ? "is close" : "matches"}. Some cattle moves need explaining.`
     : herd.ok ? "The lender's number fits the farm's records, but not the official report."
     : c.gap > 0 ? `The lender was told about ${fmt(c.gap)} more cattle than the farm's records explain, ${worth(c.gap)}.` : `The farm's records show ${fmt(-c.gap)} more cattle than the lender was told about.`;
-  const moves = moved.ok ? "" : moved.diff > 0 ? `Using the official report instead, the gap is ${fmt(moved.diff)} cattle, ${worth(moved.diff)}.` : `The official report points to ${fmt(-moved.diff)} more cattle than the lender was told about.`;
+  const moves = moved.ok ? "" : moved.diff === herd.diff && herd.diff > 0 ? "The official report shows the same gap." : moved.diff > 0 ? `Using the official report instead, the gap is ${fmt(moved.diff)} cattle, ${worth(moved.diff)}.` : `The official report points to ${fmt(-moved.diff)} more cattle than the lender was told about.`;
   const bare = herdCheck({ ...h, away: 0 }).checks, hidden = c.checks.some((x, i) => x.ok && !bare[i].ok); // does "away" explain a gap?
   const away = hidden ? `Without the ${fmt(h.away)} cattle away, there would be a gap. Ask for proof of where they are.` : "";
   return card("h-herd-out", open ? `${open} of 4 checks need a question` : hidden ? "No gap, if the cattle away are confirmed" : biggest ? "Close, but not the same" : "No gaps found in these numbers", open ? "A gap is a question to ask, not proof of wrongdoing." : "", `<p>${line}</p>${[moves, away].filter(Boolean).map(x => `<p class="mt">${x}</p>`).join("")}
@@ -1161,12 +1185,21 @@ function herdResult() {
     <details class="more mt"><summary><span>Show a summary to send</span></summary><div class="more-body"><textarea class="summary" rows="10" readonly aria-label="Herd check summary">${esc(herdSummary(h, c, [line, moves, away].filter(Boolean).join(" "), asks))}</textarea></div></details>`, { icon: "scale", cls: "mt-l" });
 }
 function herdView() {
-  state.herd ??= Object.fromEntries(HERD_FIELDS.map(([k, , v]) => [k, v]));
+  state.herd ??= realFarm(state.farm, state.story);
+  const f = FARMS[state.farm], small = state.farm === "small";
   return `${hero("scale", "Herd check · works now, no account needed", "Do the herd numbers *add up*?",
       `Type in the farmer's cattle numbers and the official movement report. HerdProof shows ${hi("any gap and what to ask")}.`)}
-    ${card("h-herd-in", "Farm and loan numbers", "Made-up example. Change any number.", `<div class="herd-form">${HERD_FIELDS.map(([k, label]) => `<label for="herd-${k}">${label}<input id="herd-${k}" ${k === "date" ? 'type="date"' : 'type="number" min="0" step="1" inputmode="numeric"'} data-herd="${k}" value="${esc(state.herd[k])}"></label>`).join("")}</div>
-      <p class="small muted mt">Count everything from the start of the year to the date of the declared count. "Away" means moved off this year but not sold. Numbers stay in this browser.</p>`, { icon: "db" })}
+    ${card("h-herd-real", "Start from a real average farm", "Pick a state, then a story. The boxes below fill in.", `
+      ${picker("State", "farm", [...Object.entries(FARMS).map(([k, v]) => [k, v.name]), ["small", "Small made-up farm"]], state.farm)}
+      ${small ? "" : picker("Story", "story", Object.entries(STORIES).map(([k, v]) => [k, v[0]]), state.story)}
+      <p class="small mt">${small ? "Everything here is made up. This is the example used in our guide." : `<b>Real:</b> the average beef farm in ${f.name}, 2024–25: starting herd, calves, cattle bought, cattle sold and price. <b>Made up:</b> deaths (2%), the official report and what the lender was told.`}</p>`, { icon: "pin" })}
+    ${card("h-herd-in", "Farm and loan numbers", "Change any number.", `<div class="herd-form">${HERD_FIELDS.map(([k, label]) => `<label for="herd-${k}">${label}<input id="herd-${k}" ${k === "date" ? 'type="date"' : 'type="number" min="0" step="1" inputmode="numeric"'} data-herd="${k}" value="${esc(state.herd[k])}"></label>`).join("")}</div>
+      <p class="small muted mt">Count everything from the start of the year to the date of the declared count. "Away" means moved off this year but not sold. Numbers stay in this browser.</p>`, { icon: "db", cls: "mt-l" })}
     <div id="herd-result" aria-live="polite">${herdResult()}</div>
+    <div class="mt-l">${kpis([{ icon: "scale", label: "Cattle on an average beef farm", value: "871", note: "June 2025. A count that is 5% out is 44 cattle" },
+      { icon: "receipt", label: "Average price per animal sold", value: "A$1,570", note: "2024–25. So 44 cattle are worth about A$69,000" },
+      { icon: "pin", label: "Cattle that leave without being sold", value: "1 in 8", note: "They are transferred to other land. So a gap often has an innocent reason" }])}</div>
+    <p class="small muted mt">Real figures. Source: <a href="${ABARES}" target="_blank" rel="noopener">ABARES Farm Data Portal</a>, CC BY 4.0; averages, calves and prices worked out by us. These are survey averages, so some are rough, above all cattle bought in small states.</p>
     ${card("h-herd-lim", "What this can and cannot show", "", `<ul class="bul"><li>It compares numbers. It does not count cattle; only a person or a drone on the farm can.</li>
       <li>The official report comes from NLIS, the national record of livestock moves. It also lists cattle moved between a farmer's own farms or to rented land, so a gap can be innocent.</li>
       <li>New calves are not in the official report until they are tagged or moved.</li>
@@ -1417,6 +1450,11 @@ document.addEventListener("click", async e => {
   else if (d.packFarm) { state.side = false; syncSide(); showPack(portfolio(state.lenderId).packs[d.packFarm]); }
   else if (d.goto) { go(d.goto); }
   else if (d.step) { hideToast(); setStep(+d.step); render("#view h1"); window.scrollTo(0, 0); }
+  else if (d.farm || d.story) {
+    Object.assign(state, d.farm ? { farm: d.farm } : { story: d.story });
+    state.herd = state.farm === "small" ? Object.fromEntries(HERD_FIELDS.map(([k, , v]) => [k, v])) : realFarm(state.farm, state.story);
+    render(`#${t.id}`);
+  }
   else if (d.action === "dismiss") hideToast();
   else if (d.action === "side") toggleSide();
   else if (d.action === "switch") { if (drawerMQ.matches && state.side) toggleSide(); toggleMenu("persona"); }
