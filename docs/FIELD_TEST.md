@@ -1,6 +1,6 @@
 # HerdProof field test kit
 
-> Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027 (proposed), close the project.
+> Active. The job now is five 15-minute calls to small livestock lenders. We go on if one pays for 20 checks, and then orders again. If none has paid by 31 March 2027 (proposed), we decide whether to carry on.
 
 ## 1. Who to call
 
@@ -41,7 +41,7 @@ Plain wording to start from. A lawyer must check it first.
 
 > Say yes or no to each one. You can change your mind. Your answer does not change your check, and we will not tell your lender what you chose.
 >
-> ☐ **Learning.** HerdProof may keep my cattle numbers and my reasons for any gap, and use them to train its own computer models, without my name, PIC, tag numbers or exact location. We keep only my region.
+> ☐ **Learning.** HerdProof may keep my cattle numbers, my reasons for any gap and how it was settled, and use them to train its own computer models, without my name, PIC, tag numbers or exact location. We keep only my region.
 >
 > ☐ **Group results.** HerdProof may use the same numbers in results for groups of 5 or more farms, and may be paid for those results. It will never sell my own numbers.
 >
@@ -58,5 +58,7 @@ Leave the NLIS report out of Form 2 uses unless ISC, which runs NLIS, agrees in 
 | 3 | | | | |
 | 4 | | | | |
 | 5 | | | | |
+
+Keep the checks a farmer agreed to with `herdproof herd add`, and record how each gap was settled with `herdproof herd outcome` ([commands](ENGINEERING.md#commands)). To change their mind, a farmer sends the receipt.
 
 Keep real names and farm numbers out of this repo.

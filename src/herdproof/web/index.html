@@ -1188,6 +1188,7 @@ function howView() {
   return `${hero("flow", "How it works", "Four steps, starting with *a yes*",
       `The farmer's own numbers are the main source. ${hi("Open satellite data and APIs only help us start and support the check")}.`)}
     <ol class="features">${steps.map(([i, t, s], n) => `<li class="card feature"><span class="ti-sm" aria-hidden="true">${ic(i, 15)}</span><b>${n + 1}. ${esc(t)}</b><p>${esc(s)}</p></li>`).join("")}</ol>
+    ${uniqueData()}
     ${det("engineers", "For engineers", `
     <div class="flow" role="group" aria-label="Architecture: sources to HerdProof to buyers">
       ${card("h-in", "Consented inputs", "Dashed: a form the grazier fills in, not an API.", `<ul class="boxes">${srcs.map(box).join("")}</ul>`, { icon: "plug" })}
@@ -1208,7 +1209,13 @@ function howView() {
     </tbody></table>`, { icon: "lock", cls: "mt-l" })}`, "mt-l")}`;
 }
 
-const RESTART_RULE = "Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027 (proposed), close the project.";
+const NEXT_STEP = "The job now is five 15-minute calls to small livestock lenders. We go on if one pays for 20 checks, and then orders again. If none has paid by 31 March 2027 (proposed), we decide whether to carry on.";
+const uniqueData = () => card("h-unique", "The data only we would have", "If the farmer says yes on a separate form, each check adds one record. The lender is never told their answer.",
+  `<div class="tablewrap"><table><thead><tr><th>We keep</th><th>Who else has it?</th></tr></thead><tbody>
+    <tr><td>What the lender was <b>told</b>, against what the farm's records <b>explain</b></td><td>Each lender sees only its own loans</td></tr>
+    <tr><td>The <b>reason</b> for each gap</td><td>Only the farmer can tell us</td></tr>
+    <tr><td>How the gap was <b>settled</b></td><td>Not in the official system or farm software, as far as we know</td></tr></tbody></table></div>
+  <p class="small mt">We never keep a name, farm code, tag number, exact place, lender or any figure from the official report. The list is empty today.</p>`, { icon: "db", cls: "mt-l" });
 
 const SOURCES = [
   ["Livestock lending A$7B (2022)", "https://www.beefcentral.com/news/livestock-financier-stockco-australia-bought-by-nzs-heartland-group/"],
@@ -1250,8 +1257,8 @@ function whyView() {
     ["Purpose-bound consent and k-anonymous pooling", P("in-app"), P("partial"), N, "n/a", Y],
   ];
   return `${hero("spark", "Why HerdProof", "Many free tools work out farm pollution. *Few check* if the numbers are true.",
-      "HerdProof checks the cattle numbers. No lender has paid for that yet, so the project is paused.")}
-    ${card("h-review", "Paused, 24 December 2026", RESTART_RULE, `<ul class="bul">
+      "HerdProof checks the cattle numbers. No lender has paid for that yet. Finding out if one will is our job now.")}
+    ${card("h-review", "Active: testing if lenders will pay", NEXT_STEP, `<ul class="bul">
       <li>Big livestock lenders can already see cattle movements for themselves, and the losses we found are small.</li>
       <li>At A$300 a check, A$240 is left after costs. One founder would need 500 checks a year; two people would need 1,250. If a check costs us A$120, that becomes 667 and 1,667.</li>
       <li>500 or 1,250 checks is 21% or 54% of the borrowers we could reach, if only 1 in 10 is with a lender that needs us. That is hard.</li></ul>

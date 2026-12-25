@@ -1,0 +1,5 @@
+farm,counted_on,region,opening,births,purchases,deaths,sales,declared,moved_on,moved_off,away,reason,learning,group_results
+Farm A,2026-06-30,Central Queensland,620,240,60,12,260,700,60,290,0,unexplained,yes,yes
+Farm B,2026-06-30,Central Queensland,300,120,0,4,110,306,0,110,0,none,yes,no
+Farm C,2026-06-30,Gippsland,500,200,40,10,200,530,40,280,80,agistment,no,no
+Farm D,2026-06-30,Gippsland,0,0,0,0,0,0,0,0,0,none,yes,yes

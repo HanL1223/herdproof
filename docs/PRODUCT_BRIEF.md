@@ -2,7 +2,7 @@
 
 > Consented herd and land data that turns Australian cattle graziers' records into **reconciled, assurance-ready (not assured) Scope 3 evidence packs for lender review**, for ag lenders and beef buyers.
 
-> **Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027 (proposed), close the project.** The current plan, prices and reasons are in the [business review](BUSINESS_REVIEW.md). This brief describes the earlier emissions product and is kept for reference.
+> **Active. The job now is five 15-minute calls to small livestock lenders. We go on if one pays for 20 checks, and then orders again. If none has paid by 31 March 2027 (proposed), we decide whether to carry on.** The current plan, prices and reasons are in the [business review](BUSINESS_REVIEW.md). This brief describes the earlier emissions product and is kept for reference.
 
 ## Background: why this exists
 
@@ -99,7 +99,7 @@ From public information, Nov 2026 (sources below).
 
 ## 8. What must be true
 
-Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027 (proposed), close the project.
+Active. The job now is five 15-minute calls to small livestock lenders. We go on if one pays for 20 checks, and then orders again. If none has paid by 31 March 2027 (proposed), we decide whether to carry on.
 
 1. Lenders must pay. Estimates may stay good enough for emissions reports: ASIC's 2026 guidance stresses proportionality over precision for Scope 3, and NAB's discount program accepts baselines from free calculators.
 2. Farmers must agree.

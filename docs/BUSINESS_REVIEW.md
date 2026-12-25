@@ -1,12 +1,12 @@
 # HerdProof business review
 
-A sceptical outsider's review from public sources, updated 24 December 2026. No lender or farmer has been interviewed and nobody has paid. Numbers marked *assumed* are guesses to test.
+A sceptical outsider's review from public sources, updated 25 December 2026. No lender or farmer has been interviewed and nobody has paid. Numbers marked *assumed* are guesses to test.
 
 ## Verdict
 
-**Still paused.** On our guesses, each check would make money. We found no proof that enough lenders would buy it.
+**Active, with demand unproven.** On our guesses, each check would make money. We found no proof that enough lenders would buy it, so the next step is to ask them. A sceptical reader would call this a weak bet until one pays.
 
-> Paused means no building and no spending. The one job left is five 15-minute calls to lenders. If no lender pays for 20 checks by 31 March 2027 (proposed), close the project.
+> Active. The job now is five 15-minute calls to small livestock lenders. We go on if one pays for 20 checks, and then orders again. If none has paid by 31 March 2027 (proposed), we decide whether to carry on.
 
 ## Who might pay?
 
@@ -62,7 +62,7 @@ The first row looks easy. The others are closer to the truth, and they are hard.
 
 1. **Before the first paid check:** ask ISC in writing whether totals from a farmer's own NLIS report may go to a lender. Get an ABN (Australian Business Number; free) and an insurance quote. Without an ABN, a business paying us more than A$75 [generally has to hold back tax at the top rate][ato].
 2. **The trial:** 20 checks at A$300 is A$6,000, and A$4,800 after costs. This proves interest, not a business.
-3. **Before building anything:** the same lender must order again.
+3. **Before building more:** the same lender must order again.
 
 [terms]: https://stockco.com.au/wp-content/uploads/2025/05/StockCo-MLA-Terms-and-Conditions-2025-04-30.pdf
 [nonbank]: https://www.farmweekly.com.au/story/8847603/how-the-rise-of-non-bank-finance-has-affected-the-cattle-market/
