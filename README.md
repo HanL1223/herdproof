@@ -19,7 +19,7 @@
 | **Our main data** | The farmer's own numbers, given with consent. They are what the paid report is made from |
 | **What APIs do** | Help only. The check needs none. Later they could collect the same numbers automatically |
 | **What only we would have** | What the lender was **told** against what the records **explain**, plus the **reason** for each gap and how it was settled |
-| **What is proven** | The sums work, on made-up farms and in 20,000 random cases |
+| **What is proven** | The sums work, on real average farm figures for seven states and territories with made-up stories, and in 20,000 random cases |
 | **What is not** | That any lender will pay. Big lenders can already check for themselves. All prices are guesses |
 
 **Next:** five 15-minute calls to small livestock lenders. We go on if one pays for 20 checks, and then orders again. If none has paid by 31 March 2027 (proposed), we decide whether to carry on.
@@ -35,7 +35,7 @@ flowchart LR
   D -. "5 or more farms" .-> S["Group results,<br/>and better checks"]
 ```
 
-**Try it now:** open the demo and choose *Herd check*.
+**Try it now:** open the demo and choose *Herd check*. Pick a state to start from its real average farm, then pick a story to see what the check finds.
 
 ---
 
@@ -59,7 +59,12 @@ Australian livestock lending was [estimated at A$7 billion in 2022][beef]. Cattl
 3. **Compare both** with the number the lender was told.
 4. **Show the gap,** what it is worth, and what to ask. Innocent reasons come first, such as cattle grazing on someone else's land.
 
-**In the demo's made-up example,** the lender was told 700 cattle. The records explain 648. The other 52 are worth A$78,000 at A$1,500 each.
+**In the demo's made-up example** (choose *Small made-up farm*), the lender was told 700 cattle. The records explain 648. The other 52 are worth A$78,000 at A$1,500 each.
+
+**What real farm figures tell us.** The government's farm survey, [ABARES][abares], covers beef farms in 2024–25:
+
+- The average beef farm held 871 cattle. A count that is 5% out is 44 cattle, worth about A$69,000 at the average sale price of about A$1,570.
+- About 1 in 8 cattle that left a farm were moved to other land, not sold. So a gap often has an innocent reason, and asking first is the right approach.
 
 **Limits.** The starting herd, calves, deaths and cattle away are the farmer's own figures. We do not check them. A gap is a question, not proof of wrongdoing.
 
@@ -242,4 +247,5 @@ Market and money: linked in the [business review](docs/BUSINESS_REVIEW.md). Emis
 - Data-source access: [AgriWebb docs](https://docs.agriwebb.com) · [AgriWebb Marketplace](https://help.agriwebb.com/en/articles/6976821-agriwebb-marketplace) · [ISC API](https://www.integritysystems.com.au/about/api/) · [ISC Developer Portal](https://developer.integritysystems.com.au/get-started) · [Cibo Labs in AgriWebb](https://help.agriwebb.com/en/articles/3245061-cibolabs-integration) · [Cibo Labs products](https://www.cibolabs.com.au/products) · [DEA Land Cover](https://knowledge.dea.ga.gov.au/data/product/dea-land-cover-landsat/) · [DEA Fractional Cover Percentiles](https://knowledge.dea.ga.gov.au/data/product/dea-fractional-cover-percentiles-landsat/)
 
 [beef]: https://www.beefcentral.com/news/livestock-financier-stockco-australia-bought-by-nzs-heartland-group/
+[abares]: https://www.agriculture.gov.au/abares/data/farm-data-portal
 [terms]: https://stockco.com.au/wp-content/uploads/2025/05/StockCo-MLA-Terms-and-Conditions-2025-04-30.pdf

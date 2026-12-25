@@ -10,6 +10,7 @@ What data HerdProof uses, what only we would hold, and how consent works. Checke
 |---|---|---|---|
 | **Farmer's own cattle numbers** (main source) | The herd check, which is what we sell | Yes, with the farmer's consent | Only what the farmer reports |
 | **Farmer's own NLIS report** | Cattle moved on and off the farm | Not confirmed: ask ISC in writing before totals go to a lender | Not for training or group results until ISC agrees in writing |
+| [ABARES farm surveys](https://www.agriculture.gov.au/abares/data/farm-data-portal) | Real average herd, calves, cattle bought and sold, and price for beef farms in each state | **In use** in the demo. CC BY 4.0: commercial use is allowed with credit | Averages from a survey, not single farms. Some small-state figures are rough |
 | Digital Earth Australia satellite data | Ground and tree cover | Yes, free, with credit | Support only. Cannot see cattle |
 | Demo data | Shows the product | Yes | Made up. Never use it as evidence |
 

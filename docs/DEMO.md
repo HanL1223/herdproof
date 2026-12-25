@@ -1,6 +1,13 @@
 # The HerdProof demo, step by step
 
-[Back to the README](../README.md). The herd check is the product we want to sell. This page covers the larger emissions demo, which is a later extra.
+[Back to the README](../README.md). The herd check is the product we want to sell. To try it, open *Herd check* in the demo:
+
+1. It starts from the **real** average beef farm in Queensland: 1,320 cattle, 419 calves, 84 bought and 405 sold ([ABARES](https://www.agriculture.gov.au/abares/data/farm-data-portal), CC BY 4.0). The story is **made up**: the lender was told about 106 more cattle than the records explain, worth A$173,840.
+2. Pick **Cattle on other land**. The gap has an innocent reason, and the check asks for proof of where the cattle are.
+3. Pick **A sale nobody wrote down**. The lender's number fits the farm's records but not the official report.
+4. Change any number, or pick another state.
+
+The rest of this page covers the larger emissions demo, which is a later extra.
 
 ## What the emissions demo does
 

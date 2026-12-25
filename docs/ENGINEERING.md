@@ -20,6 +20,7 @@ The starting herd, calves, deaths and cattle away are the farmer's own figures. 
 |---|---|---|
 | Python against the demo page | Same answer on all 20,000 random herds | Both could share a design mistake |
 | Hard cases: whole herd sold, cattle away, zero and negative numbers, cancelling errors | Behave as intended, kept in `tests/` | That real farms look like this |
+| Real average farms | ABARES averages for seven states and territories (2024–25), each with four made-up stories: all 28 give the expected answer in the demo page | Averages are not single farms, and the stories are ours |
 | Digital Earth Australia (satellite) | Called on 25 Dec 2026. **The service is [switched off until 5 January 2027](https://knowledge.dea.ga.gov.au/tech-alerts/)** for the holidays, so nothing was pulled | Try again after that date |
 | AgriWebb | Client written from its public documents. **Needs a key that AgriWebb staff issue** | Not run against the real service |
 | NLIS | **Not built.** Its API details are only given to approved companies | The demo's field names are our guess |
@@ -104,6 +105,7 @@ flowchart TB
 | Consent ledger, evidence packs, hashing, verification, revocation | **Real** logic |
 | FastAPI service and access rules | **Real**, with a **demo auth stub** |
 | AI summaries | **Real** Anthropic client when a key is set; templates otherwise |
+| Starting numbers in the herd check | **Real** state averages from [ABARES](https://www.agriculture.gov.au/abares/data/farm-data-portal) farm surveys, CC BY 4.0. Calves are worked out as cows x marking rate; price as sale income / cattle sold. Deaths (2%), the official report and the declared count are made up |
 | Farm, lender and processor data | **Synthetic**: seeded generator, 56 farms in QLD, NSW, VIC and NT, 41 connected, about 22k animals and 113k records, with deliberate NLIS mismatches, phantom animals, unrecorded sales, under-mapped paddocks, post-2020 clearing and cloud gaps |
 | AgriWebb | **Mocked fixtures** shaped from AgriWebb's public GraphQL docs; a live client is built and needs AgriWebb credentials |
 | NLIS movements | **Mocked**; field names are modelled because the payload is not published |

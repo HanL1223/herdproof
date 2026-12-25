@@ -35,6 +35,8 @@ Founder alone is A$100,000 of pay plus A$20,000 for insurance, legal help, accou
 
 **How big is the market?** Australian livestock lending was [estimated at A$7 billion in 2022][beef] (the article names no source). One lender's average balance was [A$240,000 per client in 2017][stockco]. That is roughly 29,000 borrowers. If 80% is cattle, as at that lender in 2017, about 23,000 (23,333 before rounding, used for the shares below). This mixes a 2022 total with one lender's 2017 average, so it could be far out. One A$300 check a year on each would be about A$7 million.
 
+**A check against real farm counts.** [ABARES][abares] counts about 19,900 specialist beef farms, and about 30,700 when sheep-and-beef and mixed farms are added (2024–25, farms above its survey's minimum size). So 23,000 cattle borrowers would be three in four of all of them. That looks high: many farms owe nothing on their cattle. Treat 23,000 as the top end.
+
 | At A$300 a check | Founder alone | Two people |
 |---|---|---|
 | Share of all 23,000 cattle borrowers | 2.1% | 5.4% |
@@ -70,6 +72,7 @@ The first row looks easy. The others are closer to the truth, and they are hard.
 [ric]: https://www.ric.gov.au/sites/default/files/documents/Climate-Statement-FY2025-26.pdf
 [rum]: https://ruminati.com.au/products/vision
 [stockco-rum]: https://stockco.com.au/stockco-and-ruminati-join-forces-on-farm-emissions-pilot-project/
+[abares]: https://www.agriculture.gov.au/abares/data/farm-data-portal
 [beef]: https://www.beefcentral.com/news/livestock-financier-stockco-australia-bought-by-nzs-heartland-group/
 [stockco]: https://www.fiig.com.au/docs/default-source/issues/stockco-research.pdf
 [mont]: https://www.montinvest.com/investor-insights/insights/aura-private-credit-letter-to-investors-28-july-2023
