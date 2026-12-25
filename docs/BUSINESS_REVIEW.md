@@ -33,7 +33,7 @@ All prices leave out GST (Australia's 10% sales tax). Each check costs us A$60 (
 
 Founder alone is A$100,000 of pay plus A$20,000 for insurance, legal help, accounts and software (*assumed*). Two people is A$300,000 for everything (*assumed*).
 
-**How big is the market?** Australian livestock lending was [estimated at A$7 billion in 2022][beef] (the article names no source). One lender's average balance was [A$240,000 per client in 2017][stockco]. That is roughly 29,000 borrowers. If 80% is cattle, as at that lender in 2017, about 23,000. This mixes a 2022 total with one lender's 2017 average, so it could be far out. One A$300 check a year on each would be about A$7 million.
+**How big is the market?** Australian livestock lending was [estimated at A$7 billion in 2022][beef] (the article names no source). One lender's average balance was [A$240,000 per client in 2017][stockco]. That is roughly 29,000 borrowers. If 80% is cattle, as at that lender in 2017, about 23,000 (23,333 before rounding, used for the shares below). This mixes a 2022 total with one lender's 2017 average, so it could be far out. One A$300 check a year on each would be about A$7 million.
 
 | At A$300 a check | Founder alone | Two people |
 |---|---|---|

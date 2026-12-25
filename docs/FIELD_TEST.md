@@ -35,17 +35,17 @@ Plain wording to start from. A lawyer must check it first.
 
 **Form 1: the check.** Signed before the check.
 
-> I agree that HerdProof may use my cattle numbers, my NLIS report and my reasons for any gap to do one herd check for [lender]. The lender will see the herd totals and movement totals I give, any gap and my reasons. The lender pays HerdProof for the check. My lender may charge me for this check if my loan terms allow it. I can ask first. HerdProof will not sell my data or share it with anyone else. I can ask HerdProof to delete my check and my numbers. The lender may keep the report it already has.
+> I agree that HerdProof may use my cattle numbers, my NLIS report and my reasons for any gap to do one herd check for [lender]. The lender will see the herd totals and movement totals I give, any gap and my reasons. The lender pays HerdProof for the check. My lender may charge me for this check if my loan terms allow it. I can ask first. HerdProof will not sell my data or share it with anyone else. HerdProof deletes my numbers and my NLIS report within 90 days, unless I agree to more on a separate form. I can ask it to delete them sooner. The lender may keep the report it already has.
 
 **Form 2: optional.** HerdProof sends this straight to the farmer after the check. The lender is never told the answer.
 
 > Say yes or no to each one. You can change your mind. Your answer does not change your check, and we will not tell your lender what you chose.
 >
-> ☐ **Learning.** HerdProof may keep my cattle numbers, my reasons for any gap and how it was settled, and use them to train its own computer models, without my name, PIC, tag numbers or exact location. We keep only my region.
+> ☐ **Learning.** HerdProof may keep my cattle numbers, my reasons for any gap and how it was settled, and use them to train its own computer models, without my name, PIC, tag numbers or exact location. We keep only my state or territory.
 >
 > ☐ **Group results.** HerdProof may use the same numbers in results for groups of 5 or more farms, and may be paid for those results. It will never sell my own numbers.
 >
-> We remove these details, but no method is perfect. We keep a private code, stored separately, so we can find and delete your numbers. If you change your mind, we delete your check and your numbers and stop using them. Models already trained and group results already shared cannot be undone.
+> We remove these details, but no method is perfect. We keep a scrambled code with your numbers, so we can find and delete them. The key to that code is in a separate file. If you change your mind, we delete your check and your numbers and stop using them. Models already trained and group results already shared cannot be undone.
 
 Leave the NLIS report out of Form 2 uses unless ISC, which runs NLIS, agrees in writing.
 
@@ -59,6 +59,6 @@ Leave the NLIS report out of Form 2 uses unless ISC, which runs NLIS, agrees in 
 | 4 | | | | |
 | 5 | | | | |
 
-Keep the checks a farmer agreed to with `herdproof herd add`, and record how each gap was settled with `herdproof herd outcome` ([commands](ENGINEERING.md#commands)). To change their mind, a farmer sends the receipt.
+Keep the checks a farmer agreed to with `herdproof herd add`, and record how each gap was settled with `herdproof herd outcome` ([commands](ENGINEERING.md#commands)). Use the farm's PIC in the `farm` column; only a scrambled code is stored. To change their mind, a farmer sends the receipt. After `herd withdraw`, also delete the farm's row from your CSV file.
 
 Keep real names and farm numbers out of this repo.

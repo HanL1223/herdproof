@@ -17,7 +17,7 @@ def con(tmp_path: Path) -> sqlite3.Connection:
 
 
 def keep(con: sqlite3.Connection, farm: str, consent: Consent = BOTH, on: str = "2026-06-30") -> str:
-    return register.add(con, HERD, consent, farm, on, "Gippsland", "agistment")
+    return register.add(con, HERD, consent, farm, on, "VIC", "agistment")
 
 
 def test_nothing_is_kept_without_a_yes(con: sqlite3.Connection) -> None:
@@ -63,6 +63,27 @@ def test_withdraw_deletes_every_check_of_the_farm(con: sqlite3.Connection) -> No
     keep(con, "Farm 2")
     assert register.withdraw(con, receipt) == 2
     assert con.execute("select count(*) from records").fetchone()[0] == 1
+
+
+def test_one_farm_typed_differently_is_one_farm(con: sqlite3.Connection) -> None:
+    receipt = keep(con, "QBRJ 1293")
+    keep(con, " qbrj  1293 ", on="2027-06-30")
+    assert register.withdraw(con, receipt) == 2
+
+
+def test_withdrawn_text_leaves_the_file(tmp_path: Path) -> None:
+    con = register.connect(tmp_path / "herd.db")
+    receipt = keep(con, "Farm 1")
+    register.withdraw(con, receipt)
+    con.close()
+    assert receipt.encode() not in (tmp_path / "herd.db").read_bytes()
+
+
+def test_the_wrong_key_does_not_open(tmp_path: Path) -> None:
+    register.connect(tmp_path / "herd.db").close()
+    (tmp_path / "herd.key").write_text("another key")
+    with pytest.raises(ValueError, match="Wrong key"):
+        register.connect(tmp_path / "herd.db")
 
 
 def test_a_register_without_its_key_does_not_open(tmp_path: Path) -> None:

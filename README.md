@@ -101,7 +101,7 @@ flowchart LR
   E -- "only if they tick yes" --> F["<b>6. We keep the numbers</b><br/>no name or exact place"]
 ```
 
-1. **Form 1 covers one check for one lender.** It lets the lender see the totals, any gap and the farmer's reasons.
+1. **Form 1 covers one check for one lender.** It lets the lender see the totals, any gap and the farmer's reasons. We delete the numbers and the report within 90 days, unless the farmer agrees to more.
 2. **Form 2 is optional and separate.** It has two choices: let HerdProof learn from the numbers, and count them in group results of 5 or more farms, which we may be paid for.
 3. **The lender is never told** what the farmer chose on form 2, so there is less pressure to say yes.
 4. **Farmers can change their mind.** We then delete their check and their numbers. The lender may keep a report it already has, and models already trained or group results already shared cannot be undone.
@@ -127,7 +127,7 @@ Lenders pay for each check, so customers pay for the data to be collected.
 | Farms that agreed | What it lets us do |
 |---|---|
 | 0 (today) | Nothing to sell but the check itself |
-| 5 in one region | Share a first group result |
+| 5 in one state | Share a first group result |
 | 100 or more (*assumed*) | Learn which gaps are usually innocent, and ask better questions |
 
 **Why it could last.** The sums are easy to copy. The reasons and how each gap was settled are not in any official system we know of.
@@ -162,6 +162,7 @@ Checked 22 December 2026 from public documents; we have not applied anywhere. Mo
 - **Farmers may not trust it.** They may say yes only because a lender asked.
 - **The data has limits.** The check relies on what the farmer gives. ISC has not confirmed that totals from a farmer's own NLIS report may go to a lender. We must ask before the first paid check.
 - **It is easy to copy, and the name is taken** by another project.
+- **Farmers may say no on form 2.** The unique data depends on how many tick yes. We do not know, and will count it from the first check.
 - **It may be too small.** Two people would need about half of the borrowers we think we can reach.
 
 **What must be true:** lenders must pay, farmers must agree, and we must be allowed to use the data.
@@ -188,7 +189,7 @@ If no lender has paid by 31 March 2027 (proposed), we decide whether to carry on
 | Demo page | One HTML file. Numbers typed in stay in the browser | Works offline |
 | API connectors | AgriWebb and satellite clients, with pacing and retries | Not connected. AgriWebb needs a key; the satellite service is off until 5 January 2027 |
 | Data pipeline | DuckDB and dbt: farm data cleaned, cross-checked and turned into sealed reports | Works on made-up data |
-| Checks | Lint and tests, run by hand with one command | In place. Automatic checks on GitHub are not set up yet |
+| Checks | Lint and tests, run by hand: `uv run ruff check src tests` and `uv run pytest` | In place. Automatic checks on GitHub are not set up yet |
 
 **Choices an engineer may ask about**
 
@@ -196,7 +197,7 @@ If no lender has paid by 31 March 2027 (proposed), we decide whether to carry on
 - **Consent is a log, not a switch.** In the wider demo every yes and no is stored, and lender access follows the latest one.
 - **Two forms, two choices.** The farmer's answer on form 2 never reaches the lender.
 - **AI never makes a number.** It may reword facts already in a report. If it fails, a template does the job.
-- **Reports are sealed** with a fingerprint, so any change shows.
+- **Emissions reports carry a fingerprint** that shows accidental or simple changes. They are not signed yet, and herd check reports have none.
 
 **Not ready for production:** sign-in is a stub, the register is a local file, and the official report is typed in by hand. Each has a trigger for when to fix it in the [known gaps](docs/ENGINEERING.md#known-gaps).
 

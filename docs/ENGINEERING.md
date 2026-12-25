@@ -12,7 +12,7 @@
 4. **A gap** is a difference above 2%, or 2 cattle, whichever is larger. This limit is a guess. Smaller differences are still shown.
 5. **Impossible numbers are refused,** such as more cattle sold than ever existed.
 
-The starting herd, calves, deaths and cattle away are the farmer's own figures. The check cannot prove them, and says so every time.
+The starting herd, calves, deaths and cattle away are the farmer's own figures. The check cannot prove them, and says so with every result.
 
 ## What has been checked
 
@@ -33,10 +33,12 @@ The random comparison was a one-off run. The repo keeps a small test set in `tes
 - **Nothing goes in without a yes on Form 2.** Learning and group results are two separate choices. The wording version is stored with each record.
 - **No name, PIC, tag number, exact place or lender.** The farm becomes a code made with HMAC-SHA256.
 - **No figure from the NLIS report is kept,** because ISC has not agreed to that use.
-- **The key is a separate file,** readable by one user. Keep it apart from the register. Someone holding both could test guesses at a name.
-- **Withdrawing** deletes every check of that farm.
-- **Group results** need 5 different farms in a region and count each farm once, by its latest check.
-- **Training rows** hold shares and size bands, not herd counts or codes, and leave out regions with fewer than 5 farms. No method is perfect: a very unusual farm could still be guessed.
+- **The key is a separate file,** readable by one user. Today it must sit beside the register, so protect the whole folder. Someone holding both could test guesses at a farm.
+- **Always use the farm's PIC** in the `farm` column. Only its code is stored. Spacing and capitals do not matter, but two different spellings count as two farms.
+- **Region is a state or territory,** checked against a fixed list.
+- **Withdrawing** deletes every check of that farm and wipes it from the file.
+- **Group results** need 5 different farms in a state and count each farm once, by the check added last.
+- **Training rows** hold shares and size bands, not herd counts or codes, and leave out states with fewer than 5 farms. No method is perfect: a very unusual farm could still be guessed.
 
 The wider demo keeps its own consent log (`consent.py`): every yes and no is added, never changed.
 
@@ -151,7 +153,7 @@ uv run herdproof build --skip-generate                          # re-ingest and 
 
 `build` writes synthetic fixtures, landing files and the DuckDB warehouse to `data/` (not committed; reproducible from `HERDPROOF_SEED`). Stop `serve` before `build`, which recreates the DuckDB file. `demo/index.html` is byte-identical across rebuilds.
 
-**Real data.** `pull-live` swaps one demo farm's data for real API data and rebuilds. DEA satellite data works today with no key: `uv sync --extra dea`, then `uv run herdproof pull-live --source dea --farm F001 --boundary farm.geojson`. AgriWebb needs credentials from AgriWebb; NLIS and Cibo Labs need licences. See [`REAL_DATA.md`](REAL_DATA.md).
+**Real data.** `pull-live` swaps one demo farm's data for real API data and rebuilds. DEA satellite data needs no key, but the service is off until 5 January 2027: `uv sync --extra dea`, then `uv run herdproof pull-live --source dea --farm F001 --boundary farm.geojson`. AgriWebb needs credentials from AgriWebb; NLIS and Cibo Labs need licences. See [`REAL_DATA.md`](REAL_DATA.md).
 
 **Optional AI summaries.** `uv sync --extra ai`, then set `ANTHROPIC_API_KEY` (PowerShell: `$env:ANTHROPIC_API_KEY="..."`). `HERDPROOF_LLM_MODEL` overrides the default model. Without a key, or if a call fails, summaries come from fixed templates. The AI only rewrites facts already in the pack and never computes numbers.
 

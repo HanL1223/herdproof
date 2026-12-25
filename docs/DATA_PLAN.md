@@ -22,8 +22,8 @@ Every check that a farmer agrees to adds one record to the register (`herdproof 
 ## Consent
 
 - Two separate forms, in the [field test kit](FIELD_TEST.md#5-consent-forms). One covers the check. The other is optional: HerdProof sends it straight to the farmer after the check, and never tells the lender the answer.
-- Names, PICs, tag numbers and exact location are removed; only the region stays. No method is perfect. Regions with fewer than 5 farms are left out.
-- To delete a farmer's numbers later, we keep a private code, stored separately.
+- Names, PICs, tag numbers and exact location are removed; only the state or territory stays. No method is perfect. States with fewer than 5 farms are left out.
+- To delete a farmer's numbers later, we keep a scrambled code with them; its key is a separate file.
 
 ## What is built, and what is not
 

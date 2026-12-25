@@ -14,6 +14,7 @@ from statistics import median
 from herdproof.herd_check import Herd
 
 CONSENT_VERSION = "2026-12-25"
+REGIONS = ("ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA")  # broad on purpose
 MIN_FARMS = 5  # smallest group that may leave the register
 REASONS = ("none", "agistment", "own_other_land", "late_record", "count_date", "not_in_loan", "error", "unexplained")
 OUTCOMES = ("open", "explained", "corrected", "recounted", "loan_changed", "not_settled")
@@ -39,7 +40,7 @@ class Consent:
 
 
 def connect(path: Path) -> sqlite3.Connection:
-    """Open the register. Its key is a separate file: keep the two apart, because both are needed to link codes."""
+    """Open the register. Its key file sits beside it, so protect the whole folder."""
     path.parent.mkdir(parents=True, exist_ok=True)
     key_file = path.with_suffix(".key")
     if not path.exists() and not key_file.exists():
@@ -50,6 +51,11 @@ def connect(path: Path) -> sqlite3.Connection:
     key = key_file.read_text().encode()
     con = sqlite3.connect(path)
     path.chmod(0o600)
+    con.execute("pragma secure_delete = on")  # deleted records are wiped from the file, not only unlinked
+    mark = int(_code(key, "register")[:7], 16)
+    if con.execute("pragma user_version").fetchone()[0] not in (0, mark):
+        raise ValueError("Wrong key for this register")
+    con.execute(f"pragma user_version = {mark}")
     con.executescript(DDL)
     con.create_function("code", -1, lambda *parts: _code(key, *parts), deterministic=True)
     return con
@@ -57,7 +63,7 @@ def connect(path: Path) -> sqlite3.Connection:
 
 def _code(key: bytes, *parts: str) -> str:
     """A scrambled code. Without the key, nobody can work out the farm behind it."""
-    return hmac.new(key, "|".join(p.strip().lower() for p in parts).encode(), "sha256").hexdigest()[:16]
+    return hmac.new(key, "|".join(" ".join(p.split()).lower() for p in parts).encode(), "sha256").hexdigest()[:16]
 
 
 def add(
@@ -66,6 +72,8 @@ def add(
     """Store one consented check and return the receipt the farmer uses to change their mind."""
     if not (consent.learning or consent.group_results):
         raise ValueError("the farmer did not agree to keep it")
+    if region not in REGIONS:
+        raise ValueError(f"region must be one of: {', '.join(REGIONS)}")
     if reason not in REASONS:
         raise ValueError(f"reason must be one of: {', '.join(REASONS)}")
     farm_code, check_code = con.execute(
@@ -80,7 +88,7 @@ def add(
         "consent_version": CONSENT_VERSION,
         "learning": consent.learning,
         "group_results": consent.group_results,
-        "region": region.strip().title(),
+        "region": region,
         "reason": reason,
         "expected": h.expected,
         **{k: v for k, v in vars(h).items() if k not in ("moved_on", "moved_off")},  # NLIS figures are never kept
@@ -111,7 +119,7 @@ def _band(cattle: int) -> str:
 
 
 def group_results(con: sqlite3.Connection) -> tuple[list[dict], int]:
-    """Group results that are safe to share, and how many farms are held back. Each farm counts once: its latest check."""
+    """Group results that are safe to share, and how many farms are held back. Each farm counts once: the check added last."""
     groups: dict[str, list[tuple[float, str, str]]] = {}
     query = """
         select region, declared, expected, reason, outcome from records r

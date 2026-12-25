@@ -6,7 +6,7 @@ Source status checked 1 Dec 2026. Access terms, other holders and edge cases wer
 
 | Source | Status | What you need |
 |---|---|---|
-| Digital Earth Australia (DEA) | **Works now** | Nothing: open data, no key, free |
+| Digital Earth Australia (DEA) | **Open, but off until 5 January 2027** | Nothing: open data, no key, free |
 | AgriWebb | **Client built, needs credentials from AgriWebb** | An API key or Marketplace partner access |
 | ISC NLIS | **Not built: needs an NLIS licence and the API spec** | Developer Portal registration and ISC approval |
 | Cibo Labs | **Not built: needs a commercial licence** | A data agreement with Cibo Labs |
@@ -34,7 +34,7 @@ Real data is attached to an existing demo farm id (for example `F001`, the hero 
 
 To go back to the all-synthetic demo, run `uv run herdproof build`. `data/` is git-ignored, but `demo/index.html` is committed: after an `export-demo` with real data, do not commit it unless the grazier has agreed (run `build` and `export-demo` again, or `git checkout demo/index.html`).
 
-## 1. Digital Earth Australia: works now
+## 1. Digital Earth Australia: no key needed
 
 **What it gives you, per calendar year, inside the property boundary:**
 

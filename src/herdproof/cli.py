@@ -95,9 +95,17 @@ def _herds(path: str) -> list[tuple[dict[str, str], Herd | str]]:
 
     rows = []
     with Path(path).open(encoding="utf-8-sig", newline="") as f:
-        for row in csv.DictReader(f):
+        reader = csv.DictReader(f, restval="")
+        needed = {*HERD_NUMBERS, "farm", "counted_on", "region", "reason", "learning", "group_results"}
+        if missing := needed - set(reader.fieldnames or []):
+            sys.exit(f"Missing columns: {', '.join(sorted(missing))}. See examples/herd-sample.csv")
+        for row in reader:
+            row["away"] = row["away"] or "0"
+            if bad := [k for k in HERD_NUMBERS if not row[k].strip().isdecimal()]:
+                rows.append((row, f"needs a whole number in: {', '.join(bad)}"))
+                continue
             try:
-                rows.append((row, Herd(**{k: int(row[k] or 0) for k in HERD_NUMBERS})))
+                rows.append((row, Herd(**{k: int(row[k]) for k in HERD_NUMBERS})))
             except ValueError as e:
                 rows.append((row, str(e)))
     return rows
@@ -116,6 +124,7 @@ def _herd_check(args: argparse.Namespace) -> None:
         for c in check(h):
             result = "matches" if not c.diff else "close" if c.ok else "ask"
             print(f"{'':<10} {c.name:<20} {result:<8} {c.diff:+,}")
+    print("The starting herd, calves, deaths and cattle away are the farmer's own figures. We did not check them.")
 
 
 def _herd_add(args: argparse.Namespace) -> None:
