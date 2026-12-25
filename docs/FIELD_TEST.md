@@ -49,6 +49,8 @@ Plain wording to start from. A lawyer must check it first.
 >
 > We remove these details, but no method is perfect. We keep a scrambled code with your numbers, so we can find and delete them. The key to that code is in a separate file. If you change your mind, we delete your check and your numbers and stop using them. Models already trained and group results already shared cannot be undone.
 
+Follow-up needs at least one of the other two ticks, because without them there is no record to update.
+
 Leave the NLIS report out of Form 2 uses unless ISC, which runs NLIS, agrees in writing.
 
 ## 6. Keep score
