@@ -25,7 +25,7 @@ The starting herd, calves, deaths and cattle away are the farmer's own figures. 
 | AgriWebb | Client written from its public documents. **Needs a key that AgriWebb staff issue** | Not run against the real service |
 | NLIS | **Not built.** Its API details are only given to approved companies | The demo's field names are our guess |
 
-The random comparison was a one-off run. The repo keeps a small test set in `tests/`. Run it with `uv run pytest`.
+The random comparison was a one-off run. The repo keeps a small test set in `tests/`. Run it with `uv run pytest`. It repeats 2,000 random herds each time, and fails if the page and Python disagree or if `demo/index.html` was not rebuilt after a page change.
 
 ## How consented data is stored
 
