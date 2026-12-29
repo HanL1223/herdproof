@@ -35,7 +35,7 @@ flowchart LR
   D -. "5 or more farms" .-> S["Group results,<br/>and better checks"]
 ```
 
-**Try it now:** open the demo and choose *Herd check*. Pick a state to start from its real average farm, then pick a story to see what the check finds.
+**Try it now:** open the demo. It starts on *Herd check*. Pick a farm, then a story, to see what the check finds. Then choose *Print or save report* to see what a lender would get.
 
 ---
 
@@ -59,7 +59,7 @@ Australian livestock lending was [estimated at A$7 billion in 2022][beef]. Cattl
 3. **Compare both** with the number the lender was told.
 4. **Show the gap,** what it is worth, and what to ask. Innocent reasons come first, such as cattle grazing on someone else's land.
 
-**In the demo's made-up example** (choose *Small made-up farm*), the lender was told 700 cattle. The records explain 648. The other 52 are worth A$78,000 at A$1,500 each.
+**In the demo's made-up example** (choose *Small made-up farm* in the list), the lender was told 700 cattle. The records explain 648. The other 52 are worth A$78,000 at A$1,500 each.
 
 **What real farm figures tell us.** The government's farm survey, [ABARES][abares], covers beef farms in 2024–25:
 
@@ -194,7 +194,7 @@ If no lender has paid by 31 March 2027 (proposed), we decide whether to carry on
 | Demo page | One HTML file. Numbers typed in stay in the browser | Works offline |
 | API connectors | AgriWebb and satellite clients, with pacing and retries | Not connected. AgriWebb needs a key; the satellite service is off until 5 January 2027 |
 | Data pipeline | DuckDB and dbt: farm data cleaned, cross-checked and turned into sealed reports | Works on made-up data |
-| Checks | Lint and tests, run by hand: `uv run ruff check src tests` and `uv run pytest` | In place. Automatic checks on GitHub are not set up yet |
+| Checks | Lint and tests, run by hand: `uv run ruff check src tests` and `uv run pytest` | In place. They also check that the demo page and the Python code agree (needs Node.js). Automatic checks on GitHub are not set up yet |
 
 **Choices an engineer may ask about**
 
