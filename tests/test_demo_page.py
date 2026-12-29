@@ -64,3 +64,9 @@ def test_built_demo_is_up_to_date() -> None:
     before, after = PAGE.split("/*__HERDPROOF_DATA__*/null")
     demo = (ROOT / "demo/index.html").read_text(encoding="utf-8")
     assert demo.startswith(before) and demo.endswith(after), "run: uv run herdproof export-demo"
+
+
+def test_page_cannot_send_data_out() -> None:
+    policy = PAGE[PAGE.index("Content-Security-Policy") : PAGE.index("<title>")]
+    assert "default-src 'none'" in policy and "form-action 'none'" in policy
+    assert "connect-src" not in policy, "the page promises that nothing is uploaded"
