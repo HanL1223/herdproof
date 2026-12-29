@@ -84,3 +84,5 @@ sequenceDiagram
 The demo's **Processor** view shows a de-identified supplier cohort for two processors. **How it works** and **Why HerdProof** cover the consent rules, the comparison with free calculators and the risks.
 
 The live API (without the demo's simulated share) shows Ironbark at 4.0 to 3.24 (3.06 once assured) with 10 of 25 sharing, and Riverbend Agri Finance at 3.32 to 2.64 (2.05 once assured).
+
+**The web page.** GitHub Pages serves the `gh-pages` branch, which holds only `demo/index.html`. After a change to the demo is merged, publish it with `git subtree push --prefix demo origin gh-pages`. Never publish a demo built with `pull-live`: it can hold real data. The page asks search engines not to list it, and a browser rule stops it from sending anything out.
